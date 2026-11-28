@@ -1,0 +1,14 @@
+<resources>
+    <color name="iris">#514BB6</color>
+    <color name="canvas">#F7F7FB</color>
+    <color name="ink">#222336</color>
+    <color name="muted">#646577</color>
+    <color name="tint">#ECEBFA</color>
+    <color name="divider">#E0E1EC</color>
+    <style name="TagSprigTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/iris</item>
+        <item name="android:windowBackground">@color/canvas</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

@@ -14,7 +14,7 @@ import java.util.concurrent.*;
 
 public class RetouchActivity extends Activity {
     private static final int REF = 21, BATCH = 22;
-    private RetouchUi ui;
+    private AlbumUi ui;
     private LinearLayout body;
     private Uri reference;
     private ArrayList<Uri> batch = new ArrayList<>();
@@ -28,7 +28,7 @@ public class RetouchActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        ui = new RetouchUi(this);
+        ui = new AlbumUi(this);
         if (state != null) {
             reference = state.getParcelable("reference");
             batch = state.getParcelableArrayList("batch");
@@ -50,7 +50,7 @@ public class RetouchActivity extends Activity {
 
     private void render() {
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(RetouchUi.PAPER);
+        scroll.setBackgroundColor(ui.paper);
         scroll.setOnApplyWindowInsetsListener((v,i) -> {
             android.graphics.Insets bars = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
@@ -125,7 +125,7 @@ public class RetouchActivity extends Activity {
         ImageView view = new ImageView(this);
         view.setScaleType(ImageView.ScaleType.CENTER_CROP);
         view.setContentDescription(desc);
-        view.setBackground(ui.bg(RetouchUi.PALE, 10));
+        view.setBackground(ui.bg(ui.pale, 10));
         view.setClipToOutline(true);
         if (thumbnails.containsKey(uri)) view.setImageBitmap(thumbnails.get(uri));
         else loader.execute(() -> {

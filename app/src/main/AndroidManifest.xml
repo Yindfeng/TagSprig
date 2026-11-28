@@ -9,7 +9,8 @@
     <queries>
         <package android:name="com.xt.retouch"/>
     </queries>
-    <application android:label="TagSprig" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    <application android:label="TagSprig" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
+        android:allowBackup="false" android:theme="@style/TagSprigTheme">
         <activity android:name=".RetouchActivity" android:exported="false"/>
         <service android:name=".RetouchService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"

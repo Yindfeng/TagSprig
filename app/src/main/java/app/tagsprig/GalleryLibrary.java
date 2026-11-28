@@ -5,6 +5,7 @@ import android.content.ContentUris;
 import android.content.Context;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -24,7 +25,7 @@ final class GalleryLibrary implements AutoCloseable {
         String name, searchName, stamp, annotationKey;
         volatile String annotation = "";
         int width, height;
-        long time;
+        long time, shelfTime;
         boolean screenshot;
         volatile PhotoFeatures features;
     }
@@ -38,7 +39,7 @@ final class GalleryLibrary implements AutoCloseable {
     private final Context context;
     private final ContentResolver resolver;
     private final FeatureCache cache;
-    private final android.content.SharedPreferences annotations;
+    private final android.content.SharedPreferences annotations, visits;
     final SemanticModel model;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -49,6 +50,7 @@ final class GalleryLibrary implements AutoCloseable {
         resolver = context.getContentResolver();
         cache = new FeatureCache(this.context);
         model = new SemanticModel(this.context);
+        visits = context.getSharedPreferences("recent-photo-visits", Context.MODE_PRIVATE);
         annotations = context.getSharedPreferences("photo-keywords", Context.MODE_PRIVATE);
     }
 
@@ -58,18 +60,48 @@ final class GalleryLibrary implements AutoCloseable {
         worker.execute(() -> cache.getWritableDatabase().delete("features", null, null));
     }
 
-    void load(Listener listener) {
+    void recordVisit(Photo p) {
+        Map<String,?> previous = visits.getAll();
+        android.content.SharedPreferences.Editor update = visits.edit();
+        if (!previous.containsKey(p.annotationKey) && previous.size() >= 100) {
+            String oldest = java.util.Collections.min(previous.keySet(),
+                    (a,b) -> Long.compare((long)previous.get(a), (long)previous.get(b)));
+            update.remove(oldest);
+        }
+        update.putLong(p.annotationKey, System.currentTimeMillis()).apply();
+    }
+
+    void load(GallerySection section, Listener listener) {
         int ticket = ++generation;
         worker.execute(() -> {
             if (generation != ticket) return;
             try {
-                Map<String, FeatureCache.Entry> saved = cache.load();
+                boolean index = section == GallerySection.PHOTOS;
+                boolean trashed = section == GallerySection.TRASH;
+                Map<String, FeatureCache.Entry> saved = index ? cache.load() : java.util.Collections.emptyMap();
                 List<Photo> photos = new ArrayList<>(), missing = new ArrayList<>();
                 Map<String, String> versions = new HashMap<>();
                 String[] columns = {"_id", "_display_name", "relative_path", "datetaken", "date_added",
-                        "volume_name", "bucket_display_name", "generation_modified", "_size", "width", "height", "generation_added"};
-                try (Cursor c = resolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, columns,
-                        "is_trashed=0 AND is_pending=0", null, null)) {
+                        "volume_name", "bucket_display_name", "generation_modified", "_size", "width", "height", "generation_added", "date_expires"};
+                Bundle options = new Bundle();
+                options.putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, trashed ? MediaStore.MATCH_ONLY : MediaStore.MATCH_EXCLUDE);
+                options.putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_EXCLUDE);
+                if (section == GallerySection.RECENT) {
+                    List<String> ids = new ArrayList<>();
+                    for (String key : visits.getAll().keySet()) {
+                        // Identity uses the item's URI followed by its volume version and generation.
+                        List<String> parts = Uri.parse(key).getPathSegments();
+                        if (parts.size() >= 6) ids.add(parts.get(3));
+                    }
+                    if (ids.isEmpty()) {
+                        main.post(() -> { if (generation == ticket) listener.onPhotos(java.util.Collections.emptyList(), 0); });
+                        return;
+                    }
+                    String slots = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
+                    options.putString(ContentResolver.QUERY_ARG_SQL_SELECTION, "_id IN (" + slots + ")");
+                    options.putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, ids.toArray(new String[0]));
+                }
+                try (Cursor c = resolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, columns, options, null)) {
                     if (c == null) throw new IllegalStateException();
                     while (c.moveToNext()) {
                         if (generation != ticket) return;
@@ -86,6 +118,11 @@ final class GalleryLibrary implements AutoCloseable {
                         p.width = c.getInt(9);
                         p.height = c.getInt(10);
                         p.annotationKey = p.uri + "/" + version + "/" + c.getLong(11);
+                        if (!index) {
+                            p.shelfTime = trashed ? c.getLong(12) * 1000L : visits.getLong(p.annotationKey, 0);
+                            if (trashed || p.shelfTime > 0) photos.add(p);
+                            continue;
+                        }
                         p.annotation = annotations.getString(p.annotationKey, "");
                         p.stamp = PhotoAnalyzer.MODEL_REVISION + "/" + version + "/" + c.getLong(7) + "/" + c.getLong(8);
                         FeatureCache.Entry entry = saved.remove(p.uri.toString());
@@ -95,8 +132,8 @@ final class GalleryLibrary implements AutoCloseable {
                     }
                 }
                 if (generation != ticket) return;
-                cache.remove(saved.keySet());
-                photos.sort((a,b) -> Long.compare(b.time, a.time));
+                if (index) cache.remove(saved.keySet());
+                photos.sort((a,b) -> index ? Long.compare(b.time, a.time) : Long.compare(b.shelfTime, a.shelfTime));
                 int total = missing.size();
                 main.post(() -> { if (generation == ticket) listener.onPhotos(photos, total); });
                 if (total > 0) analyze(missing, ticket, listener);

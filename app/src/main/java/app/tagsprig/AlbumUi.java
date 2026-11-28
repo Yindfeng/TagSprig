@@ -6,10 +6,16 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.widget.*;
 
-final class RetouchUi {
-    static final int PAPER=0xfffafaf5, INK=0xff233e33, GREEN=0xff284b3c, PALE=0xffe7eee4;
+final class AlbumUi {
+    final int paper, ink, accent, pale;
     final Context context;
-    RetouchUi(Context context) { this.context = context; }
+    AlbumUi(Context context) {
+        this.context = context;
+        paper = context.getColor(R.color.canvas);
+        ink = context.getColor(R.color.ink);
+        accent = context.getColor(R.color.iris);
+        pale = context.getColor(R.color.tint);
+    }
     int dp(float value) { return Math.round(value * context.getResources().getDisplayMetrics().density); }
     GradientDrawable bg(int color, int radius) {
         GradientDrawable d = new GradientDrawable();
@@ -26,7 +32,7 @@ final class RetouchUi {
         TextView t = new TextView(context);
         t.setText(title);
         t.setTextSize(sp);
-        t.setTextColor(INK);
+        t.setTextColor(ink);
         if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         return t;
     }
@@ -36,8 +42,8 @@ final class RetouchUi {
         b.setText(title);
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(10), 0, dp(10), 0);
-        b.setBackground(bg(primary ? GREEN : PALE, 12));
-        b.setTextColor(primary ? PAPER : INK);
+        b.setBackground(bg(primary ? accent : pale, 12));
+        b.setTextColor(primary ? paper : ink);
         b.setOnClickListener(v -> action.run());
         return b;
     }

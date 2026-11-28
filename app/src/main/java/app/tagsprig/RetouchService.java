@@ -22,7 +22,7 @@ public class RetouchService extends Service {
     static boolean active;
     private Context windowContext;
     private WindowManager windows;
-    private RetouchUi ui;
+    private AlbumUi ui;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService load = Executors.newSingleThreadExecutor();
     private Uri reference;
@@ -43,7 +43,7 @@ public class RetouchService extends Service {
         Display display = getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
         windowContext = createDisplayContext(display).createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
         windows = windowContext.getSystemService(WindowManager.class);
-        ui = new RetouchUi(windowContext);
+        ui = new AlbumUi(windowContext);
     }
     @Override public IBinder onBind(Intent intent) { return null; }
 
@@ -73,7 +73,7 @@ public class RetouchService extends Service {
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, "修图会话", NotificationManager.IMPORTANCE_LOW));
         PendingIntent stop = PendingIntent.getService(this, 71, new Intent(this, RetouchService.class).setAction(END),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification n = new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_mark)
+        Notification n = new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.tab_photos)
                 .setContentTitle("TagSprig · 修图会话").setContentText("点边缘把手选图或结束会话")
                 .setOngoing(true).addAction(new Notification.Action.Builder(null, "结束会话", stop).build()).build();
         startForeground(71, n);
@@ -99,7 +99,7 @@ public class RetouchService extends Service {
     private void buildWindows() {
         sample = new ImageView(windowContext);
         sample.setContentDescription("固定参考图，拖动可移动，双指或双击缩放");
-        sample.setBackground(ui.bg(0xff1f2925, 10));
+        sample.setBackground(ui.bg(ui.ink, 10));
         sample.setClipToOutline(true);
         sample.setScaleType(ImageView.ScaleType.FIT_CENTER);
         sampleBox = box(ui.dp(112), ui.dp(112));
@@ -116,7 +116,7 @@ public class RetouchService extends Service {
         drawerBox = box(Math.min(ui.dp(330), area().width()), -2);
 
         drawer = ui.column();
-        drawer.setBackground(ui.bg(RetouchUi.PAPER, 16));
+        drawer.setBackground(ui.bg(ui.paper, 16));
         int pad = ui.dp(12);
         drawer.setPadding(pad, pad, pad, pad);
         LinearLayout title = new LinearLayout(windowContext);
@@ -152,7 +152,7 @@ public class RetouchService extends Service {
         tile.setGravity(Gravity.CENTER);
         tile.setPadding(ui.dp(3), ui.dp(3), ui.dp(3), ui.dp(3));
         ImageView thumb = new ImageView(windowContext);
-        thumb.setBackground(ui.bg(RetouchUi.PALE, 7));
+        thumb.setBackground(ui.bg(ui.pale, 7));
         thumb.setClipToOutline(true);
         thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
         tile.addView(thumb, ui.dp(76), ui.dp(59));
@@ -204,7 +204,7 @@ public class RetouchService extends Service {
         for (int n = 0; n < tiles.getChildCount(); n++) {
             View v = tiles.getChildAt(n);
             v.setSelected(n == selected);
-            v.setBackground(ui.bg(n == selected ? 0xffc8dbcb : RetouchUi.PAPER, 10));
+            v.setBackground(ui.bg(n == selected ? ui.pale : ui.paper, 10));
         }
         Uri uri = batch.get(index);
         String name = ((TextView)((LinearLayout)tiles.getChildAt(index)).getChildAt(1)).getText().toString();
