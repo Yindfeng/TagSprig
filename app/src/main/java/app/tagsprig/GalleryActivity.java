@@ -138,9 +138,13 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         pad(mark, 5, 5);
         masthead.addView(mark, dp(34), dp(34));
         gap(masthead, 9);
-        masthead.addView(label("拾序", 20, INK, true));
+        masthead.addView(label("TagSprig", 21, INK, true), weight());
         gap(masthead, 7);
-        masthead.addView(label("TagSprig", 14, MUTED, false), weight());
+        Button quick = new Button(this, null, android.R.attr.borderlessButtonStyle);
+        quick.setText("修图助手");
+        quick.setTextColor(MOSS);
+        quick.setOnClickListener(v -> startActivity(new Intent(this, RetouchActivity.class)));
+        masthead.addView(quick, -2, dp(48));
         ImageButton more = new ImageButton(this);
         more.setImageResource(R.drawable.ic_more);
         more.setBackground(shape(0xffeef1e8, 24, 0));
@@ -441,12 +445,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     private void showMenu(View anchor) {
         PopupMenu menu = new PopupMenu(this, anchor);
-        menu.getMenu().add("按摄影风格查找").setOnMenuItemClickListener(item -> {
-            String[] examples = PhotographyTerms.examples();
-            new AlertDialog.Builder(this).setTitle("选择摄影风格").setItems(examples,
-                    (d, i) -> setRule(days, kind, examples[i])).setNegativeButton("取消", null).show();
-            return true;
-        });
         menu.getMenu().add("保存当前筛选").setOnMenuItemClickListener(item -> { saveGroup(); return true; });
         menu.getMenu().add("已存筛选组").setEnabled(groups.length() > 0)
                 .setOnMenuItemClickListener(item -> { chooseGroup(); return true; });
