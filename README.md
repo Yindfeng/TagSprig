@@ -14,11 +14,11 @@
 
 <p align="center">0.8.1 · Android 11 及以上 · 本机识别与搜索</p>
 
-## 45 秒演示
+## 48 秒演示
 
-[![观看 TagSprig 演示：用中文找到瀑布照片，再固定参考图、切换照片并裁剪](docs/media/demo-cover.jpg)](https://github.com/Yindfeng/TagSprig/raw/refs/heads/codex/quick-reference/docs/media/TagSprig-demo.mp4)
+[![观看有声演示：中文找图、悬浮对照修图，以及飞行模式下的本机搜索](docs/media/demo-cover.jpg)](https://github.com/Yindfeng/TagSprig/raw/refs/heads/codex/quick-reference/docs/media/TagSprig-demo.mp4)
 
-输入「瀑布」，把这次查找存成筛选组。接着固定一张湖畔秋色作参考，在 Markup 里切换待修照片、拖动参考小窗，再裁剪瀑布照片。操作画面录自运行 TagSprig 0.8.0 的 Android 模拟器。
+输入「瀑布」，保存这组条件，再把参考图留在 Markup 的画布旁，边对照边裁剪。**00:35 起是离线搜索实录。** 模拟器在飞行模式下关闭了 Wi-Fi，重新打开 TagSprig，输入「冰川」就找到了本机的冰川湖照片。TagSprig 在本机识别和搜索照片，正式版 APK 无联网权限。
 
 [下载有声演示（1080p MP4）](https://github.com/Yindfeng/TagSprig/raw/refs/heads/codex/quick-reference/docs/media/TagSprig-demo.mp4) · [照片与录屏来源](docs/media/credits.md)
 
