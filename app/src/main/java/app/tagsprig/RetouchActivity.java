@@ -65,18 +65,10 @@ public class RetouchActivity extends Activity {
         if (RetouchService.active) {
             body.addView(ui.text("会话进行中 · 点屏幕边缘的把手选图", 15, false));
             ui.gap(body, 24);
-            Intent launcher = getPackageManager().getLaunchIntentForPackage(Xingtu.PACKAGE);
-            if (launcher != null) {
-                addButton("打开醒图", false, () -> {
-                    try { startActivity(launcher); }
-                    catch (ActivityNotFoundException e) { toast("请从桌面打开醒图"); }
-                });
-                ui.gap(body, 8);
-            }
             addButton("结束会话", true, () -> stopService(new Intent(this, RetouchService.class)));
             return;
         }
-        body.addView(ui.text("一张固定参考图，配一组在醒图里手动切换的照片。", 15, false));
+        body.addView(ui.text("选好参考图和待修照片。首次点队列照片时选一个编辑器，以后点哪张就发哪张。", 15, false));
         ui.gap(body, 20);
         body.addView(ui.text("固定参考图", 18, true));
         ui.gap(body, 6);
@@ -103,10 +95,6 @@ public class RetouchActivity extends Activity {
         Button choose = addButton(batch.isEmpty() ? "选择 3～5 张待修图" : "重选待修图", false, () -> pick(BATCH));
         choose.setEnabled(reference != null);
         ui.gap(body, 18);
-        String status = !Xingtu.installed(this) ? "本机未安装醒图 · 可体验悬浮队列"
-                : Xingtu.verified(this).isEmpty() ? "点队列里的照片即可尝试交给醒图，首次在抽屉内确认效果。" : "此版本已人工确认 JPG 可直达编辑页";
-        body.addView(ui.text(status, 14, false));
-        ui.gap(body, 8);
         Button start = addButton("开始会话", true, this::begin);
         start.setEnabled(RetouchImages.validBatch(batch, reference));
         start.setAlpha(start.isEnabled() ? 1 : .5f);

@@ -7,10 +7,15 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
     <queries>
-        <package android:name="com.xt.retouch"/>
+        <intent><action android:name="android.intent.action.EDIT"/><data android:mimeType="image/*"/></intent>
+        <intent><action android:name="android.intent.action.SEND"/><data android:mimeType="image/*"/></intent>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:mimeType="image/*"/></intent>
     </queries>
     <application android:label="TagSprig" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="false" android:theme="@style/TagSprigTheme">
+        <provider android:name=".PhotoViewProvider" android:authorities="${applicationId}.photos" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/viewable_photos"/>
+        </provider>
         <activity android:name=".RetouchActivity" android:exported="false"/>
         <service android:name=".RetouchService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"

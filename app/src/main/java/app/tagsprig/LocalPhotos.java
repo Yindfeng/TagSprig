@@ -17,6 +17,7 @@ import app.tagsprig.GalleryLibrary.Photo;
 /** Original bytes stay private. Moving between shelves only changes metadata. */
 final class LocalPhotos extends SQLiteOpenHelper {
     static final String ALBUM = "album", BIN = "bin", PENDING = "pending", EXTERNAL = "external";
+    static final String UNAVAILABLE = "unavailable";
     static final ExecutorService transfers = Executors.newSingleThreadExecutor();
     static volatile boolean importing;
     private final Context context;
@@ -55,13 +56,20 @@ final class LocalPhotos extends SQLiteOpenHelper {
                 if (c.moveToFirst()) return c.getString(0);
             }
         }
+        try (InputStream in = resolver.openInputStream(uri)) {
+            return copyFrom(uri, original, in);
+        }
+    }
+
+    synchronized String copyFrom(Uri uri, Photo original, InputStream in) throws IOException {
+        if (in == null) throw new IOException("Source unavailable");
+        ContentResolver resolver = context.getContentResolver();
         if (!files.isDirectory() && !files.mkdirs()) throw new IOException("Storage unavailable");
         String id = UUID.randomUUID().toString();
         File file = new File(files, id);
         boolean recorded = false;
         try {
-            try (InputStream in = resolver.openInputStream(uri); FileOutputStream out = new FileOutputStream(file)) {
-                if (in == null) throw new IOException("Source unavailable");
+            try (FileOutputStream out = new FileOutputStream(file)) {
                 byte[] buffer = new byte[64 * 1024];
                 int n;
                 while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
@@ -126,11 +134,17 @@ final class LocalPhotos extends SQLiteOpenHelper {
         return -1;
     }
     void reconcile() {
+        for (Photo p : list(UNAVAILABLE)) {
+            int state = originalState(p);
+            if (state == 0) discard(p.localId);
+            else if (state == 1) move(p.localId, BIN);
+        }
         for (Photo p : list(PENDING)) {
             // Allow Android to redeliver an outstanding consent result after recreation.
             if (System.currentTimeMillis() - p.shelfTime < 86400000L) continue;
-            if (originalState(p) == 0) discard(p.localId);
-            else move(p.localId, BIN);
+            int state = originalState(p);
+            if (state == 0) discard(p.localId);
+            else move(p.localId, state == 1 ? BIN : UNAVAILABLE);
         }
         for (Photo p : list(BIN)) {
             if (p.original != null && !p.originalKey.startsWith("tree:") && originalState(p) == 0) discard(p.localId);
@@ -143,6 +157,7 @@ final class LocalPhotos extends SQLiteOpenHelper {
             while (c.moveToNext()) {
                 Photo p = new Photo();
                 p.localId = c.getString(0);
+                p.sourceUnavailable = UNAVAILABLE.equals(shelf);
                 p.uri = Uri.fromFile(new File(files, p.localId));
                 p.original = c.isNull(2) ? null : Uri.parse(c.getString(1));
                 p.originalKey = c.getString(2);

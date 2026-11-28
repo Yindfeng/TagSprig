@@ -24,10 +24,16 @@ public class RetouchSessionTest {
         assertEquals(Arrays.asList(image(2), image(3)), RetouchImages.selection(result));
     }
     @Test public void onlySelectedPhotoGetsTemporaryReadAccess() {
-        for (String action : Xingtu.ACTIONS) {
+        for (String action : PhotoEditor.ACTIONS) {
             Uri b = image(2);
-            Intent send = Xingtu.handoff(action, b, "image/jpeg");
-            assertEquals(Xingtu.PACKAGE, send.getPackage());
+            android.content.ComponentName chosen = new android.content.ComponentName("example.editor", "example.editor.Canvas");
+            PhotoEditor editor = new PhotoEditor(chosen, action, "Editor");
+            Intent send = editor.open(b, "image/jpeg");
+            assertEquals(chosen, send.getComponent());
+            Intent next = editor.open(image(3), "image/jpeg");
+            assertEquals(chosen, next.getComponent());
+            assertEquals(1, next.getClipData().getItemCount());
+            assertEquals(image(3), next.getClipData().getItemAt(0).getUri());
             assertEquals(1, send.getClipData().getItemCount());
             assertEquals(b, send.getClipData().getItemAt(0).getUri());
             assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK, send.getFlags());

@@ -12,7 +12,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class GallerySectionsTest {
-    @Test public void aConfirmedRecoveryCopyRemainsRestorableWhenProviderLosesTheOriginal() throws Exception {
+    @Test public void unavailableOriginalHasAViewableRecoveryCopyWithoutConfirmingDeletion() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         LocalPhotos store = LocalPhotos.get(context);
         java.io.File input = java.io.File.createTempFile("external-", ".jpg", context.getCacheDir());
@@ -32,9 +32,16 @@ public class GallerySectionsTest {
             String expectedId = id;
             GalleryLibrary.Photo saved = store.list(LocalPhotos.EXTERNAL).stream().filter(p -> expectedId.equals(p.localId)).findFirst().get();
             assertEquals(-1, store.originalState(saved));
-            store.move(id, LocalPhotos.BIN);
+            store.move(id, LocalPhotos.UNAVAILABLE);
             store.reconcile();
-            assertTrue(store.list(LocalPhotos.BIN).stream().anyMatch(p -> expectedId.equals(p.localId)));
+            assertTrue(store.list(LocalPhotos.UNAVAILABLE).stream().anyMatch(p -> expectedId.equals(p.localId) && p.sourceUnavailable));
+            Uri shared = androidx.core.content.FileProvider.getUriForFile(context, context.getPackageName() + ".photos",
+                    new java.io.File(saved.uri.getPath()), saved.name);
+            assertEquals("image/jpeg", context.getContentResolver().getType(shared));
+            try (java.io.InputStream in = context.getContentResolver().openInputStream(shared)) {
+                assertNotNull(in);
+                assertEquals(before[0] & 255, in.read());
+            }
             store.move(id, LocalPhotos.ALBUM);
             assertArrayEquals(before, java.nio.file.Files.readAllBytes(new java.io.File(saved.uri.getPath()).toPath()));
         } finally { store.discard(id); input.delete(); }

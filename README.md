@@ -2,7 +2,7 @@
 
 TagSprig 是一款保留原图的 Android 相册整理助手。用自己的话查照片，把常用条件存起来，或在修图时把参考图放在画布旁。搜索与识别在手机上运行，模型随安装包提供。
 
-**当前版本 0.6.0 · 支持 Android 11 及以上。** [下载签名 APK](https://github.com/Yindfeng/TagSprig/releases/download/v0.6.0/TagSprig-0.6.0.apk) · [最新版本说明](https://github.com/Yindfeng/TagSprig/releases/latest) · [历史版本](https://github.com/Yindfeng/TagSprig/releases)
+**当前版本 0.7.0 · 支持 Android 11 及以上。** [下载签名 APK](https://github.com/Yindfeng/TagSprig/releases/download/v0.7.0/TagSprig-0.7.0.apk) · [最新版本说明](https://github.com/Yindfeng/TagSprig/releases/latest) · [历史版本](https://github.com/Yindfeng/TagSprig/releases)
 
 ## 五个常用入口
 
@@ -14,13 +14,13 @@ TagSprig 是一款保留原图的 Android 相册整理助手。用自己的话�
 | 最近访问 | 找回最近在 TagSprig 打开的 100 张可访问照片，再次打开会排到最前。 |
 | 最近回收 | 查看与恢复本机回收的照片，也可查看系统公开的回收记录。 |
 
-筛选栏可直接「清空条件」。手机照片可以在应用内预览或交给系统图库，返回时核对回收状态。若鸿蒙卓易通中相册为空，可一次连接常用照片文件夹，之后自动读取其中的新照片。[照片访问与卓易通说明](docs/getting-started.md#鸿蒙卓易通里选择照片)
+筛选栏可直接「清空条件」。轻点照片直接打开手机的默认看图应用。长按选「移入最近回收」，可在「最近回收」点「还原」。若鸿蒙卓易通中相册为空，可一次连接常用照片文件夹，之后自动读取其中的新照片。[照片访问与卓易通说明](docs/getting-started.md#鸿蒙卓易通里选择照片)
 
 ## 用一张参考图修多张照片
 
 点底部「修图助手」，选一张固定参考图 A，再一次选入 3～5 张待修图。小窗可拖动、缩放或隐藏；点屏幕边缘的把手展开缩略图，手动选 B，编辑并导出后再选 C。支持长期授权时会记住这组选图，下次可以直接开始会话。点「结束会话」即可关闭两个悬浮入口。
 
-首次点队列照片即尝试醒图公开的图片入口，在抽屉确认两张不同照片均进入正确编辑页后，记住该格式的入口。若醒图没有可用入口，仍可使用固定参考图和队列。现有模拟器验证覆盖悬浮参考图和队列交互，醒图裁剪导出仍待真机验证。[真机验证步骤](docs/getting-started.md#在真机验证醒图入口)
+第一次点待修图时，选择手机上支持该图片的应用和入口，例如「Markup · 编辑」。以后点另一张就发送给同一编辑器，抽屉里可以随时更换。已在模拟器上验证 Markup 连续显示两张不同的图片。醒图能否直接切换画布取决于其版本和公开入口，仍待真机验证。[修图与设备验证](docs/getting-started.md#使用修图助手)
 
 ## 开发与测试
 

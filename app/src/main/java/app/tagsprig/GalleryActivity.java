@@ -339,44 +339,30 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         if (copying || consentCopy != null) { toast("请等当前照片处理完成"); return; }
         LocalPhotos store = LocalPhotos.get(this);
         if (p.localId != null && (remove || p.original == null)) {
-            new AlertDialog.Builder(this).setTitle(remove ? "移入最近回收？" : "还原这张照片？")
-                    .setMessage(remove ? "这张导入的照片可以在 TagSprig 内还原。来源文件会保留。" : "照片将重新出现在 TagSprig 的照片页。")
-                    .setNegativeButton("取消", null).setPositiveButton(remove ? "移入最近回收" : "还原", (d,w) -> {
-                        store.move(p.localId, remove ? LocalPhotos.BIN : LocalPhotos.ALBUM);
-                        reload();
-                    }).show();
-            return;
+            store.move(p.localId, remove ? LocalPhotos.BIN : LocalPhotos.ALBUM);
+            reload();
+        } else if (remove) {
+            prepareRecovery(p);
+        } else if (p.original == null) {
+            sendConsent(p.uri, false, null);
+        } else {
+            int state = store.originalState(p);
+            if (state == 1) { sendConsent(p.original, false, p.localId); return; }
+            Uri tree = PhotoFolder.current(this);
+            boolean folderConnected = !p.originalKey.startsWith("tree:") || (tree != null
+                    && tree.getAuthority().equals(p.original.getAuthority())
+                    && android.provider.DocumentsContract.getTreeDocumentId(tree).equals(android.provider.DocumentsContract.getTreeDocumentId(p.original)));
+            if (state == 0 && folderConnected) store.discard(p.localId);
+            else store.move(p.localId, LocalPhotos.ALBUM);
+            toast(state == 0 && folderConnected ? "原图已可访问" : "已恢复到 TagSprig");
+            reload();
         }
-        if (remove) {
-            new AlertDialog.Builder(this).setTitle("移入最近回收？")
-                    .setMessage(p.document ? "这张照片会从 TagSprig 的文件夹视图中移除，并保留本机恢复副本。文件夹里的原件会保留。"
-                            : "TagSprig 会在本机保留一份可恢复的原图，然后请求系统将相册中的照片移入回收站。")
-                    .setNegativeButton("取消", null).setPositiveButton("继续", (d,w) -> prepareRecovery(p, false)).show();
-        } else if (p.originalKey != null && p.originalKey.startsWith("tree:")) {
-            new AlertDialog.Builder(this).setTitle("还原到照片页？").setNegativeButton("取消", null)
-                    .setPositiveButton("还原", (d,w) -> {
-                        if (store.originalState(p) == 0 && PhotoFolder.current(this) != null
-                                && android.provider.DocumentsContract.getTreeDocumentId(PhotoFolder.current(this)).equals(android.provider.DocumentsContract.getTreeDocumentId(p.original))
-                                && PhotoFolder.current(this).getAuthority().equals(p.original.getAuthority())) store.discard(p.localId);
-                        else store.move(p.localId, LocalPhotos.ALBUM);
-                        reload();
-                    }).show();
-        } else if (p.original != null) {
-            new AlertDialog.Builder(this).setTitle("还原照片").setItems(new String[]{"还原到手机相册", "恢复一份到 TagSprig"}, (d,which) -> {
-                if (which == 0) {
-                    int state = store.originalState(p);
-                    if (state == 1) sendConsent(p.original, false, p.localId);
-                    else if (state == 0) { store.discard(p.localId); reload(); toast("原图已在手机相册中"); }
-                    else toast("系统未提供可还原的原图，请选「恢复一份到 TagSprig」");
-                } else { store.move(p.localId, LocalPhotos.ALBUM); reload(); toast("已恢复到 TagSprig"); }
-            }).setNegativeButton("取消", null).show();
-        } else sendConsent(p.uri, false, null);
     }
 
-    private void prepareRecovery(Photo p, boolean external) {
+    private void prepareRecovery(Photo p) {
         if (copying) { toast("请等当前照片处理完成"); return; }
         copying = true;
-        toast("正在保存本机恢复副本");
+
         LocalPhotos store = LocalPhotos.get(this);
         LocalPhotos.transfers.execute(() -> {
             try {
@@ -384,15 +370,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
                 main.post(() -> {
                     copying = false;
                     if (!active || isDestroyed()) { store.discard(id); return; }
-                    if (!external && p.document) { store.move(id, LocalPhotos.BIN); reload(); return; }
-                    if (!external) { sendConsent(p.uri, true, id); return; }
-                    store.move(id, LocalPhotos.EXTERNAL);
-                    try {
-                        startActivityForResult(new Intent(Intent.ACTION_VIEW).setDataAndType(p.uri, "image/*")
-                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), 44);
-                    } catch (ActivityNotFoundException | SecurityException ex) {
-                        store.discard(id); toast("未找到可读取这张照片的图库");
-                    }
+                    if (p.document) { store.move(id, LocalPhotos.BIN); reload(); }
+                    else sendConsent(p.uri, true, id);
                 });
             } catch (java.io.IOException | RuntimeException ex) {
                 main.post(() -> { copying = false; if (active) toast("未能保存恢复副本，请检查照片权限和可用空间"); });
@@ -402,6 +381,15 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     private void sendConsent(Uri uri, boolean remove, String copy) {
         consentCopy = copy;
+        if (checkUriPermission(uri, android.os.Process.myPid(), android.os.Process.myUid(),
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            ContentValues change = new ContentValues();
+            change.put(MediaStore.MediaColumns.IS_TRASHED, remove ? 1 : 0);
+            boolean updated = false;
+            try { updated = getContentResolver().update(uri, change, null, null) == 1; }
+            catch (SecurityException | IllegalArgumentException ignored) { /* Use the system consent path. */ }
+            if (updated) { finishTrashRequest(remove, true); return; }
+        }
         try {
             PendingIntent consent = MediaStore.createTrashRequest(getContentResolver(), Collections.singletonList(uri), remove);
             startIntentSenderForResult(consent.getIntentSender(), remove ? 41 : 42, null, 0, 0, 0);
@@ -419,16 +407,18 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             catch (RuntimeException ex) { toast("此提供方未授予长期读取权限，可改用其他文件夹或从文件导入"); }
         }
         if (request == 43 && result == RESULT_OK) importPhotos(RetouchImages.selection(data));
-        if (request == 41 || request == 42) {
-            LocalPhotos store = LocalPhotos.get(this);
-            if (consentCopy != null) {
-                if (request == 41 && result == RESULT_OK) store.move(consentCopy, LocalPhotos.BIN);
-                else if (request == 41 || result == RESULT_OK) store.discard(consentCopy);
-                consentCopy = null;
-            }
-            if (result == RESULT_OK) toast(request == 41 ? "已移入最近回收" : "已还原到相册");
-            if (active) reload();
+        if (request == 41 || request == 42) finishTrashRequest(request == 41, result == RESULT_OK);
+    }
+
+    private void finishTrashRequest(boolean remove, boolean accepted) {
+        LocalPhotos store = LocalPhotos.get(this);
+        if (consentCopy != null) {
+            if (remove && accepted) store.move(consentCopy, LocalPhotos.BIN);
+            else if (remove || accepted) store.discard(consentCopy);
+            consentCopy = null;
         }
+        if (accepted) toast(remove ? "已移入最近回收" : "已还原到相册");
+        if (active) reload();
     }
 
     private void buildResults() {
@@ -513,28 +503,21 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         boolean awaitingImport = LocalPhotos.importing;
         LocalPhotos store = LocalPhotos.get(this);
         LocalPhotos.transfers.execute(() -> {
-            List<Photo> uncertain = new ArrayList<>();
+
             boolean refreshed = false;
             for (Photo p : store.list(LocalPhotos.EXTERNAL)) {
                 int state = store.originalState(p);
                 if (state == 0) store.discard(p.localId);
                 else if (state == 1) { store.move(p.localId, LocalPhotos.BIN); refreshed = true; }
-                else uncertain.add(p);
+                else { store.move(p.localId, LocalPhotos.UNAVAILABLE); refreshed = true; }
             }
             boolean changed = refreshed;
             main.post(() -> {
                 if (!active || isDestroyed()) return;
                 if (changed || awaitingImport) reload();
-                if (!uncertain.isEmpty()) confirmExternalRecovery(uncertain.get(0));
+
             });
         });
-    }
-
-    private void confirmExternalRecovery(Photo p) {
-        new AlertDialog.Builder(this).setTitle("刚才删除了这张照片吗？")
-                .setMessage(p.name + "\n图库已停止提供原图，无法确认删除状态。可以将打开前保存的原图放入最近回收。")
-                .setPositiveButton("放入最近回收", (d,w) -> { LocalPhotos.get(this).move(p.localId, LocalPhotos.BIN); reload(); })
-                .setNegativeButton("丢弃临时副本", (d,w) -> LocalPhotos.get(this).discard(p.localId)).show();
     }
 
     protected void onPause() {
@@ -767,33 +750,49 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     }
 
     private void openPhoto(Photo p) {
-        boolean inBin = section == GallerySection.TRASH;
-        ImageView image = new ImageView(this);
-        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        image.setContentDescription(p.name);
-        LinearLayout body = column();
-        body.addView(image, -1, (int)(getResources().getDisplayMetrics().heightPixels * .52f));
-        if (!inBin && p.localId == null) {
-            TextView hint = label("交给系统图库时会临时保留原图，返回后核对是否已回收。", 13, MUTED, false);
-            pad(hint, 16, 4);
-            body.addView(hint);
-        }
-        AlertDialog.Builder builder = new AlertDialog.Builder(this).setTitle(p.name).setView(body)
-                .setNegativeButton("关闭", null).setPositiveButton(inBin ? "还原照片" : "移入最近回收",
-                        (d,w) -> trashRequest(p, !inBin));
-        if (!inBin && p.localId == null) builder.setNeutralButton("用系统图库打开", (d,w) -> prepareRecovery(p, true));
-        AlertDialog preview = builder.create();
-        preview.show();
-        if (!inBin) source.recordVisit(p);
-        Future<?> decode = previews.submit(() -> {
-            try {
-                Bitmap bitmap = RetouchImages.preview(this, p.uri, 2048);
-                main.post(() -> { if (preview.isShowing()) image.setImageBitmap(bitmap); });
-            } catch (java.io.IOException | RuntimeException ex) {
-                main.post(() -> { if (preview.isShowing()) toast("暂时无法读取这张照片的预览"); });
-            }
+        if (p.localId == null && section != GallerySection.TRASH) { viewOriginal(p); return; }
+        Uri uri = p.localId == null ? p.uri : androidx.core.content.FileProvider.getUriForFile(
+                this, getPackageName() + ".photos", new java.io.File(p.uri.getPath()), p.name);
+        viewInGallery(p, uri);
+    }
+
+    private void viewOriginal(Photo p) {
+        if (copying) return;
+        copying = true;
+        LocalPhotos store = LocalPhotos.get(this);
+        LocalPhotos.transfers.execute(() -> {
+            // Open before launching the viewer so unlinking the original cannot interrupt the copy.
+            java.io.InputStream opened;
+            try { opened = getContentResolver().openInputStream(p.uri); }
+            catch (java.io.IOException | RuntimeException e) { opened = null; }
+            final java.io.InputStream stream = opened;
+            main.post(() -> {
+                copying = false;
+                boolean launched = active && !isDestroyed() && viewInGallery(p, p.uri);
+                LocalPhotos.transfers.execute(() -> {
+                    try (java.io.InputStream in = stream) {
+                        if (!launched) return;
+                        String id = store.copyFrom(p.uri, p, in);
+                        store.move(id, LocalPhotos.EXTERNAL);
+                    } catch (java.io.IOException | RuntimeException e) {
+                        main.post(() -> { if (!isDestroyed()) toast("本机恢复副本未保存，回收记录将以系统图库为准"); });
+                    }
+                });
+            });
         });
-        preview.setOnDismissListener(d -> decode.cancel(false));
+    }
+
+    private boolean viewInGallery(Photo p, Uri uri) {
+        try {
+            String mime = getContentResolver().getType(uri);
+            Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime == null ? "image/*" : mime);
+            view.setClipData(ClipData.newRawUri("photo", uri));
+            startActivity(view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+            if (section != GallerySection.TRASH) source.recordVisit(p);
+            return true;
+        } catch (ActivityNotFoundException | SecurityException ex) {
+            toast("未找到可读取这张照片的图库"); return false;
+        }
     }
 
     private void editKeywords(Photo p) {
@@ -838,6 +837,9 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             detail = label("", 11, MUTED, false);
             meta.addView(date, weight());
             meta.addView(detail);
+            detail.setOnClickListener(v -> {
+                if (section == GallerySection.TRASH && bound != null) trashRequest(bound, false);
+            });
             card.setOnClickListener(v -> {
                 if (bound == null) return;
                 openPhoto(bound);
@@ -859,12 +861,19 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
                 caption = visitCaption(p.shelfTime);
                 match = "已访问";
             } else if (section == GallerySection.TRASH) {
-                caption = p.localId != null ? "已回收" : p.shelfTime > 0 ? CARD_DATE.format(Instant.ofEpochMilli(p.shelfTime)
+                caption = p.sourceUnavailable ? "原图不可访问" : p.localId != null ? "已回收" : p.shelfTime > 0 ? CARD_DATE.format(Instant.ofEpochMilli(p.shelfTime)
                         .atZone(ZoneId.systemDefault())) + "到期" : "已回收";
                 match = "还原";
             }
             date.setText(caption);
             detail.setText(match);
+            boolean restore = section == GallerySection.TRASH;
+            detail.setClickable(restore);
+            detail.setFocusable(restore);
+            detail.setGravity(Gravity.CENTER);
+            detail.setMinHeight(restore ? dp(44) : 0);
+            detail.setMinWidth(restore ? dp(48) : 0);
+            detail.setTextColor(restore ? MOSS : MUTED);
             itemView.setContentDescription(p.name + "，" + caption + "，" + match);
             int width = Math.max(dp(100), grid.getWidth() / layout.getSpanCount() - dp(16));
             float aspect = p.width > 0 && p.height > 0 ? (float)p.height / p.width : 1;

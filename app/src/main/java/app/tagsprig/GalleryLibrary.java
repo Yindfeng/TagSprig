@@ -27,7 +27,7 @@ final class GalleryLibrary implements AutoCloseable {
         volatile String annotation = "";
         int width, height;
         long time, shelfTime;
-        boolean screenshot, document;
+        boolean screenshot, document, sourceUnavailable;
         volatile PhotoFeatures features;
     }
 
@@ -82,6 +82,7 @@ final class GalleryLibrary implements AutoCloseable {
                 LocalPhotos local = LocalPhotos.get(context);
                 if (trashed) local.reconcile();
                 List<Photo> privatePhotos = local.list(trashed ? LocalPhotos.BIN : LocalPhotos.ALBUM);
+                if (trashed) privatePhotos.addAll(local.list(LocalPhotos.UNAVAILABLE));
                 java.util.Set<String> recoveryKeys = new java.util.HashSet<>();
                 for (Photo p : privatePhotos) {
                     if (trashed && p.originalKey != null) recoveryKeys.add(p.originalKey);

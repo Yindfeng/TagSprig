@@ -27,16 +27,13 @@ public class RetouchService extends Service {
     private final ExecutorService load = Executors.newSingleThreadExecutor();
     private Uri reference;
     private ArrayList<Uri> batch;
-    private final Set<Uri> delivered = new HashSet<>();
+    private final Map<String, Set<Uri>> delivered = new HashMap<>();
     private ImageView sample;
     private Button handle, visibility;
     private LinearLayout drawer, tiles;
     private HorizontalScrollView rail;
     private TextView feedback;
-    private LinearLayout check;
-    private Uri awaiting, firstConfirmed;
-    private String attempt, attemptMime, firstAction, firstMime;
-    private final Set<String> rejected = new HashSet<>();
+    private ScrollView picker;
     private WindowManager.LayoutParams sampleBox, edgeBox, drawerBox;
     private int selected = -1, scrollX;
     private boolean hidden, expanded;
@@ -135,14 +132,11 @@ public class RetouchService extends Service {
         rail.addView(tiles);
         drawer.addView(rail, -1, ui.dp(96));
         for (int n = 0; n < batch.size(); n++) addTile(n);
-        feedback = ui.text("点选一张交给醒图", 13, false);
-        feedback.setMaxLines(2);
-        drawer.addView(feedback, -1, -2);
-        check = new LinearLayout(windowContext);
-        check.addView(ui.button("图片正确", false, () -> checkResult(true)), new LinearLayout.LayoutParams(0, ui.dp(42), 1));
-        check.addView(ui.button("首页或图不对", false, () -> checkResult(false)), new LinearLayout.LayoutParams(0, ui.dp(42), 1));
-        check.setVisibility(View.GONE);
-        drawer.addView(check);
+        feedback = ui.button(editorCaption(), false, () -> showEditors(selected < 0 ? 0 : selected, false));
+        drawer.addView(feedback, -1, ui.dp(42));
+        picker = new ScrollView(windowContext);
+        picker.setVisibility(View.GONE);
+        drawer.addView(picker, -1, ui.dp(144));
         ui.gap(drawer, 6);
         LinearLayout actions = new LinearLayout(windowContext);
         visibility = ui.button("隐藏参考图", false, this::toggleSample);
@@ -209,66 +203,67 @@ public class RetouchService extends Service {
     }
 
     private void choose(int index) {
-        if (awaiting != null) { toast("请先确认上次打开的图片"); return; }
+
         selected = index;
         for (int n = 0; n < tiles.getChildCount(); n++) {
             View v = tiles.getChildAt(n);
             v.setSelected(n == selected);
             v.setBackground(ui.bg(n == selected ? ui.pale : ui.paper, 10));
         }
-        Uri uri = batch.get(index);
-        String name = ((TextView)((LinearLayout)tiles.getChildAt(index)).getChildAt(1)).getText().toString();
-        try {
-            String mime = Xingtu.imageType(this, uri);
-            String known = Xingtu.verified(this, mime);
-            Set<String> routes = new LinkedHashSet<>();
-            if (!known.isEmpty()) routes.add(known);
-            Collections.addAll(routes, Xingtu.ACTIONS);
-            for (String action : routes) {
-                if (rejected.contains(mime + action)) continue;
-                Intent route = Xingtu.candidate(this, action, uri, mime);
-                if (route == null) continue;
-                try { startActivity(route); }
-                catch (ActivityNotFoundException | SecurityException e) { rejected.add(mime + action); continue; }
-                delivered.add(uri);
-                attempt = action;
-                attemptMime = mime;
-                if (action.equals(known)) {
-                    feedback.setText("已发起打开 " + name + " · 图片不对？");
-                    feedback.setOnClickListener(v -> checkResult(false));
-                } else {
-                    awaiting = uri;
-                    feedback.setText("醒图是否显示了「" + name + "」的编辑页？");
-                    feedback.setOnClickListener(null);
-                    check.setVisibility(View.VISIBLE);
-                }
-                toggleDrawer();
-                return;
-            }
-        } catch (RuntimeException ignored) { }
-        feedback.setOnClickListener(null);
-        feedback.setText((Xingtu.installed(this) ? "请在醒图内手动导入 " : "未安装醒图 · 待手动导入 ") + name);
+        showEditors(index, true);
     }
 
-    private void checkResult(boolean correct) {
-        feedback.setOnClickListener(null);
-        check.setVisibility(View.GONE);
-        if (!correct) {
-            rejected.add(attemptMime + attempt);
-            Xingtu.record(this, attemptMime, "");
-            firstConfirmed = null;
-            feedback.setText("再点同一张可尝试其他可用入口");
-        } else if (firstConfirmed != null && !firstConfirmed.equals(awaiting)
-                && attempt.equals(firstAction) && attemptMime.equals(firstMime)) {
-            Xingtu.record(this, attemptMime, attempt);
-            feedback.setText("已记住此格式的入口，点下一张即可");
-        } else {
-            firstConfirmed = awaiting;
-            firstAction = attempt;
-            firstMime = attemptMime;
-            feedback.setText("点另一张同格式照片，确认醒图也能切换");
+    private String editorCaption() {
+        return getSharedPreferences("photo-editor", MODE_PRIVATE).getString("label", "选择修图应用") + "  ⌄";
+    }
+
+    private void showEditors(int index, boolean send) {
+        Uri uri = batch.get(index);
+        String mime;
+        List<PhotoEditor> compatible;
+        try {
+            mime = PhotoEditor.imageType(this, uri);
+            compatible = PhotoEditor.available(this, uri, mime);
+        } catch (RuntimeException e) { toast("无法读取这张图片"); return; }
+        if (compatible.isEmpty()) { toast("没有可接收此格式的应用"); return; }
+        SharedPreferences prefs = getSharedPreferences("photo-editor", MODE_PRIVATE);
+        if (send) for (PhotoEditor editor : compatible) {
+            if (editor.key().equals(prefs.getString("route", "")) && launch(editor, uri, mime)) return;
         }
-        awaiting = null;
+        LinearLayout options = ui.column();
+        for (PhotoEditor editor : compatible) {
+            options.addView(ui.button(editor.label, false, () -> {
+                if (send && !launch(editor, uri, mime)) return;
+                prefs.edit().putString("route", editor.key()).putString("label", editor.label).apply();
+                feedback.setText(editorCaption());
+                hidePicker();
+            }), -1, ui.dp(44));
+        }
+        picker.removeAllViews();
+        picker.addView(options);
+        rail.setVisibility(View.GONE);
+        picker.setVisibility(View.VISIBLE);
+        feedback.setText("返回待修队列");
+        feedback.setOnClickListener(v -> hidePicker());
+    }
+
+    private void hidePicker() {
+        picker.setVisibility(View.GONE);
+        rail.setVisibility(View.VISIBLE);
+        feedback.setText(editorCaption());
+        feedback.setOnClickListener(v -> showEditors(selected < 0 ? 0 : selected, false));
+    }
+
+    private boolean launch(PhotoEditor editor, Uri uri, String mime) {
+        try {
+            startActivity(editor.open(uri, mime));
+            delivered.computeIfAbsent(editor.component.getPackageName(), k -> new HashSet<>()).add(uri);
+            hidePicker();
+            if (expanded) toggleDrawer();
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            toast("此入口无法接收图片，可选择其他应用或入口"); return false;
+        }
     }
 
     private void toggleDrawer() {
@@ -362,7 +357,7 @@ public class RetouchService extends Service {
         remove(drawer);
         remove(handle);
         remove(sample);
-        for (Uri uri : delivered) revokeUriPermission(Xingtu.PACKAGE, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        delivered.forEach((pkg, uris) -> { for (Uri uri : uris) revokeUriPermission(pkg, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); });
         stopForeground(STOP_FOREGROUND_REMOVE);
         notifyActivity();
         super.onDestroy();
