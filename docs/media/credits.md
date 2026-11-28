@@ -6,7 +6,9 @@
 
 35.5 秒处的离线镜头录自签名正式版 TagSprig 0.8.1，使用四张已授权、已建立本机索引的示例照片。模拟器开启飞行模式后，系统报告 Wi-Fi 已关闭、无默认网络。冷启动应用，从空搜索框输入「冰川」，按文件名命中「冰川湖.jpg」一张。搜索前后均已核对网络状态。
 
-配乐与操作音均为本片原创合成。三张照片跟着开场旋律拼成瀑布，离线检索时收起鼓声，结果出现时恢复节拍。片尾按钮为动画演示。
+配乐为本片原创。三张照片跟着开场旋律拼成瀑布，离线检索时收起鼓声，结果出现时恢复节拍。片尾 Star 按钮为动画演示。
+
+系统点按声和键盘声来自 Android 开源项目（AOSP），剪辑时按画面动作对齐并调整音量。[点按音源](https://android.googlesource.com/platform/frameworks/base/+/1cdfff555f4a21f71ccc978290e2e212e2f8b168/data/sounds/effects/ogg/Effect_Tick_48k.ogg) · [键盘音源](https://android.googlesource.com/platform/frameworks/base/+/1cdfff555f4a21f71ccc978290e2e212e2f8b168/data/sounds/effects/ogg/KeypressStandard_48k.ogg) · [Apache 2.0 许可证](aosp-audio-LICENSE.txt)
 
 小窗拖动特写按实录中的位移补帧，让参考图在 30 fps 成片中平滑移动。
 
