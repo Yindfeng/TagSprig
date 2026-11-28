@@ -26,7 +26,10 @@ import java.util.concurrent.ExecutionException;
 
 /** Used on the indexing thread. ImageDecoder applies EXIF orientation before OCR. */
 final class PhotoAnalyzer implements AutoCloseable {
-    static final int MODEL_REVISION = 2;
+    static final int MODEL_REVISION = 4;
+    private final SemanticModel model;
+
+    PhotoAnalyzer(SemanticModel model) { this.model = model; }
     private static final Set<String> SUBJECTS = new HashSet<>(Arrays.asList("flower", "bouquet", "wreath",
             "cake", "icing", "gelato", "cookie", "stuffed toy", "plush", "doll", "gown", "bride",
             "selfie", "model", "lipstick", "hair", "bangs", "heart", "baby"));
@@ -88,7 +91,14 @@ final class PhotoAnalyzer implements AutoCloseable {
             try {
                 body = PhotoQuery.normalize(Tasks.await(recognizer.process(image)).getText());
             } catch (ExecutionException ex) { complete = false; }
-            return new PhotoFeatures(palette.colors, sweet, portrait, body, complete);
+            byte[] embedding = null;
+            try {
+                float[] imageVector = model.image(bitmap);
+                if (portrait) sweet = model.isSweetPortrait(imageVector, sweet);
+                embedding = SemanticModel.pack(imageVector);
+            }
+            catch (ai.onnxruntime.OrtException | IOException | RuntimeException ex) { complete = false; }
+            return new PhotoFeatures(palette.colors, sweet, portrait, body, complete, palette.monochrome, embedding);
         } finally { bitmap.recycle(); }
     }
 

@@ -20,14 +20,15 @@ final class PhotoQuery {
             "(?<!\\d)(\\d{4})[-年](\\d{1,2})[-月](\\d{1,2})日?(?!\\d)"
             + "|(?:最近|过去|近|这)\\s*(" + NUMBER + ")\\s*(?:个)?(星期|礼拜|周|天)(?:以内|内)?"
             + "|今天|昨天|这个月|本月|上个月|上月|本周|这周|这个星期|上周|上星期");
-    private static final Pattern VISUAL = Pattern.compile("甜美(?:风格|风|系)?|甜甜的?|甜系|可爱(?:风格|风|系)?|人像(?:照)?|人物(?:照)?|自拍(?:照)?|人脸|肖像|截图|截屏|有文字|含文字|(?:粉红|橘|红|橙|黄|绿|青|蓝|紫|粉|棕|黑|白|灰)色系?");
+    private static final Pattern VISUAL = Pattern.compile("黑白(?:摄影|照|色调)?|甜美(?:风格|风|系)?|甜甜的?|甜系|可爱(?:风格|风|系)?|人像(?:摄影|照)?|人物(?:照)?|自拍(?:照)?|人脸|肖像|截图|截屏|有文字|含文字|(?:粉红|橘|红|橙|黄|绿|青|蓝|紫|粉|棕|黑|白|灰)色系?");
     private static final Pattern LITERAL = Pattern.compile("(文字|文件名)\\s*[:：]");
     private static final Pattern QUOTED_TEXT = Pattern.compile("(?:写着|写有|印着|带有文字)\\s*[“「\"]([^”」\"]+)[”」\"]");
     private static final Pattern REQUEST = Pattern.compile("^(?:麻烦|请问|请)?(?:你)?(?:帮我|给我|我想|我想要)?(?:找一找|找找看|找一下|找找|找出|找|搜一下|搜搜|搜|看一看|看一下|看看|看|筛选出|筛选)(?:一下|一些|几张|一下子)?");
     private static final Pattern CONNECTOR = Pattern.compile("(?:我拍摄|我拍|拍摄|拍|保存|那种|那几张|那些|一点|一些|风格|风|里面|里|带有|带点|偏|的|照片|相片|图片|相册|照|呀|吧|吗|呢)*");
     long start = Long.MIN_VALUE, end = Long.MAX_VALUE;
     int type, colors;
-    boolean sweet, portrait, hasText, invalid;
+    boolean sweet, portrait, monochrome, hasText, invalid;
+    String semanticPrompt = "";
     String textOnly = "", nameOnly = "";
     final List<String> words = new ArrayList<>();
     private final List<String> wordsFromImage = new ArrayList<>();
@@ -58,8 +59,9 @@ final class PhotoQuery {
         }
         quoted.appendTail(unquoted);
         raw = unquoted.toString().trim();
-        if (DATE.matcher(raw).find() || VISUAL.matcher(raw).find() || q.hasText || !q.nameOnly.isEmpty())
-            raw = REQUEST.matcher(raw).replaceFirst("");
+        Matcher request = REQUEST.matcher(raw);
+        if (request.find() && (request.end() > 1 || DATE.matcher(raw).find() || VISUAL.matcher(raw).find() || q.hasText || !q.nameOnly.isEmpty()))
+            raw = raw.substring(request.end());
         Matcher dates = DATE.matcher(raw);
         StringBuffer rest = new StringBuffer();
         boolean structured = false;
@@ -83,7 +85,8 @@ final class PhotoQuery {
         while (visual.find()) {
             structured = true;
             String term = visual.group();
-            if (term.startsWith("甜") || term.startsWith("可爱")) q.sweet = true;
+            if (term.startsWith("黑白")) q.monochrome = true;
+            else if (term.startsWith("甜") || term.startsWith("可爱")) q.sweet = true;
             else if (term.equals("截图") || term.equals("截屏")) {
                 if (q.type == 2) q.invalid = true;
                 q.type = 1;
@@ -95,7 +98,12 @@ final class PhotoQuery {
         visual.appendTail(remaining);
         for (String word : remaining.toString().trim().split("[\\s，,。！？!?]+")) {
             if ((structured || q.hasText) && CONNECTOR.matcher(word).matches()) continue;
+            if (structured) word = word.replaceFirst("^(?:拍摄的|拍的|的)(?=.)", "");
+            word = word.replaceFirst("(?<=.)(?:的照片|的相片|的图片)$", "");
             if (!word.isEmpty()) q.words.add(normalize(word));
+        }
+        if (!q.words.isEmpty()) {
+            q.semanticPrompt = PhotographyTerms.prompt(String.join(" ", q.words));
         }
         return q;
     }
@@ -146,17 +154,28 @@ final class PhotoQuery {
         }
         if (sweet) conditions.add("甜美系");
         if (portrait) conditions.add("人像");
+        if (monochrome) conditions.add("黑白");
         return String.join(" · ", conditions);
     }
 
-    boolean matches(String name, PhotoFeatures features) {
-        if ((sweet || portrait || colors != 0 || hasText) && features == null) return false;
+    boolean acceptsFeatures(PhotoFeatures features) {
+        if ((sweet || portrait || monochrome || colors != 0 || hasText) && features == null) return false;
+        if (monochrome && !features.monochrome) return false;
         if (portrait && !features.portrait) return false;
         String body = features == null ? "" : features.text;
         if (sweet && !features.sweet || colors != 0 && (features.colors & colors) != colors) return false;
         if (hasText && (body.isEmpty() || !body.contains(textOnly))) return false;
         for (String word : wordsFromImage) if (!body.contains(word)) return false;
+        return true;
+    }
+
+    boolean matchesWords(String name, PhotoFeatures features) {
+        String body = features == null ? "" : features.text;
         for (String word : words) if (!name.contains(word) && !body.contains(word)) return false;
         return true;
+    }
+
+    boolean matches(String name, PhotoFeatures features) {
+        return acceptsFeatures(features) && matchesWords(name, features);
     }
 }

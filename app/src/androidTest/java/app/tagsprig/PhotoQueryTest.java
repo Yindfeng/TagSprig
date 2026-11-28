@@ -90,4 +90,20 @@ public class PhotoQueryTest {
                 0xffffccdd, 0xffffffff, 0xff0000ff, 0x00ff0000});
         assertEquals(Palette.mask("蓝色") | Palette.mask("粉色"), p.colors);
     }
+
+    @Test public void openDescriptionAndGenreShortcutsKeepExplicitFilters() {
+        PhotoQuery q = parse("请帮我找最近一周拍的黑白街头摄影");
+        assertTrue(q.monochrome);
+        assertEquals(midnight(today.minusDays(6)), q.start);
+        assertTrue(q.semanticPrompt.contains("街道"));
+        PhotoFeatures colorful = new PhotoFeatures(0, false, false, "街头摄影", true);
+        assertFalse(q.matches("街头摄影.jpg", colorful));
+        assertEquals("在绿茵场上踢足球", parse("帮我找在绿茵场上踢足球的照片").semanticPrompt);
+        assertEquals("毕业展", parse("昨天的毕业展").words.get(0));
+        assertTrue(parse("文字：黑白建筑摄影").semanticPrompt.isEmpty());
+        for (String genre : PhotographyTerms.examples()) {
+            PhotoQuery style = parse(genre);
+            assertTrue(genre, style.portrait || style.monochrome || !style.semanticPrompt.isEmpty());
+        }
+    }
 }

@@ -1,0 +1,40 @@
+// Package the pinned model at build time. The installed app never downloads a model.
+def revision = 'f26904860903e70e050b8f48255e5f48401816e9'
+def files = [
+    'clip.onnx': ['onnx/model_quantized.onnx', 'a2c2849329eafb24100acec5a9421a39f8cb445296444c5c98855b69e5e7a751'],
+    'clip-vocab.txt': ['vocab.txt', '45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c']
+]
+def destination = layout.buildDirectory.dir('generated/visualModel')
+def prepare = tasks.register('prepareVisualModel') {
+    inputs.property('revision', revision)
+    inputs.property('artifacts', files.toString())
+    outputs.dir(destination)
+    doLast {
+        def dir = destination.get().asFile
+        dir.mkdirs()
+        files.each { name, spec ->
+            def target = new File(dir, name)
+            def digest = { File f ->
+                def sha = java.security.MessageDigest.getInstance('SHA-256')
+                f.withInputStream { input ->
+                    byte[] buf = new byte[65536]
+                    int read
+                    while ((read = input.read(buf)) != -1) sha.update(buf, 0, read)
+                }
+                sha.digest().encodeHex().toString()
+            }
+            if (target.isFile() && digest(target) == spec[1]) return
+            def temp = File.createTempFile('model-', '.part', temporaryDir)
+            try {
+                def url = new URI("https://huggingface.co/Xenova/chinese-clip-vit-base-patch16/resolve/${revision}/${spec[0]}").toURL()
+                def connection = url.openConnection()
+                connection.connectTimeout = 30000
+                connection.readTimeout = 120000
+                connection.inputStream.withCloseable { input -> temp.withOutputStream { it << input } }
+                if (digest(temp) != spec[1]) throw new GradleException("Checksum mismatch for ${name}")
+                java.nio.file.Files.move(temp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            } finally { temp.delete() }
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn(prepare) }

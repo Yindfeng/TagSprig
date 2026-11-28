@@ -10,10 +10,10 @@ import java.util.Map;
 
 /** Private, rebuildable index. The caller removes entries outside the current MediaStore grant. */
 final class FeatureCache extends SQLiteOpenHelper {
-    FeatureCache(Context context) { super(context, "photo-features.db", null, 2); }
+    FeatureCache(Context context) { super(context, "photo-features.db", null, 3); }
 
     public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE features (uri TEXT PRIMARY KEY, stamp TEXT NOT NULL, colors INTEGER, sweet INTEGER, portrait INTEGER, body TEXT)");
+        db.execSQL("CREATE TABLE features (uri TEXT PRIMARY KEY, stamp TEXT NOT NULL, colors INTEGER, sweet INTEGER, portrait INTEGER, body TEXT, mono INTEGER, embedding BLOB)");
     }
 
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
@@ -29,9 +29,10 @@ final class FeatureCache extends SQLiteOpenHelper {
 
     Map<String, Entry> load() {
         Map<String, Entry> entries = new HashMap<>();
-        try (Cursor c = getReadableDatabase().rawQuery("SELECT uri,stamp,colors,sweet,portrait,body FROM features", null)) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT uri,stamp,colors,sweet,portrait,body,mono,embedding FROM features", null)) {
             while (c.moveToNext()) entries.put(c.getString(0), new Entry(c.getString(1),
-                    new PhotoFeatures(c.getInt(2), c.getInt(3) != 0, c.getInt(4) != 0, c.getString(5), true)));
+                    new PhotoFeatures(c.getInt(2), c.getInt(3) != 0, c.getInt(4) != 0, c.getString(5), true,
+                            c.getInt(6) != 0, c.getBlob(7))));
         }
         return entries;
     }
@@ -53,6 +54,8 @@ final class FeatureCache extends SQLiteOpenHelper {
         row.put("sweet", f.sweet);
         row.put("portrait", f.portrait);
         row.put("body", f.text);
+        row.put("mono", f.monochrome);
+        row.put("embedding", f.embedding);
         getWritableDatabase().insertWithOnConflict("features", null, row, SQLiteDatabase.CONFLICT_REPLACE);
     }
 }

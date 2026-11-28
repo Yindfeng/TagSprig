@@ -9,6 +9,7 @@ import android.provider.MediaStore;
 import android.view.*;
 import android.widget.*;
 import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.recyclerview.widget.RecyclerView;
 import org.junit.Test;
 import java.io.*;
 import java.util.UUID;
@@ -51,12 +52,16 @@ public class GallerySearchTest {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             View root = activity.getWindow().getDecorView();
             EditText search = find(root, EditText.class);
-            GridView grid = find(root, GridView.class);
+            RecyclerView grid = find(root, RecyclerView.class);
             assertNotNull(search);
             assertNotNull(grid);
             device.runOnMainSync(() -> search.setText("今天 甜美系 文件名：" + marker));
             awaitCount(grid, 1);
             device.runOnMainSync(() -> search.setText("昨天 甜美系 文件名：" + marker));
+            awaitCount(grid, 0);
+            device.runOnMainSync(() -> search.setText("今天 玫瑰花特写 文件名：" + marker));
+            awaitCount(grid, 1);
+            device.runOnMainSync(() -> search.setText("昨天 玫瑰花特写 文件名：" + marker));
             awaitCount(grid, 0);
         } finally {
             if (activity != null) device.runOnMainSync(activity::finish);
@@ -66,12 +71,12 @@ public class GallerySearchTest {
         }
     }
 
-    private void awaitCount(GridView grid, int count) {
+    private void awaitCount(RecyclerView grid, int count) {
         AtomicBoolean matched = new AtomicBoolean();
         long until = SystemClock.elapsedRealtime() + 30000;
         do {
             SystemClock.sleep(250);
-            device.runOnMainSync(() -> matched.set(grid.getCount() == count));
+            device.runOnMainSync(() -> matched.set(grid.getAdapter().getItemCount() == count));
             if (matched.get()) return;
         } while (SystemClock.elapsedRealtime() < until);
         fail("Expected " + count + " filtered photos");

@@ -21,10 +21,12 @@ import java.util.concurrent.Executors;
 final class GalleryLibrary implements AutoCloseable {
     static final class Photo {
         Uri uri;
-        String name, searchName, stamp;
+        String name, searchName, stamp, annotationKey;
+        volatile String annotation = "";
+        int width, height;
         long time;
         boolean screenshot;
-        PhotoFeatures features;
+        volatile PhotoFeatures features;
     }
 
     interface Listener {
@@ -36,6 +38,8 @@ final class GalleryLibrary implements AutoCloseable {
     private final Context context;
     private final ContentResolver resolver;
     private final FeatureCache cache;
+    private final android.content.SharedPreferences annotations;
+    final SemanticModel model;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private volatile int generation;
@@ -44,6 +48,8 @@ final class GalleryLibrary implements AutoCloseable {
         this.context = context.getApplicationContext();
         resolver = context.getContentResolver();
         cache = new FeatureCache(this.context);
+        model = new SemanticModel(this.context);
+        annotations = context.getSharedPreferences("photo-keywords", Context.MODE_PRIVATE);
     }
 
     void cancel() { generation++; }
@@ -61,7 +67,7 @@ final class GalleryLibrary implements AutoCloseable {
                 List<Photo> photos = new ArrayList<>(), missing = new ArrayList<>();
                 Map<String, String> versions = new HashMap<>();
                 String[] columns = {"_id", "_display_name", "relative_path", "datetaken", "date_added",
-                        "volume_name", "bucket_display_name", "generation_modified", "_size"};
+                        "volume_name", "bucket_display_name", "generation_modified", "_size", "width", "height", "generation_added"};
                 try (Cursor c = resolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, columns,
                         "is_trashed=0 AND is_pending=0", null, null)) {
                     if (c == null) throw new IllegalStateException();
@@ -77,6 +83,10 @@ final class GalleryLibrary implements AutoCloseable {
                                 || path.contains("截图") || path.contains("截屏");
                         p.time = c.getLong(3) > 0 ? c.getLong(3) : c.getLong(4) * 1000L;
                         String version = versions.computeIfAbsent(volume, v -> MediaStore.getVersion(context, v));
+                        p.width = c.getInt(9);
+                        p.height = c.getInt(10);
+                        p.annotationKey = p.uri + "/" + version + "/" + c.getLong(11);
+                        p.annotation = annotations.getString(p.annotationKey, "");
                         p.stamp = PhotoAnalyzer.MODEL_REVISION + "/" + version + "/" + c.getLong(7) + "/" + c.getLong(8);
                         FeatureCache.Entry entry = saved.remove(p.uri.toString());
                         if (entry != null && p.stamp.equals(entry.stamp)) p.features = entry.features;
@@ -98,7 +108,7 @@ final class GalleryLibrary implements AutoCloseable {
 
     private void analyze(List<Photo> photos, int ticket, Listener listener) {
         photos.sort((a,b) -> Long.compare(b.time, a.time));
-        try (PhotoAnalyzer analyzer = new PhotoAnalyzer()) {
+        try (PhotoAnalyzer analyzer = new PhotoAnalyzer(model)) {
             Map<Photo, PhotoFeatures> batch = new HashMap<>();
             int failures = 0;
             long last = 0;
@@ -129,9 +139,18 @@ final class GalleryLibrary implements AutoCloseable {
         }
     }
 
+    void annotate(Photo photo, String value) {
+        android.content.SharedPreferences.Editor edit = annotations.edit();
+        if (value.isEmpty()) edit.remove(photo.annotationKey);
+        else edit.putString(photo.annotationKey, value);
+        edit.apply();
+        photo.annotation = value;
+    }
+
     public void close() {
         cancel();
         worker.execute(cache::close);
+        worker.execute(model::close);
         worker.shutdown();
     }
 }

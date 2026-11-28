@@ -4,6 +4,7 @@ package app.tagsprig;
 final class Palette {
     private static final String NAMES = "红橙黄绿青蓝紫粉棕黑白灰";
     int colors;
+    boolean monochrome;
     double pastel, pink, bright, softWarm;
 
     static int mask(String term) {
@@ -15,12 +16,17 @@ final class Palette {
         Palette palette = new Palette();
         int[] bins = new int[NAMES.length()];
         int count = 0;
+        int neutral = 0;
+        float low = 1, high = 0;
         for (int pixel : pixels) {
             if ((pixel >>> 24) < 128) continue;
             float r = (pixel >> 16 & 255) / 255f, g = (pixel >> 8 & 255) / 255f, b = (pixel & 255) / 255f;
             float value = Math.max(Math.max(r, g), b);
             float delta = value - Math.min(Math.min(r, g), b);
             float saturation = value == 0 ? 0 : delta / value;
+            if (delta < .045f) neutral++;
+            low = Math.min(low, value);
+            high = Math.max(high, value);
             float hue = 0;
             if (delta > 0) {
                 if (value == r) hue = (g - b) / delta;
@@ -49,6 +55,7 @@ final class Palette {
             if (color == '粉') palette.pink++;
         }
         if (count > 0) {
+            palette.monochrome = neutral >= .96 * count && high - low >= .15f;
             for (int i = 0; i < bins.length; i++) if (bins[i] >= count * .16) palette.colors |= 1 << i;
             palette.pastel /= count;
             palette.pink /= count;

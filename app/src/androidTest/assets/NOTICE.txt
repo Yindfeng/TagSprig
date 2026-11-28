@@ -2,3 +2,7 @@
 https://www.flickr.com/photos/tjfinamore/17158274118/
 https://creativecommons.org/licenses/by/2.0/
 Distributed in TensorFlow's flower_photos dataset. Used in the instrumentation test APK only.
+
+formal-portrait.jpg — NASA portrait of Eileen Collins, from scikit-image's astronaut sample.
+Resized and converted to JPEG for the instrumentation test APK.
+https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut
