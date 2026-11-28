@@ -107,13 +107,15 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         return image;
     }
     public void onCreate(Bundle saved) {
+        AlbumPalette palette = AlbumPalette.current(this);
+        setTheme(palette.theme);
         super.onCreate(saved);
         PAPER = getColor(R.color.canvas);
         INK = getColor(R.color.ink);
-        MOSS = getColor(R.color.iris);
+        MOSS = getColor(palette.accent);
         MUTED = getColor(R.color.muted);
         LINE = getColor(R.color.divider);
-        LIGHT = getColor(R.color.tint);
+        LIGHT = getColor(palette.tint);
         if (saved != null) {
             section = GallerySection.valueOf(saved.getString("section", "PHOTOS"));
             consentCopy = saved.getString("consentCopy");
@@ -679,7 +681,34 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         menu.getMenu().add("从文件导入照片").setOnMenuItemClickListener(item -> { pickPhotos(); return true; });
         if (!full() && PhotoFolder.current(this) != null) menu.getMenu().add("管理系统相册权限")
                 .setOnMenuItemClickListener(item -> { requestAccess(); return true; });
+        menu.getMenu().add("主题颜色").setOnMenuItemClickListener(item -> { choosePalette(); return true; });
         menu.show();
+    }
+
+    private void choosePalette() {
+        AlbumPalette current = AlbumPalette.current(this);
+        AlbumPalette[] palettes = AlbumPalette.values();
+        ArrayAdapter<AlbumPalette> adapter = new ArrayAdapter<AlbumPalette>(this,
+                android.R.layout.simple_list_item_1, palettes) {
+            @Override public View getView(int position, View recycled, ViewGroup parent) {
+                TextView row = (TextView) super.getView(position, recycled, parent);
+                AlbumPalette choice = getItem(position);
+                boolean selected = choice == current;
+                row.setText(choice.label + (selected ? "   ✓" : ""));
+                row.setContentDescription(choice.label + (selected ? "，已选中" : ""));
+                row.setTextColor(INK);
+                GradientDrawable dot = shape(getColor(choice.accent), 12, 0);
+                dot.setBounds(0, 0, dp(22), dp(22));
+                row.setCompoundDrawablesRelative(dot, null, null, null);
+                row.setCompoundDrawablePadding(dp(14));
+                return row;
+            }
+        };
+        new AlertDialog.Builder(this).setTitle("主题颜色").setAdapter(adapter, (dialog, position) -> {
+            if (palettes[position] == current) return;
+            palettes[position].save(this);
+            recreate();
+        }).show();
     }
 
     private void pickPhotos() {

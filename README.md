@@ -7,12 +7,12 @@
 <p align="center">用中文找回照片，把参考图留在修图画布旁。</p>
 
 <p align="center">
-  <a href="https://github.com/Yindfeng/TagSprig/releases/download/v0.8.0/TagSprig-0.8.0.apk"><strong>下载 Android 版</strong></a> ·
+  <a href="https://github.com/Yindfeng/TagSprig/releases/download/v0.8.1/TagSprig-0.8.1.apk"><strong>下载 Android 版</strong></a> ·
   <a href="https://github.com/Yindfeng/TagSprig/releases/latest">版本说明</a> ·
   <a href="docs/getting-started.md">使用指南</a>
 </p>
 
-<p align="center">0.8.0 · Android 11 及以上 · 本机识别与搜索</p>
+<p align="center">0.8.1 · Android 11 及以上 · 本机识别与搜索</p>
 
 ## 在相册里找图，在编辑器里对照
 
@@ -23,6 +23,8 @@
 </p>
 
 照片页截图与动图均取自 0.7.1 版 Android 模拟器演示，动图为录屏节选。录屏中，左上角的秋色湖岸是参考图，中央是 Markup 正在编辑的照片。点开右侧把手，选中哪张，队列就把哪张交给编辑器。[下载 MP4 录屏](https://github.com/Yindfeng/TagSprig/releases/download/v0.7.1/TagSprig-retouch.mp4) · [示例照片来源](docs/media/credits.md)
+
+在「照片」页点右上角「⋯」→「主题颜色」，可从鸢尾紫、海蓝、松绿、玫瑰红和琥珀棕中选一种。按钮、选中的导航项和修图队列把手会跟随配色，下次打开仍保留。
 
 ### 用自己的话找照片
 

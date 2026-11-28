@@ -22,4 +22,40 @@
     <style name="TagSprigPopup" parent="@android:style/Widget.Material.Light.PopupMenu">
         <item name="android:popupBackground">@drawable/rounded_surface</item>
     </style>
+    <color name="ocean">#245E99</color>
+    <color name="ocean_tint">#E7F0FA</color>
+    <style name="ThemeOcean" parent="TagSprigTheme">
+        <item name="android:colorAccent">@color/ocean</item>
+        <item name="android:alertDialogTheme">@style/DialogOcean</item>
+    </style>
+    <style name="DialogOcean" parent="TagSprigDialog">
+        <item name="android:colorAccent">@color/ocean</item>
+    </style>
+    <color name="pine">#28705B</color>
+    <color name="pine_tint">#E4F3EC</color>
+    <style name="ThemePine" parent="TagSprigTheme">
+        <item name="android:colorAccent">@color/pine</item>
+        <item name="android:alertDialogTheme">@style/DialogPine</item>
+    </style>
+    <style name="DialogPine" parent="TagSprigDialog">
+        <item name="android:colorAccent">@color/pine</item>
+    </style>
+    <color name="rose">#994062</color>
+    <color name="rose_tint">#FAEAF0</color>
+    <style name="ThemeRose" parent="TagSprigTheme">
+        <item name="android:colorAccent">@color/rose</item>
+        <item name="android:alertDialogTheme">@style/DialogRose</item>
+    </style>
+    <style name="DialogRose" parent="TagSprigDialog">
+        <item name="android:colorAccent">@color/rose</item>
+    </style>
+    <color name="amber">#85541E</color>
+    <color name="amber_tint">#F7EFDF</color>
+    <style name="ThemeAmber" parent="TagSprigTheme">
+        <item name="android:colorAccent">@color/amber</item>
+        <item name="android:alertDialogTheme">@style/DialogAmber</item>
+    </style>
+    <style name="DialogAmber" parent="TagSprigDialog">
+        <item name="android:colorAccent">@color/amber</item>
+    </style>
 </resources>

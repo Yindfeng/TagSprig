@@ -37,6 +37,7 @@ final class FilterGroupsView extends ScrollView {
     private ImageView icon(int res) {
         ImageView image = new ImageView(getContext());
         image.setImageResource(res);
+        image.setColorFilter(ui.accent);
         image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         return image;
     }

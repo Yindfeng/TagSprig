@@ -5,6 +5,7 @@ import android.content.*;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.PixelFormat;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.Rect;
 import android.hardware.display.DisplayManager;
 import android.net.Uri;
@@ -23,6 +24,9 @@ public class RetouchService extends Service {
     private Context windowContext;
     private WindowManager windows;
     private AlbumUi ui;
+    private final SharedPreferences.OnSharedPreferenceChangeListener paletteListener = (prefs, key) -> {
+        if (AlbumPalette.KEY.equals(key)) refreshPalette();
+    };
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService load = Executors.newSingleThreadExecutor();
     static String sessionId;
@@ -54,6 +58,7 @@ public class RetouchService extends Service {
         windowContext = createDisplayContext(display).createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
         windows = windowContext.getSystemService(WindowManager.class);
         ui = new AlbumUi(windowContext);
+        AlbumPalette.preferences(this).registerOnSharedPreferenceChangeListener(paletteListener);
         SharedPreferences dock = getSharedPreferences("queue-dock", MODE_PRIVATE);
         dockLeft = dock.getBoolean("left", false);
         dockHeight = dock.getFloat("height", .5f);
@@ -138,7 +143,7 @@ public class RetouchService extends Service {
         drawerBox = box(Math.min(ui.dp(330), area().width()), -2);
 
         drawer = ui.column();
-        android.graphics.drawable.GradientDrawable panel = ui.bg(0xffffffff, 16);
+        GradientDrawable panel = ui.bg(0xffffffff, 16);
         panel.setStroke(ui.dp(1), getColor(R.color.divider));
         drawer.setBackground(panel);
         int pad = ui.dp(12);
@@ -364,6 +369,31 @@ public class RetouchService extends Service {
         expanded = !expanded;
     }
 
+    private void refreshPalette() {
+        AlbumUi previous = ui;
+        ui = new AlbumUi(windowContext);
+        recolorOverlay(handle, previous);
+        recolorOverlay(drawer, previous);
+    }
+
+    // Update existing surfaces so dragging, thumbnail scrolling and editor selection stay intact.
+    private void recolorOverlay(View view, AlbumUi previous) {
+        if (view == null) return;
+        if (view.getBackground() instanceof GradientDrawable) {
+            android.graphics.drawable.GradientDrawable background =
+                    (android.graphics.drawable.GradientDrawable) view.getBackground();
+            if (background.getColor() != null) {
+                int color = background.getColor().getDefaultColor();
+                if (color == previous.accent) background.setColor(ui.accent);
+                else if (color == previous.pale) background.setColor(ui.pale);
+            }
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) recolorOverlay(group.getChildAt(i), previous);
+        }
+    }
+
     private void toggleSample() {
         hidden = !hidden;
         sample.setVisibility(hidden ? View.GONE : View.VISIBLE);
@@ -501,6 +531,7 @@ public class RetouchService extends Service {
     private void notifyActivity() { sendBroadcast(new Intent(CHANGED).setPackage(getPackageName())); }
     private void toast(String text) { Toast.makeText(this, text, Toast.LENGTH_LONG).show(); }
     @Override public void onDestroy() {
+        AlbumPalette.preferences(this).unregisterOnSharedPreferenceChangeListener(paletteListener);
         destroyed = true;
         active = false;
         sessionId = null;

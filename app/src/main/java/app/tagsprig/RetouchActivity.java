@@ -25,6 +25,7 @@ public class RetouchActivity extends Activity {
     };
 
     @Override public void onCreate(Bundle state) {
+        setTheme(AlbumPalette.current(this).theme);
         super.onCreate(state);
         ui = new AlbumUi(this);
         if (state != null) {
@@ -37,7 +38,12 @@ public class RetouchActivity extends Activity {
         ContextCompat.registerReceiver(this, changes, new IntentFilter(RetouchService.CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
-    @Override protected void onResume() { super.onResume(); render(); }
+    @Override protected void onResume() {
+        super.onResume();
+        setTheme(AlbumPalette.current(this).theme);
+        ui = new AlbumUi(this);
+        render();
+    }
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putParcelable("reference", reference);

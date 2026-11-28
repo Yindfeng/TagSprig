@@ -13,8 +13,9 @@ final class AlbumUi {
         this.context = context;
         paper = context.getColor(R.color.canvas);
         ink = context.getColor(R.color.ink);
-        accent = context.getColor(R.color.iris);
-        pale = context.getColor(R.color.tint);
+        AlbumPalette palette = AlbumPalette.current(context);
+        accent = context.getColor(palette.accent);
+        pale = context.getColor(palette.tint);
     }
     int dp(float value) { return Math.round(value * context.getResources().getDisplayMetrics().density); }
     GradientDrawable bg(int color, int radius) {
