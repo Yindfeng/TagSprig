@@ -30,6 +30,9 @@ public class RetouchActivity extends Activity {
         if (state != null) {
             reference = state.getParcelable("reference");
             batch = state.getParcelableArrayList("batch");
+        } else {
+            ArrayList<Uri> saved = RetouchImages.lastSelection(this);
+            if (!saved.isEmpty()) { reference = saved.remove(0); batch = saved; }
         }
         ContextCompat.registerReceiver(this, changes, new IntentFilter(RetouchService.CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED);
     }
@@ -107,6 +110,14 @@ public class RetouchActivity extends Activity {
         Button start = addButton("开始会话", true, this::begin);
         start.setEnabled(RetouchImages.validBatch(batch, reference));
         start.setAlpha(start.isEnabled() ? 1 : .5f);
+        if (reference != null) {
+            ui.gap(body, 8);
+            addButton("清除这组选图", false, () -> {
+                reference = null; batch.clear(); thumbnails.clear();
+                RetouchImages.remember(this, null, batch);
+                render();
+            });
+        }
     }
 
     private ImageView thumb(Uri uri, String desc) {
@@ -136,7 +147,7 @@ public class RetouchActivity extends Activity {
     }
     private void pick(int request) {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
-        i.putExtra(Intent.EXTRA_LOCAL_ONLY, true);
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
         i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, request == BATCH);
         try { startActivityForResult(i, request); }
         catch (ActivityNotFoundException e) { toast("设备上没有图片选择器"); }
@@ -150,6 +161,7 @@ public class RetouchActivity extends Activity {
         if (request == REF && !batch.contains(chosen.get(0))) reference = chosen.get(0);
         else if (request == BATCH && RetouchImages.validBatch(chosen, reference)) batch = chosen;
         else { toast("请将参考图与 3～5 张不同的待修图分开选择"); return; }
+        RetouchImages.remember(this, reference, batch);
         thumbnails.keySet().removeIf(uri -> !uri.equals(reference) && !batch.contains(uri));
         render();
     }
