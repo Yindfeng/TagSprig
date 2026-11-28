@@ -1,18 +1,30 @@
 # TagSprig
 
-一款保留原图的安卓相册整理助手。0.5.0 可以直接用中文描述画面，例如「在绿茵场上踢足球」「玫瑰花的微距特写」或「近7天的甜美学生风」。日期、颜色、黑白、人像、图片类型和图中文字可以组合筛选。照片页菜单中的「修图助手」可固定一张悬浮参考图，一次选入 3～5 张待修图，修图时从边缘抽屉手动选下一张。底部可切换照片、筛选组、最近访问与最近回收。模型随包安装，识别与检索均在手机上运行。
+TagSprig 是一款保留原图的 Android 相册整理助手。用自己的话查照片，把常用条件存起来，或在修图时把参考图放在画布旁。搜索与识别在手机上运行，模型随安装包提供。
 
-| 我想做什么 | 从哪里开始 |
+**当前版本 0.5.0 · 支持 Android 11 及以上。** [下载签名 APK](https://github.com/Yindfeng/TagSprig/releases/download/v0.5.0/TagSprig-0.5.0.apk) · [最新版本说明](https://github.com/Yindfeng/TagSprig/releases/latest) · [历史版本](https://github.com/Yindfeng/TagSprig/releases)
+
+## 四个常用入口
+
+| 底部导航 | 可以做什么 |
 | --- | --- |
-| 安装到手机 | 用 Android Studio 运行本分支，或执行 `.\gradlew.bat :app:installDebug`，支持 Android 11 及以上 |
-| 复测旧版 | [0.1.1 测试包](releases/v0.1.1/TagSprig-0.1.1.apk) |
-| 在电脑上开发、在手机上复测 | [安装、开发与测试](docs/getting-started.md) |
-| 调整首页、查询或识别规则 | [首页与照片组](app/src/main/java/app/tagsprig/GalleryActivity.java)、[查询解析](app/src/main/java/app/tagsprig/PhotoQuery.java)、[画面识别](app/src/main/java/app/tagsprig/PhotoAnalyzer.java) |
-| 查看相册权限 | [AndroidManifest.xml](app/src/main/AndroidManifest.xml) |
-| 查看版本号和支持的系统版本 | [app/build.gradle](app/build.gradle) |
+| 照片 | 输入「近7天的甜美系照片」或「昨天写着车票的截图」，组合画面、人像、日期、颜色和图中文字查找。 |
+| 筛选组 | 点 ＋ 创建常用条件，也可以在照片页保存当前筛选。点组名重新查找，旧版保存的组可以继续使用。 |
+| 最近访问 | 找回最近在 TagSprig 打开的 100 张可访问照片，再次打开会排到最前。 |
+| 最近回收 | 长按照片移入系统回收站。在此查看系统允许访问的回收照片、到期日，并按系统提示还原。 |
 
-## 版本管理
+0.5.0 加入了叠放照片的桌面图标、鸢尾紫主题和底部导航，筛选组有了独立页面。
 
-用 Android Studio 打开本目录。日常修改集中在 app/src，使用说明放在 docs，对应版本的测试安装包放在 releases。Gradle 构建工具放在 gradle，自动生成的 app/build 由 Git 忽略。
+## 用一张参考图修多张照片
 
-在 Android Studio 的 **Commit** 窗口可以逐个文件查看改动，填写说明后提交。在 **Git → Log** 中可以浏览历史或比较两个版本。标签 v0.1.1 对应本仓库的首个版本快照。
+在「照片」右上角菜单打开「修图助手」，选一张固定参考图 A，再一次选入 3～5 张待修图。小窗可拖动、缩放或隐藏；点屏幕边缘的把手展开缩略图，手动选 B，编辑并导出后再选 C。切换待修图时 A 保持固定，点「结束会话」即可关闭两个悬浮入口。
+
+醒图默认采用手动导入。要启用 JPG 直达，需要在自己的手机上分别确认首次交图和醒图已打开时再次交图都进入了对应图片的编辑页。现有模拟器验证覆盖悬浮参考图和队列交互，醒图裁剪导出仍待真机验证。[真机验证步骤](docs/getting-started.md#在真机验证醒图入口)
+
+## 开发与测试
+
+用 Android Studio 打开仓库根目录，选择 JDK 17，运行 `app`。首次构建需要下载依赖和随包模型。在 Android Studio 的 **Git → Log** 可查看功能分支及提交。
+
+- 安装、构建命令和设备验收步骤见[开发与测试指南](docs/getting-started.md)。
+- 新对话从[项目开发约定](AGENTS.md)开始，了解产品范围、界面偏好和每次更新的交付方式。
+- 系统支持范围、版本号与权限分别见[构建配置](app/build.gradle)和[应用清单](app/src/main/AndroidManifest.xml)。
