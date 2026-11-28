@@ -2,7 +2,7 @@
 
 ## 在手机上试用
 
-当前分支为 0.5.0。用 Android Studio 打开包含 `settings.gradle` 的目录，选择 Android 11 或更高版本的设备并运行 app。命令行可用 `.\gradlew.bat :app:installDebug`。仓库中的 0.1.1 APK 保留供旧版复测。
+手机可从 [GitHub Releases](https://github.com/Yindfeng/TagSprig/releases/latest) 下载最新签名 APK。开发时用 Android Studio 打开包含 `settings.gradle` 的目录，选择 Android 11 或更高版本的设备并运行 app。命令行可用 `.\gradlew.bat :app:installDebug`。
 
 1. 打开 TagSprig，点「授权访问照片」。Android 14 及以上也可以只选部分照片。首次打开会显示本机识别进度，识别一批就更新一批结果。
 2. 输入「甜美系」可查人像、花卉、甜点和玩偶等照片。人像结合画面中的人脸、柔和暖光、粉彩或明亮微笑匹配。风格判断受光线、遮挡和个人喜好影响。
