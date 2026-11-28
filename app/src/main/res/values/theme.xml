@@ -1,4 +1,5 @@
 <resources>
+    <color name="bird_background">#334565</color>
     <color name="iris">#514BB6</color>
     <color name="canvas">#F7F7FB</color>
     <color name="ink">#222336</color>

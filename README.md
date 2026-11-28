@@ -1,31 +1,45 @@
-# TagSprig
+<p align="center">
+  <img src="app/src/main/res/drawable-nodpi/bird_portrait.webp" alt="小鸟抱着一张照片" width="96" height="96">
+</p>
 
-TagSprig 是一款保留原图的 Android 相册整理助手。用自己的话查照片，把常用条件存起来，或在修图时把参考图放在画布旁。搜索与识别在手机上运行，模型随安装包提供。
+<h1 align="center">TagSprig</h1>
 
-**当前版本 0.7.0 · 支持 Android 11 及以上。** [下载签名 APK](https://github.com/Yindfeng/TagSprig/releases/download/v0.7.0/TagSprig-0.7.0.apk) · [最新版本说明](https://github.com/Yindfeng/TagSprig/releases/latest) · [历史版本](https://github.com/Yindfeng/TagSprig/releases)
+<p align="center">用中文找回照片，把参考图留在修图画布旁。</p>
 
-## 五个常用入口
+<p align="center">
+  <a href="https://github.com/Yindfeng/TagSprig/releases/download/v0.7.1/TagSprig-0.7.1.apk"><strong>下载 Android 版</strong></a> ·
+  <a href="https://github.com/Yindfeng/TagSprig/releases/latest">版本说明</a> ·
+  <a href="docs/getting-started.md">使用指南</a>
+</p>
 
-| 底部导航 | 可以做什么 |
-| --- | --- |
-| 照片 | 输入「近7天的甜美系照片」或「昨天写着车票的截图」，组合画面、人像、日期、颜色和图中文字查找。 |
-| 筛选组 | 点 ＋ 创建常用条件，也可以在照片页保存当前筛选。点组名重新查找，旧版保存的组可以继续使用。 |
-| 修图助手 | 固定参考图，从边缘抽屉手动选择下一张待修照片。 |
-| 最近访问 | 找回最近在 TagSprig 打开的 100 张可访问照片，再次打开会排到最前。 |
-| 最近回收 | 查看与恢复本机回收的照片，也可查看系统公开的回收记录。 |
+<p align="center">0.7.1 · Android 11 及以上 · 本机识别与搜索</p>
 
-筛选栏可直接「清空条件」。轻点照片直接打开手机的默认看图应用。长按选「移入最近回收」，可在「最近回收」点「还原」。若鸿蒙卓易通中相册为空，可一次连接常用照片文件夹，之后自动读取其中的新照片。[照片访问与卓易通说明](docs/getting-started.md#鸿蒙卓易通里选择照片)
+## 在相册里找图，在编辑器里对照
 
-## 用一张参考图修多张照片
+<p align="center">
+  <img src="docs/media/gallery.webp" width="290" alt="TagSprig 照片页，四张自然风景照片按原有比例展示">
+  &nbsp;
+  <img src="docs/media/retouch.webp" width="290" alt="模拟器实录：秋色湖岸参考图固定在左上角，从边缘队列切换 Markup 中的花甸、瀑布和冰川湖照片">
+</p>
 
-点底部「修图助手」，选一张固定参考图 A，再一次选入 3～5 张待修图。小窗可拖动、缩放或隐藏；点屏幕边缘的把手展开缩略图，手动选 B，编辑并导出后再选 C。支持长期授权时会记住这组选图，下次可以直接开始会话。点「结束会话」即可关闭两个悬浮入口。
+照片页截图与动图均取自 Android 模拟器，动图为录屏节选。录屏中，左上角的秋色湖岸是参考图，中央是 Markup 正在编辑的照片。点开右侧把手，选中哪张，队列就把哪张交给编辑器。[下载 MP4 录屏](https://github.com/Yindfeng/TagSprig/releases/download/v0.7.1/TagSprig-retouch.mp4) · [示例照片来源](docs/media/credits.md)
 
-第一次点待修图时，选择手机上支持该图片的应用和入口，例如「Markup · 编辑」。以后点另一张就发送给同一编辑器，抽屉里可以随时更换。已在模拟器上验证 Markup 连续显示两张不同的图片。醒图能否直接切换画布取决于其版本和公开入口，仍待真机验证。[修图与设备验证](docs/getting-started.md#使用修图助手)
+### 用自己的话找照片
 
-## 开发与测试
+在搜索框输入「近7天的甜美系照片」，或用「文字：车票」查照片里出现的字。时间、颜色、图片类型和关键词可以组合，常用条件可以保存到「筛选组」。轻点结果会打开手机的看图应用，最近打开的照片可以从「最近访问」找回。
 
-Windows 开发机上双击根目录的 `TagSprig.cmd` 打开 Android Studio，选择 JDK 17，运行 `app`。有 D 盘时，项目启动器和 Gradle 命令默认使用 D 盘的模拟器、缓存和临时目录。首次构建需要下载依赖和随包模型。在 Android Studio 的 **Git → Log** 可查看功能分支及提交。
+### 用同一张参考图修一组照片
 
-- 安装、构建命令和设备验收步骤见[开发与测试指南](docs/getting-started.md)。
-- 新对话从[项目开发约定](AGENTS.md)开始，了解产品范围、界面偏好和每次更新的交付方式。
-- 系统支持范围、版本号与权限分别见[构建配置](app/build.gradle)和[应用清单](app/src/main/AndroidManifest.xml)。
+从底部「修图助手」选一张参考图，再一次选入 3～5 张待修图。参考小窗可以拖动、缩放或隐藏。首次交图时选编辑器，之后手动点下一张即可。修图和导出都在编辑器里完成，结束会话会同时关闭小窗和队列。
+
+不同编辑器接收图片后的行为可能不同。已在模拟器上验证 Markup 在打开状态下切换待修图；醒图的编辑页切换仍待真机验证。[编辑器验证步骤](docs/getting-started.md#使用修图助手)
+
+### 访问和恢复原图
+
+授权相册，或连接一个常用照片文件夹。长按照片选「移入最近回收」，可在「最近回收」还原；共享照片需要系统同意时会显示 Android 的提示。搜索、识别和恢复副本均保存在本机。鸿蒙卓易通的文件夹访问提供了操作指引，仍待真机验证。[照片权限与卓易通说明](docs/getting-started.md#鸿蒙卓易通里选择照片)
+
+## 安装与开发
+
+手机可从 GitHub Releases 下载签名 APK。Windows 开发机双击仓库根目录的 `TagSprig.cmd` 打开 Android Studio，选择 JDK 17 后运行 `app`。有 D 盘时，项目启动器和 Gradle 默认使用 D 盘的模拟器、构建缓存和临时目录。首次构建需要下载依赖与随包模型。
+
+[安装与测试](docs/getting-started.md) · [项目开发约定](AGENTS.md) · [构建配置](app/build.gradle) · [应用权限](app/src/main/AndroidManifest.xml) · [历史版本](https://github.com/Yindfeng/TagSprig/releases)
