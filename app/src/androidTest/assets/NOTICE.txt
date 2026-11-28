@@ -1,0 +1,4 @@
+17158274118_00ec99a23c.jpg — tfinamore, Flickr, CC BY 2.0. Unmodified.
+https://www.flickr.com/photos/tjfinamore/17158274118/
+https://creativecommons.org/licenses/by/2.0/
+Distributed in TensorFlow's flower_photos dataset. Used in the instrumentation test APK only.

@@ -1,12 +1,13 @@
 # 拾序 TagSprig
 
-一款保留原图的安卓相册整理助手。当前测试版 0.1.1 支持按日期、截图类型和文件名筛选，并保存为动态照片组。
+一款保留原图的安卓相册整理助手。0.2.0 支持组合筛选风格、颜色、时间、截图类型和图中文字，例如「近7天 甜美系」或「本月 截图 文字：车票」。模型随包安装，识别在手机上运行。
 
 | 我想做什么 | 从哪里开始 |
 | --- | --- |
-| 安装到手机 | [0.1.1 测试包](releases/v0.1.1/TagSprig-0.1.1.apk)，支持 Android 11 及以上 |
+| 安装到手机 | 用 Android Studio 运行本分支，或执行 `.\gradlew.bat :app:installDebug`，支持 Android 11 及以上 |
+| 复测旧版 | [0.1.1 测试包](releases/v0.1.1/TagSprig-0.1.1.apk) |
 | 在电脑上开发、在手机上复测 | [安装、开发与测试](docs/getting-started.md) |
-| 调整首页、筛选或照片组 | [GalleryActivity.java](app/src/main/java/app/tagsprig/GalleryActivity.java)，依次查找 onCreate、applyFilter、saveGroup |
+| 调整首页、查询或识别规则 | [首页与照片组](app/src/main/java/app/tagsprig/GalleryActivity.java)、[查询解析](app/src/main/java/app/tagsprig/PhotoQuery.java)、[画面识别](app/src/main/java/app/tagsprig/PhotoAnalyzer.java) |
 | 查看相册权限 | [AndroidManifest.xml](app/src/main/AndroidManifest.xml) |
 | 查看版本号和支持的系统版本 | [app/build.gradle](app/build.gradle) |
 
