@@ -21,12 +21,13 @@ import java.util.concurrent.Executors;
 
 final class GalleryLibrary implements AutoCloseable {
     static final class Photo {
-        Uri uri;
+        Uri uri, original;
+        String localId, originalKey;
         String name, searchName, stamp, annotationKey;
         volatile String annotation = "";
         int width, height;
         long time, shelfTime;
-        boolean screenshot;
+        boolean screenshot, document;
         volatile PhotoFeatures features;
     }
 
@@ -56,10 +57,6 @@ final class GalleryLibrary implements AutoCloseable {
 
     void cancel() { generation++; }
 
-    void clearCache() {
-        worker.execute(() -> cache.getWritableDatabase().delete("features", null, null));
-    }
-
     void recordVisit(Photo p) {
         Map<String,?> previous = visits.getAll();
         android.content.SharedPreferences.Editor update = visits.edit();
@@ -71,7 +68,9 @@ final class GalleryLibrary implements AutoCloseable {
         update.putLong(p.annotationKey, System.currentTimeMillis()).apply();
     }
 
-    void load(GallerySection section, Listener listener) {
+    void load(GallerySection section, Listener listener) { load(section, true, listener); }
+
+    void load(GallerySection section, boolean readMedia, Listener listener) {
         int ticket = ++generation;
         worker.execute(() -> {
             if (generation != ticket) return;
@@ -80,6 +79,19 @@ final class GalleryLibrary implements AutoCloseable {
                 boolean trashed = section == GallerySection.TRASH;
                 Map<String, FeatureCache.Entry> saved = index ? cache.load() : java.util.Collections.emptyMap();
                 List<Photo> photos = new ArrayList<>(), missing = new ArrayList<>();
+                LocalPhotos local = LocalPhotos.get(context);
+                if (trashed) local.reconcile();
+                List<Photo> privatePhotos = local.list(trashed ? LocalPhotos.BIN : LocalPhotos.ALBUM);
+                java.util.Set<String> recoveryKeys = new java.util.HashSet<>();
+                for (Photo p : privatePhotos) {
+                    if (trashed && p.originalKey != null) recoveryKeys.add(p.originalKey);
+                    if (section == GallerySection.RECENT) {
+                        p.shelfTime = visits.getLong(p.annotationKey, 0);
+                        if (p.shelfTime == 0) continue;
+                    }
+                    if (index) indexPhoto(p, saved, missing);
+                    photos.add(p);
+                }
                 Map<String, String> versions = new HashMap<>();
                 String[] columns = {"_id", "_display_name", "relative_path", "datetaken", "date_added",
                         "volume_name", "bucket_display_name", "generation_modified", "_size", "width", "height", "generation_added", "date_expires"};
@@ -91,17 +103,14 @@ final class GalleryLibrary implements AutoCloseable {
                     for (String key : visits.getAll().keySet()) {
                         // Identity uses the item's URI followed by its volume version and generation.
                         List<String> parts = Uri.parse(key).getPathSegments();
-                        if (parts.size() >= 6) ids.add(parts.get(3));
+                        if ("media".equals(Uri.parse(key).getAuthority()) && parts.size() >= 6) ids.add(parts.get(3));
                     }
-                    if (ids.isEmpty()) {
-                        main.post(() -> { if (generation == ticket) listener.onPhotos(java.util.Collections.emptyList(), 0); });
-                        return;
-                    }
+                    if (ids.isEmpty()) ids.add("-1");
                     String slots = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
                     options.putString(ContentResolver.QUERY_ARG_SQL_SELECTION, "_id IN (" + slots + ")");
                     options.putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, ids.toArray(new String[0]));
                 }
-                try (Cursor c = resolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, columns, options, null)) {
+                if (readMedia) try (Cursor c = resolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, columns, options, null)) {
                     if (c == null) throw new IllegalStateException();
                     while (c.moveToNext()) {
                         if (generation != ticket) return;
@@ -120,16 +129,39 @@ final class GalleryLibrary implements AutoCloseable {
                         p.annotationKey = p.uri + "/" + version + "/" + c.getLong(11);
                         if (!index) {
                             p.shelfTime = trashed ? c.getLong(12) * 1000L : visits.getLong(p.annotationKey, 0);
-                            if (trashed || p.shelfTime > 0) photos.add(p);
+                            boolean backedUp = trashed && recoveryKeys.contains(p.annotationKey);
+                            if (!backedUp && (trashed || p.shelfTime > 0)) photos.add(p);
                             continue;
                         }
-                        p.annotation = annotations.getString(p.annotationKey, "");
+
                         p.stamp = PhotoAnalyzer.MODEL_REVISION + "/" + version + "/" + c.getLong(7) + "/" + c.getLong(8);
-                        FeatureCache.Entry entry = saved.remove(p.uri.toString());
-                        if (entry != null && p.stamp.equals(entry.stamp)) p.features = entry.features;
-                        else missing.add(p);
+                        indexPhoto(p, saved, missing);
                         photos.add(p);
                     }
+                } catch (RuntimeException ex) {
+                    if (photos.isEmpty() && (trashed || PhotoFolder.current(context) == null)) throw ex;
+                }
+                Uri tree = PhotoFolder.current(context);
+                if (tree != null && !trashed) {
+                    java.util.Set<String> hidden = new java.util.HashSet<>();
+                    for (Photo p : local.list(LocalPhotos.BIN)) hidden.add(p.originalKey);
+                    java.util.Set<String> mediaIds = new java.util.HashSet<>();
+                    for (Photo p : photos) if ("media".equals(p.uri.getAuthority()))
+                        mediaIds.add(MediaStore.getVolumeName(p.uri) + "/" + p.uri.getLastPathSegment());
+                    try {
+                        for (Photo p : PhotoFolder.read(context, tree, () -> generation != ticket)) {
+                            if (hidden.contains(p.annotationKey)) continue;
+                            if (!mediaIds.isEmpty() && "com.android.externalstorage.documents".equals(p.uri.getAuthority())) {
+                                try {
+                                    Uri equivalent = MediaStore.getMediaUri(context, p.uri);
+                                    if (equivalent != null && mediaIds.contains(MediaStore.getVolumeName(equivalent) + "/" + equivalent.getLastPathSegment())) continue;
+                                } catch (RuntimeException ignored) { /* Keep the directly granted document. */ }
+                            }
+                            if (index) indexPhoto(p, saved, missing);
+                            else if ((p.shelfTime = visits.getLong(p.annotationKey, 0)) == 0) continue;
+                            photos.add(p);
+                        }
+                    } catch (RuntimeException ex) { if (photos.isEmpty()) throw ex; }
                 }
                 if (generation != ticket) return;
                 if (index) cache.remove(saved.keySet());
@@ -141,6 +173,13 @@ final class GalleryLibrary implements AutoCloseable {
                 main.post(() -> { if (generation == ticket) listener.onError(); });
             }
         });
+    }
+
+    private void indexPhoto(Photo p, Map<String, FeatureCache.Entry> saved, List<Photo> missing) {
+        p.annotation = annotations.getString(p.annotationKey, "");
+        FeatureCache.Entry entry = saved.remove(p.uri.toString());
+        if (entry != null && p.stamp.equals(entry.stamp)) p.features = entry.features;
+        else missing.add(p);
     }
 
     private void analyze(List<Photo> photos, int ticket, Listener listener) {

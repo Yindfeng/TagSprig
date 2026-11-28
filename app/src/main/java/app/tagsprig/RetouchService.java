@@ -33,6 +33,10 @@ public class RetouchService extends Service {
     private LinearLayout drawer, tiles;
     private HorizontalScrollView rail;
     private TextView feedback;
+    private LinearLayout check;
+    private Uri awaiting, firstConfirmed;
+    private String attempt, attemptMime, firstAction, firstMime;
+    private final Set<String> rejected = new HashSet<>();
     private WindowManager.LayoutParams sampleBox, edgeBox, drawerBox;
     private int selected = -1, scrollX;
     private boolean hidden, expanded;
@@ -131,9 +135,14 @@ public class RetouchService extends Service {
         rail.addView(tiles);
         drawer.addView(rail, -1, ui.dp(96));
         for (int n = 0; n < batch.size(); n++) addTile(n);
-        feedback = ui.text(Xingtu.verified(this).isEmpty() ? "点选待修图，在醒图内手动导入" : "点选一张交给醒图", 13, false);
+        feedback = ui.text("点选一张交给醒图", 13, false);
         feedback.setMaxLines(2);
         drawer.addView(feedback, -1, -2);
+        check = new LinearLayout(windowContext);
+        check.addView(ui.button("图片正确", false, () -> checkResult(true)), new LinearLayout.LayoutParams(0, ui.dp(42), 1));
+        check.addView(ui.button("首页或图不对", false, () -> checkResult(false)), new LinearLayout.LayoutParams(0, ui.dp(42), 1));
+        check.setVisibility(View.GONE);
+        drawer.addView(check);
         ui.gap(drawer, 6);
         LinearLayout actions = new LinearLayout(windowContext);
         visibility = ui.button("隐藏参考图", false, this::toggleSample);
@@ -200,6 +209,7 @@ public class RetouchService extends Service {
     }
 
     private void choose(int index) {
+        if (awaiting != null) { toast("请先确认上次打开的图片"); return; }
         selected = index;
         for (int n = 0; n < tiles.getChildCount(); n++) {
             View v = tiles.getChildAt(n);
@@ -209,22 +219,56 @@ public class RetouchService extends Service {
         Uri uri = batch.get(index);
         String name = ((TextView)((LinearLayout)tiles.getChildAt(index)).getChildAt(1)).getText().toString();
         try {
-            Intent route = Xingtu.candidate(this, Xingtu.verified(this), uri);
-            if (route != null) {
-                startActivity(route);
+            String mime = Xingtu.imageType(this, uri);
+            String known = Xingtu.verified(this, mime);
+            Set<String> routes = new LinkedHashSet<>();
+            if (!known.isEmpty()) routes.add(known);
+            Collections.addAll(routes, Xingtu.ACTIONS);
+            for (String action : routes) {
+                if (rejected.contains(mime + action)) continue;
+                Intent route = Xingtu.candidate(this, action, uri, mime);
+                if (route == null) continue;
+                try { startActivity(route); }
+                catch (ActivityNotFoundException | SecurityException e) { rejected.add(mime + action); continue; }
                 delivered.add(uri);
-                feedback.setText("已发起打开 " + name + " · 未进入正确编辑页？点此改为手动导入");
-                feedback.setOnClickListener(v -> {
-                    Xingtu.record(this, "");
+                attempt = action;
+                attemptMime = mime;
+                if (action.equals(known)) {
+                    feedback.setText("已发起打开 " + name + " · 图片不对？");
+                    feedback.setOnClickListener(v -> checkResult(false));
+                } else {
+                    awaiting = uri;
+                    feedback.setText("醒图是否显示了「" + name + "」的编辑页？");
                     feedback.setOnClickListener(null);
-                    feedback.setText("请在醒图内手动导入 " + name);
-                });
+                    check.setVisibility(View.VISIBLE);
+                }
                 toggleDrawer();
                 return;
             }
         } catch (RuntimeException ignored) { }
         feedback.setOnClickListener(null);
         feedback.setText((Xingtu.installed(this) ? "请在醒图内手动导入 " : "未安装醒图 · 待手动导入 ") + name);
+    }
+
+    private void checkResult(boolean correct) {
+        feedback.setOnClickListener(null);
+        check.setVisibility(View.GONE);
+        if (!correct) {
+            rejected.add(attemptMime + attempt);
+            Xingtu.record(this, attemptMime, "");
+            firstConfirmed = null;
+            feedback.setText("再点同一张可尝试其他可用入口");
+        } else if (firstConfirmed != null && !firstConfirmed.equals(awaiting)
+                && attempt.equals(firstAction) && attemptMime.equals(firstMime)) {
+            Xingtu.record(this, attemptMime, attempt);
+            feedback.setText("已记住此格式的入口，点下一张即可");
+        } else {
+            firstConfirmed = awaiting;
+            firstAction = attempt;
+            firstMime = attemptMime;
+            feedback.setText("点另一张同格式照片，确认醒图也能切换");
+        }
+        awaiting = null;
     }
 
     private void toggleDrawer() {

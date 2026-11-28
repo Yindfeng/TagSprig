@@ -18,8 +18,6 @@ public class RetouchActivity extends Activity {
     private LinearLayout body;
     private Uri reference;
     private ArrayList<Uri> batch = new ArrayList<>();
-    private String trial = "";
-    private int trialStep;
     private final Map<Uri,Bitmap> thumbnails = new HashMap<>();
     private final ExecutorService loader = Executors.newSingleThreadExecutor();
     private final BroadcastReceiver changes = new BroadcastReceiver() {
@@ -32,8 +30,6 @@ public class RetouchActivity extends Activity {
         if (state != null) {
             reference = state.getParcelable("reference");
             batch = state.getParcelableArrayList("batch");
-            trial = state.getString("trial", "");
-            trialStep = state.getInt("step");
         }
         ContextCompat.registerReceiver(this, changes, new IntentFilter(RetouchService.CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED);
     }
@@ -43,8 +39,6 @@ public class RetouchActivity extends Activity {
         super.onSaveInstanceState(out);
         out.putParcelable("reference", reference);
         out.putParcelableArrayList("batch", batch);
-        out.putString("trial", trial);
-        out.putInt("step", trialStep);
     }
     @Override protected void onDestroy() { unregisterReceiver(changes); loader.shutdownNow(); super.onDestroy(); }
 
@@ -107,17 +101,11 @@ public class RetouchActivity extends Activity {
         choose.setEnabled(reference != null);
         ui.gap(body, 18);
         String status = !Xingtu.installed(this) ? "本机未安装醒图 · 可体验悬浮队列"
-                : Xingtu.verified(this).isEmpty() ? "直达编辑页待验证 · 当前使用手动导入" : "此版本已人工确认 JPG 可直达编辑页";
+                : Xingtu.verified(this).isEmpty() ? "点队列里的照片即可尝试交给醒图，首次在抽屉内确认效果。" : "此版本已人工确认 JPG 可直达编辑页";
         body.addView(ui.text(status, 14, false));
         ui.gap(body, 8);
-        if (trialStep != 0) {
-            addButton("记录第 " + trialStep + " 张的验证结果", false, this::trialResult);
-        } else {
-            addButton("验证醒图入口", false, this::compatibility);
-        }
-        ui.gap(body, 8);
         Button start = addButton("开始会话", true, this::begin);
-        start.setEnabled(RetouchImages.validBatch(batch, reference) && trialStep == 0);
+        start.setEnabled(RetouchImages.validBatch(batch, reference));
         start.setAlpha(start.isEnabled() ? 1 : .5f);
     }
 
@@ -162,7 +150,6 @@ public class RetouchActivity extends Activity {
         if (request == REF && !batch.contains(chosen.get(0))) reference = chosen.get(0);
         else if (request == BATCH && RetouchImages.validBatch(chosen, reference)) batch = chosen;
         else { toast("请将参考图与 3～5 张不同的待修图分开选择"); return; }
-        trialStep = 0;
         thumbnails.keySet().removeIf(uri -> !uri.equals(reference) && !batch.contains(uri));
         render();
     }
@@ -186,38 +173,5 @@ public class RetouchActivity extends Activity {
         startForegroundService(service);
     }
 
-    private void compatibility() {
-        String help = "先在系统相册分享一张 JPG，或在文件管理器用「打开方式」。观察醒图是否出现，以及打开后是否直接显示这张图的编辑画布。";
-        if (!Xingtu.installed(this) || batch.size() < 3) {
-            new AlertDialog.Builder(this).setTitle("待真机验证").setMessage(help + "\n\n在装有醒图的手机选好两张不同的 JPG 作为队列前两张，再在这里验证冷启动和再次交图。")
-                    .setPositiveButton("知道了", null).show();
-            return;
-        }
-        new AlertDialog.Builder(this).setTitle("选择要验证的标准入口").setItems(Xingtu.LABELS, (d,n) -> {
-            trial = Xingtu.ACTIONS[n];
-            Xingtu.record(this, "");
-            testPhoto(1);
-        }).setNegativeButton("使用手动导入", (d,w) -> { Xingtu.record(this, ""); render(); }).show();
-    }
-
-    private void testPhoto(int step) {
-        try {
-            Intent i = Xingtu.candidate(this, trial, batch.get(step - 1));
-            if (i == null) { toast("无匹配的 JPG 入口，使用手动导入"); trialStep = 0; render(); return; }
-            trialStep = step;
-            startActivity(i);
-        } catch (RuntimeException e) { trialStep = 0; toast("无法发起，使用手动导入"); render(); }
-    }
-
-    private void trialResult() {
-        String name = RetouchImages.name(getContentResolver(), batch.get(trialStep - 1), "测试图片");
-        new AlertDialog.Builder(this).setTitle("醒图打开了「" + name + "」吗？")
-                .setItems(new String[]{"正确图片的编辑页", "只有首页／仍是上一张", "没有入口／打开失败"}, (d,n) -> {
-                    if (n == 0 && trialStep == 1) { testPhoto(2); return; }
-                    Xingtu.record(this, n == 0 ? trial : "");
-                    trialStep = 0;
-                    render();
-                }).show();
-    }
     private void toast(String text) { Toast.makeText(this, text, Toast.LENGTH_LONG).show(); }
 }

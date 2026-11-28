@@ -12,6 +12,60 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class GallerySectionsTest {
+    @Test public void aConfirmedRecoveryCopyRemainsRestorableWhenProviderLosesTheOriginal() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        LocalPhotos store = LocalPhotos.get(context);
+        java.io.File input = java.io.File.createTempFile("external-", ".jpg", context.getCacheDir());
+        String id = null;
+        try {
+            try (java.io.InputStream asset = InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("formal-portrait.jpg")) {
+                java.nio.file.Files.copy(asset, input.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            GalleryLibrary.Photo photo = new GalleryLibrary.Photo();
+            photo.uri = Uri.fromFile(input);
+            photo.name = input.getName();
+            photo.annotationKey = "test-generation";
+            byte[] before = java.nio.file.Files.readAllBytes(input.toPath());
+            id = store.copy(photo.uri, photo);
+            store.move(id, LocalPhotos.EXTERNAL);
+            assertTrue(input.delete());
+            String expectedId = id;
+            GalleryLibrary.Photo saved = store.list(LocalPhotos.EXTERNAL).stream().filter(p -> expectedId.equals(p.localId)).findFirst().get();
+            assertEquals(-1, store.originalState(saved));
+            store.move(id, LocalPhotos.BIN);
+            store.reconcile();
+            assertTrue(store.list(LocalPhotos.BIN).stream().anyMatch(p -> expectedId.equals(p.localId)));
+            store.move(id, LocalPhotos.ALBUM);
+            assertArrayEquals(before, java.nio.file.Files.readAllBytes(new java.io.File(saved.uri.getPath()).toPath()));
+        } finally { store.discard(id); input.delete(); }
+    }
+    @Test public void importedImageSurvivesSourceLossWithoutGalleryPermission() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        java.io.File input = java.io.File.createTempFile("picked-", ".jpg", context.getCacheDir());
+        LocalPhotos local = LocalPhotos.get(context);
+        GalleryLibrary library = new GalleryLibrary(context);
+        String id = null;
+        try {
+            try (java.io.InputStream asset = InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("formal-portrait.jpg")) {
+                java.nio.file.Files.copy(asset, input.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            byte[] original = java.nio.file.Files.readAllBytes(input.toPath());
+            id = local.copy(Uri.fromFile(input), null);
+            assertEquals(id, local.copy(Uri.fromFile(input), null));
+            assertTrue(input.delete());
+            String expectedId = id;
+            GalleryLibrary.Photo p = local.list(LocalPhotos.ALBUM).stream().filter(photo -> expectedId.equals(photo.localId)).findFirst().get();
+            library.recordVisit(p);
+            assertEquals(1, count(library, GallerySection.RECENT, p.uri, false));
+            local.move(id, LocalPhotos.BIN);
+            assertEquals(0, count(library, GallerySection.RECENT, p.uri, false));
+            assertEquals(1, count(library, GallerySection.TRASH, p.uri, false));
+            local.move(id, LocalPhotos.ALBUM);
+            assertEquals(1, count(library, GallerySection.PHOTOS, p.uri, false));
+            assertEquals(0, count(library, GallerySection.TRASH, p.uri, false));
+            assertArrayEquals(original, java.nio.file.Files.readAllBytes(new java.io.File(p.uri.getPath()).toPath()));
+        } finally { library.close(); local.discard(id); input.delete(); }
+    }
     @Test public void revisitsShowOnceAndTrashedItemsLeaveRecentUntilRestored() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         ContentResolver resolver = context.getContentResolver();
@@ -59,8 +113,12 @@ public class GallerySectionsTest {
     }
 
     private long count(GalleryLibrary library, GallerySection section, Uri uri) throws Exception {
+        return count(library, section, uri, true);
+    }
+
+    private long count(GalleryLibrary library, GallerySection section, Uri uri, boolean media) throws Exception {
         CompletableFuture<List<GalleryLibrary.Photo>> result = new CompletableFuture<>();
-        library.load(section, new GalleryLibrary.Listener() {
+        library.load(section, media, new GalleryLibrary.Listener() {
             public void onPhotos(List<GalleryLibrary.Photo> photos, int pending) { result.complete(photos); }
             public void onProgress(int remaining, int errors) { }
             public void onError() { result.completeExceptionally(new IllegalStateException("MediaStore query failed")); }
