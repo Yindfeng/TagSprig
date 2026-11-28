@@ -13,10 +13,10 @@ public class PhotoQueryTest {
 
     @Test public void styleAndColorUsePixelEvidenceEvenWithMisleadingFilenames() {
         PhotoQuery q = parse("甜美系粉色照片");
-        PhotoFeatures pink = new PhotoFeatures(Palette.mask("粉色"), false, "", true);
+        PhotoFeatures pink = new PhotoFeatures(Palette.mask("粉色"), false, false, "", true);
         assertFalse(q.matches("甜美系", pink));
-        assertFalse(q.matches("粉色", new PhotoFeatures(0, true, "", true)));
-        assertTrue(q.matches("img001", new PhotoFeatures(pink.colors, true, "", true)));
+        assertFalse(q.matches("粉色", new PhotoFeatures(0, true, false, "", true)));
+        assertTrue(q.matches("img001", new PhotoFeatures(pink.colors, true, false, "", true)));
         assertFalse(q.matches("甜美系粉色照片", null));
     }
 
@@ -39,7 +39,7 @@ public class PhotoQueryTest {
 
     @Test public void literalScopeProtectsColorAndTimeWordsInsideTextOrFileNames() {
         PhotoQuery q = parse("今天 截图 文字：蓝色 Friday");
-        PhotoFeatures f = new PhotoFeatures(0, false, PhotoQuery.normalize("蓝色\nＦＲＩＤＡＹ"), true);
+        PhotoFeatures f = new PhotoFeatures(0, false, false, PhotoQuery.normalize("蓝色\nＦＲＩＤＡＹ"), true);
         assertTrue(q.matches("", f));
         assertFalse(q.matches("蓝色friday", null));
         assertTrue(q.acceptsMetadata(midnight(today), true, ""));
@@ -50,11 +50,38 @@ public class PhotoQueryTest {
         assertFalse(old.acceptsMetadata(0, false, "其他.png"));
     }
 
+    @Test public void spokenQueriesCombineRollingDatesStyleAndPortraits() {
+        PhotoFeatures person = new PhotoFeatures(0, true, true, "", true);
+        PhotoFeatures rose = new PhotoFeatures(0, true, false, "", true);
+        for (String text : new String[]{"我想看最近一周拍的甜甜的人像", "帮我找一下过去七天的可爱风人物照",
+                "看看甜美系的人像，最近一个星期拍的"}) {
+            PhotoQuery q = parse(text);
+            assertEquals(text, midnight(today.minusDays(6)), q.start);
+            assertEquals(midnight(today.plusDays(1)), q.end);
+            assertTrue(text, q.matches("img", person));
+            assertFalse(q.matches("img", rose));
+            assertFalse(q.matches("img", new PhotoFeatures(0, false, true, "", true)));
+        }
+        assertTrue(parse("近7天的甜美系照片").matches("img", rose));
+        assertFalse(parse("近7天的甜美系照片").acceptsMetadata(midnight(today.minusDays(14)), false, ""));
+    }
+
+    @Test public void conversationPreservesQuotedTextAndUnknownConstraints() {
+        PhotoQuery q = parse("请帮我找昨天写着“蓝色车票”的截图");
+        assertTrue(q.acceptsMetadata(midnight(today.minusDays(1)), true, ""));
+        assertTrue(q.matches("img", new PhotoFeatures(0, false, false, "蓝色车票", true)));
+        assertFalse(q.matches("蓝色车票.png", new PhotoFeatures(0, false, false, "", true)));
+        assertFalse(parse("最近两周的海边人像").matches("img", new PhotoFeatures(0, false, true, "", true)));
+        assertEquals(midnight(today.minusDays(13)), parse("最近两周").start);
+        assertEquals(midnight(today.minusDays(11)), parse("过去十二天").start);
+        assertFalse(parse("找茬").matches("茬", null));
+    }
+
     @Test public void genericTermsCanMatchFileOrBodyAndAllMustMatch() {
         PhotoQuery q = parse("车票 NJ");
         assertFalse(q.matches("nj.jpg", null));
-        assertTrue(q.matches("nj.jpg", new PhotoFeatures(0, false, "车票", true)));
-        assertTrue(parse("有文字").matches("", new PhotoFeatures(0, false, "车票", true)));
+        assertTrue(q.matches("nj.jpg", new PhotoFeatures(0, false, false, "车票", true)));
+        assertTrue(parse("有文字").matches("", new PhotoFeatures(0, false, false, "车票", true)));
         assertTrue(PhotoQuery.parse("截图", 0, 2, today, zone).invalid);
     }
 

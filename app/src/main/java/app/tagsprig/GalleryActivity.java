@@ -156,7 +156,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         search.setBackgroundColor(0);
         search.setMinHeight(dp(50));
         pad(search, 0, 4);
-        search.setHint("试试「甜美系」或「蓝色」");
+        search.setHint("试试「最近一周拍的甜美人像」");
         search.setContentDescription("搜索风格、颜色、时间或图中文字");
         search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         search.setText(keyword);
@@ -371,8 +371,10 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         String progress = "";
         if (pending > 0) progress = "本机识别中 · " + (library.size() - pending) + " / " + library.size();
         if (failed > 0) progress += (progress.isEmpty() ? "" : "  ·  ") + failed + " 张未完整识别";
-        status.setText(progress);
-        status.setVisibility(progress.isEmpty() ? View.GONE : View.VISIBLE);
+        String summary = granted && !keyword.trim().isEmpty() ? query.visualSummary(ZoneId.systemDefault()) : "";
+        String detail = summary.isEmpty() ? progress : progress.isEmpty() ? summary : summary + "\n" + progress;
+        status.setText(detail);
+        status.setVisibility(detail.isEmpty() ? View.GONE : View.VISIBLE);
         boolean hasMatches = !visible.isEmpty();
         empty.setVisibility(hasMatches ? View.GONE : View.VISIBLE);
         grid.setVisibility(hasMatches ? View.VISIBLE : View.GONE);

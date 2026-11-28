@@ -77,7 +77,7 @@ final class GalleryLibrary implements AutoCloseable {
                                 || path.contains("截图") || path.contains("截屏");
                         p.time = c.getLong(3) > 0 ? c.getLong(3) : c.getLong(4) * 1000L;
                         String version = versions.computeIfAbsent(volume, v -> MediaStore.getVersion(context, v));
-                        p.stamp = version + "/" + c.getLong(7) + "/" + c.getLong(8);
+                        p.stamp = PhotoAnalyzer.MODEL_REVISION + "/" + version + "/" + c.getLong(7) + "/" + c.getLong(8);
                         FeatureCache.Entry entry = saved.remove(p.uri.toString());
                         if (entry != null && p.stamp.equals(entry.stamp)) p.features = entry.features;
                         else missing.add(p);

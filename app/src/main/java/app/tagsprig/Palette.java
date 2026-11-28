@@ -4,7 +4,7 @@ package app.tagsprig;
 final class Palette {
     private static final String NAMES = "红橙黄绿青蓝紫粉棕黑白灰";
     int colors;
-    double pastel, pink, bright;
+    double pastel, pink, bright, softWarm;
 
     static int mask(String term) {
         char hue = term.startsWith("粉红") ? '粉' : term.charAt(0);
@@ -45,6 +45,7 @@ final class Palette {
             count++;
             if (value > .72) palette.bright++;
             if (value > .75 && saturation > .09 && saturation < .46) palette.pastel++;
+            if (hue >= 10 && hue <= 64 && value >= .65 && saturation >= .10 && saturation <= .55) palette.softWarm++;
             if (color == '粉') palette.pink++;
         }
         if (count > 0) {
@@ -52,6 +53,7 @@ final class Palette {
             palette.pastel /= count;
             palette.pink /= count;
             palette.bright /= count;
+            palette.softWarm /= count;
         }
         return palette;
     }
