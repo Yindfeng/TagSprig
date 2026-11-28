@@ -17,6 +17,9 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/viewable_photos"/>
         </provider>
         <activity android:name=".RetouchActivity" android:exported="false"/>
+        <activity android:name=".ReferencePickerActivity" android:exported="false"
+            android:taskAffinity="${applicationId}.referencepicker" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar.TranslucentDecor"/>
         <service android:name=".RetouchService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="User-started floating photo reference and manual editing queue"/>

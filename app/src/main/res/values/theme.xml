@@ -8,8 +8,18 @@
     <color name="divider">#E0E1EC</color>
     <style name="TagSprigTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:colorAccent">@color/iris</item>
+        <item name="android:alertDialogTheme">@style/TagSprigDialog</item>
+        <item name="android:popupMenuStyle">@style/TagSprigPopup</item>
         <item name="android:windowBackground">@color/canvas</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <style name="TagSprigDialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">@color/iris</item>
+        <item name="android:windowBackground">@drawable/rounded_surface</item>
+        <item name="android:dialogCornerRadius">18dp</item>
+    </style>
+    <style name="TagSprigPopup" parent="@android:style/Widget.Material.Light.PopupMenu">
+        <item name="android:popupBackground">@drawable/rounded_surface</item>
     </style>
 </resources>

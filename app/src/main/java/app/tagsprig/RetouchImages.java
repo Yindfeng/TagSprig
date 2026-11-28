@@ -69,7 +69,7 @@ final class RetouchImages {
     }
 
     static boolean validBatch(ArrayList<Uri> items, Uri reference) {
-        return reference != null && items != null && items.size() >= 3 && items.size() <= 5
+        return reference != null && items != null && !items.isEmpty() && items.size() <= 10
                 && !items.contains(reference) && !items.contains(null) && new LinkedHashSet<>(items).size() == items.size();
     }
 

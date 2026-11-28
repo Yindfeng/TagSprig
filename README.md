@@ -7,12 +7,12 @@
 <p align="center">用中文找回照片，把参考图留在修图画布旁。</p>
 
 <p align="center">
-  <a href="https://github.com/Yindfeng/TagSprig/releases/download/v0.7.1/TagSprig-0.7.1.apk"><strong>下载 Android 版</strong></a> ·
+  <a href="https://github.com/Yindfeng/TagSprig/releases/download/v0.8.0/TagSprig-0.8.0.apk"><strong>下载 Android 版</strong></a> ·
   <a href="https://github.com/Yindfeng/TagSprig/releases/latest">版本说明</a> ·
   <a href="docs/getting-started.md">使用指南</a>
 </p>
 
-<p align="center">0.7.1 · Android 11 及以上 · 本机识别与搜索</p>
+<p align="center">0.8.0 · Android 11 及以上 · 本机识别与搜索</p>
 
 ## 在相册里找图，在编辑器里对照
 
@@ -22,7 +22,7 @@
   <img src="docs/media/retouch.webp" width="290" alt="模拟器实录：秋色湖岸参考图固定在左上角，从边缘队列切换 Markup 中的花甸、瀑布和冰川湖照片">
 </p>
 
-照片页截图与动图均取自 Android 模拟器，动图为录屏节选。录屏中，左上角的秋色湖岸是参考图，中央是 Markup 正在编辑的照片。点开右侧把手，选中哪张，队列就把哪张交给编辑器。[下载 MP4 录屏](https://github.com/Yindfeng/TagSprig/releases/download/v0.7.1/TagSprig-retouch.mp4) · [示例照片来源](docs/media/credits.md)
+照片页截图与动图均取自 0.7.1 版 Android 模拟器演示，动图为录屏节选。录屏中，左上角的秋色湖岸是参考图，中央是 Markup 正在编辑的照片。点开右侧把手，选中哪张，队列就把哪张交给编辑器。[下载 MP4 录屏](https://github.com/Yindfeng/TagSprig/releases/download/v0.7.1/TagSprig-retouch.mp4) · [示例照片来源](docs/media/credits.md)
 
 ### 用自己的话找照片
 
@@ -30,9 +30,9 @@
 
 ### 用同一张参考图修一组照片
 
-从底部「修图助手」选一张参考图，再一次选入 3～5 张待修图。参考小窗可以拖动、缩放或隐藏。首次交图时选编辑器，之后手动点下一张即可。修图和导出都在编辑器里完成，结束会话会同时关闭小窗和队列。
+从底部「修图助手」选一张参考图，再一次选入 1～10 张待修图。参考小窗可以拖动、缩放或隐藏。边缘把手和抽屉标题都可以拖动，松手后就近贴边并记住位置。会话中展开抽屉，点「换参考图」即可继续使用原队列。首次交图时选编辑器，之后手动点下一张即可。上次选用和在 TagSprig 常用的应用排在前面，「更多应用与入口」可查看完整列表。修图和导出都在编辑器里完成，结束会话会同时关闭小窗和队列。
 
-不同编辑器接收图片后的行为可能不同。已在模拟器上验证 Markup 在打开状态下切换待修图；醒图的编辑页切换仍待真机验证。[编辑器验证步骤](docs/getting-started.md#使用修图助手)
+不同编辑器接收图片后的行为可能不同。已在模拟器上验证 Markup 在打开状态下切换待修图；用户提供的醒图截图显示「暂不支持该系统的快捷导入」，该设备上未确认能直达编辑页。[编辑器验证步骤](docs/getting-started.md#使用修图助手)
 
 ### 访问和恢复原图
 

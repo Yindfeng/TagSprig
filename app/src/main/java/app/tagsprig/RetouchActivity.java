@@ -63,8 +63,12 @@ public class RetouchActivity extends Activity {
         body.addView(ui.text("修图助手", 28, true));
         ui.gap(body, 6);
         if (RetouchService.active) {
+            reference = RetouchService.currentReference;
+            batch = RetouchService.currentBatch();
             body.addView(ui.text("会话进行中 · 点屏幕边缘的把手选图", 15, false));
             ui.gap(body, 24);
+            addButton("更换参考图", false, () -> ReferencePickerActivity.open(this));
+            ui.gap(body, 8);
             addButton("结束会话", true, () -> stopService(new Intent(this, RetouchService.class)));
             return;
         }
@@ -85,14 +89,16 @@ public class RetouchActivity extends Activity {
             LinearLayout row = new LinearLayout(this);
             for (int n = 0; n < batch.size(); n++) {
                 ImageView item = thumb(batch.get(n), "待修图 " + (n + 1));
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ui.dp(64), 1);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ui.dp(64), ui.dp(64));
                 lp.setMarginEnd(ui.dp(3));
                 row.addView(item, lp);
             }
-            body.addView(row);
+            HorizontalScrollView strip = new HorizontalScrollView(this);
+            strip.addView(row);
+            body.addView(strip);
             ui.gap(body, 6);
         }
-        Button choose = addButton(batch.isEmpty() ? "选择 3～5 张待修图" : "重选待修图", false, () -> pick(BATCH));
+        Button choose = addButton(batch.isEmpty() ? "选择 1～10 张待修图" : "重选待修图", false, () -> pick(BATCH));
         choose.setEnabled(reference != null);
         ui.gap(body, 18);
         Button start = addButton("开始会话", true, this::begin);
@@ -148,7 +154,7 @@ public class RetouchActivity extends Activity {
         if (chosen.isEmpty()) return;
         if (request == REF && !batch.contains(chosen.get(0))) reference = chosen.get(0);
         else if (request == BATCH && RetouchImages.validBatch(chosen, reference)) batch = chosen;
-        else { toast("请将参考图与 3～5 张不同的待修图分开选择"); return; }
+        else { toast("请将参考图与 1～10 张不同的待修图分开选择"); return; }
         RetouchImages.remember(this, reference, batch);
         thumbnails.keySet().removeIf(uri -> !uri.equals(reference) && !batch.contains(uri));
         render();

@@ -103,17 +103,20 @@ final class FilterGroupsView extends ScrollView {
 
     void save(String keyword, int days, int kind, boolean creating) {
         EditText input = new EditText(getContext());
+        ui.styleInput(input);
         input.setHint("照片组名称");
         input.setSingleLine(true);
         LinearLayout form = ui.column();
         pad(form, 20, 8);
         form.addView(input);
         EditText phrase = new EditText(getContext());
+        ui.styleInput(phrase);
         phrase.setSingleLine(true);
         phrase.setHint("搜索词（可选）");
         phrase.setText(keyword);
         Spinner dates = new Spinner(getContext()), types = new Spinner(getContext());
         if (creating) {
+            ui.gap(form, 6);
             form.addView(phrase);
             addChoices(form, dates, PhotoQuery.DATES, days);
             addChoices(form, types, PhotoQuery.TYPES, kind);
@@ -139,6 +142,8 @@ final class FilterGroupsView extends ScrollView {
     private void addChoices(LinearLayout form, Spinner spinner, String[] options, int checked) {
         ArrayAdapter<String> choices = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_item, options);
         choices.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ui.gap(form, 6);
+        spinner.setPopupBackgroundDrawable(ui.bg(0xffffffff, 14));
         spinner.setAdapter(choices);
         spinner.setSelection(checked);
         form.addView(spinner, -1, ui.dp(48));

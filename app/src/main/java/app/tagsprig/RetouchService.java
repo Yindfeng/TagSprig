@@ -25,6 +25,13 @@ public class RetouchService extends Service {
     private AlbumUi ui;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService load = Executors.newSingleThreadExecutor();
+    static String sessionId;
+    static Uri currentReference;
+    private static List<Uri> sessionBatch = Collections.emptyList();
+    static ArrayList<Uri> currentBatch() { return new ArrayList<>(sessionBatch); }
+    static final String REPLACE_REFERENCE = "app.tagsprig.edit.REPLACE_REFERENCE";
+    private int referenceRequest;
+    private boolean destroyed;
     private Uri reference;
     private ArrayList<Uri> batch;
     private final Map<String, Set<Uri>> delivered = new HashMap<>();
@@ -38,6 +45,8 @@ public class RetouchService extends Service {
     private int selected = -1, scrollX;
     private boolean hidden, expanded;
     private float ratio = 1f;
+    private boolean dockLeft;
+    private float dockHeight;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -45,11 +54,19 @@ public class RetouchService extends Service {
         windowContext = createDisplayContext(display).createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
         windows = windowContext.getSystemService(WindowManager.class);
         ui = new AlbumUi(windowContext);
+        SharedPreferences dock = getSharedPreferences("queue-dock", MODE_PRIVATE);
+        dockLeft = dock.getBoolean("left", false);
+        dockHeight = dock.getFloat("height", .5f);
     }
     @Override public IBinder onBind(Intent intent) { return null; }
 
     @Override public int onStartCommand(Intent i, int flags, int startId) {
         if (i == null || END.equals(i.getAction())) { stopSelf(); return START_NOT_STICKY; }
+        if (REPLACE_REFERENCE.equals(i.getAction())) {
+            if (!active) stopSelf();
+            else if (sessionId.equals(i.getStringExtra("session"))) replaceReference(i.getData());
+            return START_NOT_STICKY;
+        }
         if (active) return START_NOT_STICKY;
         try {
             foreground();
@@ -59,6 +76,9 @@ public class RetouchService extends Service {
                 stopSelf(); return START_NOT_STICKY;
             }
             buildWindows();
+            sessionId = UUID.randomUUID().toString();
+            currentReference = reference;
+            sessionBatch = batch;
             active = true;
             notifyActivity();
             loadImages();
@@ -111,18 +131,34 @@ public class RetouchService extends Service {
         handle = ui.button("‹", true, this::toggleDrawer);
         handle.setTextSize(21);
         handle.setPadding(0,0,0,0);
-        handle.setContentDescription("展开待修队列");
+        handle.setContentDescription("展开待修队列，拖动可调整位置");
+        installDockDrag(handle, false);
         edgeBox = box(ui.dp(30), ui.dp(54));
         edgeBox.y = area().height() / 2;
         drawerBox = box(Math.min(ui.dp(330), area().width()), -2);
 
         drawer = ui.column();
-        drawer.setBackground(ui.bg(ui.paper, 16));
+        android.graphics.drawable.GradientDrawable panel = ui.bg(0xffffffff, 16);
+        panel.setStroke(ui.dp(1), getColor(R.color.divider));
+        drawer.setBackground(panel);
         int pad = ui.dp(12);
         drawer.setPadding(pad, pad, pad, pad);
         LinearLayout title = new LinearLayout(windowContext);
         title.setGravity(Gravity.CENTER_VERTICAL);
-        title.addView(ui.text("待修队列 · " + batch.size(), 17, true), new LinearLayout.LayoutParams(0, -2, 1));
+        TextView heading = ui.text("待修队列 · " + batch.size(), 17, true);
+        heading.setGravity(Gravity.CENTER_VERTICAL);
+        heading.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_drag_queue, 0, 0, 0);
+        heading.setCompoundDrawablePadding(ui.dp(4));
+        heading.setContentDescription("待修队列，拖动标题可移动抽屉");
+        title.addView(heading, new LinearLayout.LayoutParams(0, ui.dp(42), 1));
+        installDockDrag(heading, true);
+        Button change = ui.button("换参考图", false, () -> {
+            toggleDrawer();
+            ReferencePickerActivity.open(this);
+        });
+        change.setContentDescription("更换参考图");
+        title.addView(change, -2, ui.dp(42));
+        ui.gap(title, 5);
         Button close = ui.button("收起", false, this::toggleDrawer);
         title.addView(close, -2, ui.dp(42));
         drawer.addView(title);
@@ -136,7 +172,7 @@ public class RetouchService extends Service {
         drawer.addView(feedback, -1, ui.dp(42));
         picker = new ScrollView(windowContext);
         picker.setVisibility(View.GONE);
-        drawer.addView(picker, -1, ui.dp(144));
+        drawer.addView(picker, -1, Math.min(ui.dp(183), area().height() / 3));
         ui.gap(drawer, 6);
         LinearLayout actions = new LinearLayout(windowContext);
         visibility = ui.button("隐藏参考图", false, this::toggleSample);
@@ -169,18 +205,45 @@ public class RetouchService extends Service {
         tiles.addView(tile);
     }
 
+    private void displayReference(Bitmap image) {
+        sample.setImageBitmap(image);
+        ratio = Math.max(.45f, Math.min(2.2f, image.getWidth() / (float) image.getHeight()));
+        resize(sampleBox.width);
+    }
+
+    private void replaceReference(Uri next) {
+        if (next == null || !"content".equals(next.getScheme())) return;
+        int request = ++referenceRequest;
+        if (batch.contains(next)) { toast("这张照片已在待修队列中，请选另一张参考图"); return; }
+        if (next.equals(reference)) return;
+        load.execute(() -> {
+            try {
+                Bitmap image = RetouchImages.preview(this, next, 900);
+                main.post(() -> {
+                    if (destroyed || request != referenceRequest) return;
+                    reference = next;
+                    currentReference = next;
+                    displayReference(image);
+                    RetouchImages.remember(this, reference, batch);
+                    notifyActivity();
+                });
+            } catch (Exception e) {
+                main.post(() -> {
+                    if (!destroyed && request == referenceRequest) toast("这张照片无法读取，已保留原参考图");
+                });
+            }
+        });
+    }
+
     private void loadImages() {
         load.execute(() -> {
             try {
                 Bitmap image = RetouchImages.preview(this, reference, 900);
                 main.post(() -> {
-                    if (!active) return;
-                    sample.setImageBitmap(image);
-                    ratio = Math.max(.45f, Math.min(2.2f, image.getWidth() / (float) image.getHeight()));
-                    resize(sampleBox.width);
+                    if (!destroyed) displayReference(image);
                 });
             } catch (Exception e) {
-                main.post(() -> { if (active) { toast("参考图无法读取，请重新选择"); stopSelf(); } });
+                main.post(() -> { if (!destroyed) { toast("参考图无法读取，请重新选择"); stopSelf(); } });
                 return;
             }
             for (int n = 0; n < batch.size() && !Thread.currentThread().isInterrupted(); n++) {
@@ -192,7 +255,7 @@ public class RetouchService extends Service {
                 catch (Exception ignored) { }
                 final Bitmap thumb = bmp;
                 main.post(() -> {
-                    if (!active) return;
+                    if (destroyed) return;
                     LinearLayout tile = (LinearLayout) tiles.getChildAt(index);
                     ((ImageView)tile.getChildAt(0)).setImageBitmap(thumb);
                     ((TextView)tile.getChildAt(1)).setText(thumb == null ? "无法读取" : name);
@@ -230,21 +293,40 @@ public class RetouchService extends Service {
         if (send) for (PhotoEditor editor : compatible) {
             if (editor.key().equals(prefs.getString("route", "")) && launch(editor, uri, mime)) return;
         }
+        PhotoEditor.rank(compatible, prefs);
+        List<PhotoEditor> first = PhotoEditor.shortlist(compatible);
         LinearLayout options = ui.column();
-        for (PhotoEditor editor : compatible) {
-            options.addView(ui.button(editor.label, false, () -> {
-                if (send && !launch(editor, uri, mime)) return;
-                prefs.edit().putString("route", editor.key()).putString("label", editor.label).apply();
-                feedback.setText(editorCaption());
-                hidePicker();
-            }), -1, ui.dp(44));
+        for (PhotoEditor editor : first) addEditorOption(options, editor, uri, mime, send, prefs);
+        if (first.size() < compatible.size()) {
+            Button more = ui.button("更多应用与入口", false, () -> {
+                options.removeViewAt(options.getChildCount() - 1);
+                for (PhotoEditor editor : compatible) {
+                    if (!first.contains(editor)) addEditorOption(options, editor, uri, mime, send, prefs);
+                }
+                picker.post(() -> picker.smoothScrollTo(0, options.getChildAt(first.size()).getTop()));
+            });
+            options.addView(more, -1, ui.dp(44));
         }
         picker.removeAllViews();
         picker.addView(options);
+        picker.scrollTo(0, 0);
         rail.setVisibility(View.GONE);
         picker.setVisibility(View.VISIBLE);
         feedback.setText("返回待修队列");
         feedback.setOnClickListener(v -> hidePicker());
+        refreshDock();
+    }
+
+    private void addEditorOption(LinearLayout options, PhotoEditor editor, Uri uri, String mime,
+                                 boolean send, SharedPreferences prefs) {
+        Button button = ui.button(editor.label, false, () -> {
+            if (send && !launch(editor, uri, mime)) return;
+            prefs.edit().putString("route", editor.key()).putString("label", editor.label).apply();
+            hidePicker();
+        });
+        LinearLayout.LayoutParams row = new LinearLayout.LayoutParams(-1, ui.dp(42));
+        row.bottomMargin = ui.dp(3);
+        options.addView(button, row);
     }
 
     private void hidePicker() {
@@ -252,11 +334,13 @@ public class RetouchService extends Service {
         rail.setVisibility(View.VISIBLE);
         feedback.setText(editorCaption());
         feedback.setOnClickListener(v -> showEditors(selected < 0 ? 0 : selected, false));
+        refreshDock();
     }
 
     private boolean launch(PhotoEditor editor, Uri uri, String mime) {
         try {
             startActivity(editor.open(uri, mime));
+            editor.recordLaunch(getSharedPreferences("photo-editor", MODE_PRIVATE));
             delivered.computeIfAbsent(editor.component.getPackageName(), k -> new HashSet<>()).add(uri);
             hidePicker();
             if (expanded) toggleDrawer();
@@ -328,15 +412,81 @@ public class RetouchService extends Service {
         if (sample.isAttachedToWindow()) windows.updateViewLayout(sample, sampleBox);
     }
 
+    private void installDockDrag(View grip, boolean panel) {
+        // The handle shares the screen edge with Android's back gesture.
+        grip.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) ->
+                v.setSystemGestureExclusionRects(Collections.singletonList(new Rect(0, 0, r - l, b - t))));
+        int slop = ViewConfiguration.get(windowContext).getScaledTouchSlop();
+        grip.setOnTouchListener(new View.OnTouchListener() {
+            float downX, downY;
+            int originX, originY;
+            boolean dragging;
+
+            @Override public boolean onTouch(View view, MotionEvent e) {
+                WindowManager.LayoutParams box = panel ? drawerBox : edgeBox;
+                View moving = panel ? drawer : handle;
+                float dx = e.getRawX() - downX, dy = e.getRawY() - downY;
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downX = e.getRawX();
+                        downY = e.getRawY();
+                        originX = box.x;
+                        originY = box.y;
+                        dragging = false;
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        if (!dragging && Math.hypot(dx, dy) <= slop) return true;
+                        dragging = true;
+                        Rect bounds = area();
+                        box.x = clamp(originX + Math.round(dx), bounds.width() - moving.getWidth());
+                        box.y = clamp(originY + Math.round(dy), bounds.height() - moving.getHeight());
+                        windows.updateViewLayout(moving, box);
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                        if (!dragging) {
+                            if (!panel) view.performClick();
+                            return true;
+                        }
+                        Rect available = area();
+                        dockLeft = box.x + moving.getWidth() / 2f < available.width() / 2f;
+                        int travel = available.height() - moving.getHeight();
+                        if (travel > 0) dockHeight = clamp(box.y, travel) / (float) travel;
+                        getSharedPreferences("queue-dock", MODE_PRIVATE).edit()
+                                .putBoolean("left", dockLeft).putFloat("height", dockHeight).apply();
+                        refreshDock();
+                        return true;
+                    case MotionEvent.ACTION_CANCEL:
+                        refreshDock();
+                        return true;
+                    default:
+                        return true;
+                }
+            }
+        });
+    }
+
+    private static int clamp(int value, int max) {
+        return Math.max(0, Math.min(value, max));
+    }
+
+    private void refreshDock() {
+        positionWindows();
+        if (drawer.isAttachedToWindow()) windows.updateViewLayout(drawer, drawerBox);
+        if (handle.isAttachedToWindow()) windows.updateViewLayout(handle, edgeBox);
+    }
+
     private void positionWindows() {
         Rect r = area();
-        sampleBox.x = Math.max(0, Math.min(sampleBox.x, r.width() - sampleBox.width));
-        sampleBox.y = Math.max(0, Math.min(sampleBox.y, r.height() - sampleBox.height));
-        edgeBox.x = Math.max(0, r.width() - edgeBox.width);
-        edgeBox.y = Math.min(r.height() - edgeBox.height, r.height() / 2);
+        sampleBox.x = clamp(sampleBox.x, r.width() - sampleBox.width);
+        sampleBox.y = clamp(sampleBox.y, r.height() - sampleBox.height);
+        edgeBox.x = dockLeft ? 0 : Math.max(0, r.width() - edgeBox.width);
+        edgeBox.y = Math.round(dockHeight * Math.max(0, r.height() - edgeBox.height));
+        handle.setText(dockLeft ? "›" : "‹");
         drawerBox.width = Math.min(ui.dp(330), r.width());
-        drawerBox.x = r.width() - drawerBox.width;
-        drawerBox.y = Math.max(0, Math.min(edgeBox.y - ui.dp(100), r.height() - ui.dp(260)));
+        drawer.measure(View.MeasureSpec.makeMeasureSpec(drawerBox.width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        drawerBox.x = dockLeft ? 0 : r.width() - drawerBox.width;
+        drawerBox.y = Math.round(dockHeight * Math.max(0, r.height() - drawer.getMeasuredHeight()));
     }
 
     @Override public void onConfigurationChanged(Configuration c) {
@@ -351,7 +501,11 @@ public class RetouchService extends Service {
     private void notifyActivity() { sendBroadcast(new Intent(CHANGED).setPackage(getPackageName())); }
     private void toast(String text) { Toast.makeText(this, text, Toast.LENGTH_LONG).show(); }
     @Override public void onDestroy() {
+        destroyed = true;
         active = false;
+        sessionId = null;
+        currentReference = null;
+        sessionBatch = Collections.emptyList();
         load.shutdownNow();
         main.removeCallbacksAndMessages(null);
         remove(drawer);

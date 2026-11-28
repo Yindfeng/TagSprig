@@ -23,6 +23,11 @@ final class AlbumUi {
         d.setCornerRadius(dp(radius));
         return d;
     }
+    void styleInput(EditText field) {
+        field.setBackground(bg(paper, 12));
+        field.setPadding(dp(12), dp(8), dp(12), dp(8));
+        field.setMinHeight(dp(46));
+    }
     LinearLayout column() {
         LinearLayout l = new LinearLayout(context);
         l.setOrientation(LinearLayout.VERTICAL);

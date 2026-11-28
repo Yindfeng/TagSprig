@@ -47,6 +47,36 @@ final class PhotoEditor {
         return routes;
     }
 
+    static void rank(List<PhotoEditor> routes, SharedPreferences prefs) {
+        String preferred = prefs.getString("route", "");
+        List<String> modes = Arrays.asList(ACTIONS);
+        routes.sort(Comparator
+                .comparing((PhotoEditor e) -> !e.key().equals(preferred))
+                .thenComparing(Comparator.comparingInt((PhotoEditor e) ->
+                        prefs.getInt("uses:" + e.component.getPackageName(), 0)).reversed())
+                .thenComparing(Comparator.comparingLong((PhotoEditor e) ->
+                        prefs.getLong("last:" + e.key(), 0)).reversed())
+                .thenComparingInt(e -> modes.indexOf(e.action))
+                .thenComparing(e -> e.label)
+                .thenComparing(PhotoEditor::key));
+    }
+
+    static List<PhotoEditor> shortlist(List<PhotoEditor> ranked) {
+        Set<String> packages = new HashSet<>();
+        List<PhotoEditor> first = new ArrayList<>();
+        for (PhotoEditor editor : ranked) {
+            if (packages.add(editor.component.getPackageName())) first.add(editor);
+            if (first.size() == 3) break;
+        }
+        return first;
+    }
+
+    void recordLaunch(SharedPreferences prefs) {
+        String count = "uses:" + component.getPackageName();
+        prefs.edit().putInt(count, prefs.getInt(count, 0) + 1)
+                .putLong("last:" + key(), System.currentTimeMillis()).apply();
+    }
+
     static String imageType(Context c, Uri uri) {
         String mime = c.getContentResolver().getType(uri);
         if (mime != null && mime.startsWith("image/") && !mime.equals("image/*")) return mime.toLowerCase(Locale.ROOT);

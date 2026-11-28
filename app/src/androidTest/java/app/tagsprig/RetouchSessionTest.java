@@ -14,7 +14,7 @@ public class RetouchSessionTest {
         assertTrue(RetouchImages.validBatch(batch, image(1)));
         assertFalse(RetouchImages.validBatch(batch, image(2)));
         batch.remove(2);
-        assertFalse(RetouchImages.validBatch(batch, image(1)));
+        assertTrue(RetouchImages.validBatch(batch, image(1)));
         batch.add(image(2));
         assertFalse(RetouchImages.validBatch(batch, image(1)));
         ClipData clip = ClipData.newRawUri("B", image(2));
@@ -23,6 +23,39 @@ public class RetouchSessionTest {
         result.setClipData(clip);
         assertEquals(Arrays.asList(image(2), image(3)), RetouchImages.selection(result));
     }
+    @Test public void queueAllowsOneThroughTen() {
+        ArrayList<Uri> batch = new ArrayList<>();
+        assertFalse(RetouchImages.validBatch(batch, image(0)));
+        for (int i = 1; i <= 10; i++) {
+            batch.add(image(i));
+            assertTrue(RetouchImages.validBatch(batch, image(0)));
+        }
+        batch.add(image(11));
+        assertFalse(RetouchImages.validBatch(batch, image(0)));
+    }
+
+    @Test public void chooserShowsPreferredThenFrequentlyUsedAndGroupsApps() {
+        android.content.SharedPreferences prefs = androidx.test.platform.app.InstrumentationRegistry
+                .getInstrumentation().getContext().getSharedPreferences("chooser-test", 0);
+        prefs.edit().clear().commit();
+        ArrayList<PhotoEditor> routes = new ArrayList<>();
+        for (String name : Arrays.asList("A", "B", "C", "D")) {
+            for (String action : PhotoEditor.ACTIONS) {
+                routes.add(new PhotoEditor(new android.content.ComponentName(name, "Editor"), action, name));
+            }
+        }
+        PhotoEditor preferred = routes.get(10), frequent = routes.get(5);
+        frequent.recordLaunch(prefs);
+        prefs.edit().putString("route", preferred.key()).apply();
+        PhotoEditor.rank(routes, prefs);
+        List<PhotoEditor> first = PhotoEditor.shortlist(routes);
+        assertEquals(3, first.size());
+        assertEquals(preferred, first.get(0));
+        assertEquals(frequent, first.get(1));
+        assertEquals(Intent.ACTION_EDIT, first.get(2).action);
+        assertEquals(12, routes.size());
+    }
+
     @Test public void onlySelectedPhotoGetsTemporaryReadAccess() {
         for (String action : PhotoEditor.ACTIONS) {
             Uri b = image(2);

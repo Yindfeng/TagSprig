@@ -229,6 +229,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         pad(b, 8, 0);
         b.setMinWidth(0);
         b.setMinimumWidth(0);
+        b.setBackground(shape(LIGHT, 14, 0));
         android.graphics.drawable.Drawable glyph = getDrawable(res);
         glyph = glyph.mutate();
         glyph.setTint(MOSS);
@@ -248,10 +249,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     private void buildNavigation() {
         navigation = column();
-        navigation.setBackgroundColor(0xffffffff);
-        View line = new View(this);
-        line.setBackgroundColor(LINE);
-        navigation.addView(line, -1, dp(1));
+        navigation.setBackground(shape(0xffffffff, 20, LINE));
+        navigation.setClipToOutline(true);
         LinearLayout tabs = row();
         navigation.addView(tabs, -1, dp(62));
         for (GallerySection destination : GallerySection.values()) {
@@ -268,7 +267,9 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             tab.setOnClickListener(v -> switchSection(destination));
             tabs.addView(tab, new LinearLayout.LayoutParams(0, -1, 1));
         }
-        root.addView(navigation, -1, -2);
+        LinearLayout.LayoutParams bar = new LinearLayout.LayoutParams(-1, -2);
+        bar.setMargins(dp(8), dp(4), dp(8), dp(4));
+        root.addView(navigation, bar);
     }
 
     private void switchSection(GallerySection destination) {
@@ -297,7 +298,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         filterPanel.setVisibility(photosOpen ? View.VISIBLE : View.GONE);
         groupPage.setVisibility(groupsOpen ? View.VISIBLE : View.GONE);
         resultTitle.setText(section == GallerySection.RECENT ? "按访问时间" : "可还原的照片");
-        LinearLayout tabs = (LinearLayout)navigation.getChildAt(1);
+        LinearLayout tabs = (LinearLayout)navigation.getChildAt(0);
         for (GallerySection destination : GallerySection.values()) {
             LinearLayout tab = (LinearLayout)tabs.getChildAt(destination.ordinal());
             boolean selected = section == destination;
@@ -797,6 +798,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     private void editKeywords(Photo p) {
         EditText input = new EditText(this);
+        new AlbumUi(this).styleInput(input);
         input.setSingleLine(true);
         input.setHint("例如：毕业展、街头纪实");
         input.setText(p.annotation);
