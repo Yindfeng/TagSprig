@@ -16,7 +16,7 @@
 
 ## 45 秒演示
 
-[![观看 TagSprig 演示：用中文找到瀑布照片，再固定参考图、切换照片并裁剪](docs/media/demo-cover.jpg)](docs/media/TagSprig-demo.mp4)
+[![观看 TagSprig 演示：用中文找到瀑布照片，再固定参考图、切换照片并裁剪](docs/media/demo-cover.jpg)](https://github.com/Yindfeng/TagSprig/raw/refs/heads/codex/quick-reference/docs/media/TagSprig-demo.mp4)
 
 输入「瀑布」，把这次查找存成筛选组。接着固定一张湖畔秋色作参考，在 Markup 里切换待修照片、拖动参考小窗，再裁剪瀑布照片。操作画面录自运行 TagSprig 0.8.0 的 Android 模拟器。
 
