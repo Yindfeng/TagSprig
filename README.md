@@ -14,6 +14,14 @@
 
 <p align="center">0.8.1 · Android 11 及以上 · 本机识别与搜索</p>
 
+## 45 秒演示
+
+[![观看 TagSprig 演示：用中文找到瀑布照片，再固定参考图、切换照片并裁剪](docs/media/demo-cover.jpg)](docs/media/TagSprig-demo.mp4)
+
+输入「瀑布」，把这次查找存成筛选组。接着固定一张湖畔秋色作参考，在 Markup 里切换待修照片、拖动参考小窗，再裁剪瀑布照片。操作画面录自运行 TagSprig 0.8.0 的 Android 模拟器。
+
+[下载有声演示（1080p MP4）](https://github.com/Yindfeng/TagSprig/raw/refs/heads/codex/quick-reference/docs/media/TagSprig-demo.mp4) · [照片与录屏来源](docs/media/credits.md)
+
 ## 在相册里找图，在编辑器里对照
 
 <p align="center">
