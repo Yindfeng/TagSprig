@@ -37,6 +37,10 @@
 
 ## 在 Windows 上继续开发
 
+将仓库放在 D 盘。首次切换到项目环境时，保存工作并退出已打开的 Android Studio，再双击仓库根目录的 `TagSprig.cmd`。之后从这里打开项目即可。若 IDE 安装在自定义位置，可用 `TAGSPRIG_STUDIO_EXE` 指定 `studio64.exe` 的完整路径。
+
+命令行构建可直接运行下方的 Gradle 命令。使用模拟器、ADB 或测试脚本时，先运行 `.\TagSprig.cmd shell`。在打开的 PowerShell 里，`$env:GRADLE_USER_HOME`、`$env:ANDROID_AVD_HOME` 和 `$env:TEMP` 分别指向 `D:\Android\TagSprig` 下的 `Gradle`、`AVD` 和 `Temp`。用 `emulator -list-avds` 查看可用设备。首次使用的机器可在此项目启动的 Device Manager 中创建模拟器。没有 D 盘的电脑沿用本机开发环境。
+
 Gradle JDK 选 17，通过 SDK Manager 安装 Android SDK Platform 35 和 Android SDK Build-Tools。首次同步需要联网下载 Gradle、Android 插件及随包识别模型。连接已开启 USB 调试的手机，或启动模拟器。
 
 首次构建还会下载约 191 MB 的量化 Chinese-CLIP 权重及其词表，校验 SHA-256 后打包进 APK。升级到 0.3.0 后，本机会重新为有权限访问的照片建立索引，每张照片的视觉向量占 512 字节。查询只比较已生成的向量，索引进度显示在结果上方。[模型项目](https://github.com/OFA-Sys/Chinese-CLIP) · [ONNX 权重来源](https://huggingface.co/Xenova/chinese-clip-vit-base-patch16)

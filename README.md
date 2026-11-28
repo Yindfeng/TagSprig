@@ -23,7 +23,7 @@ TagSprig 是一款保留原图的 Android 相册整理助手。用自己的话�
 
 ## 开发与测试
 
-用 Android Studio 打开仓库根目录，选择 JDK 17，运行 `app`。首次构建需要下载依赖和随包模型。在 Android Studio 的 **Git → Log** 可查看功能分支及提交。
+Windows 开发机上双击根目录的 `TagSprig.cmd` 打开 Android Studio，选择 JDK 17，运行 `app`。有 D 盘时，项目启动器和 Gradle 命令默认使用 D 盘的模拟器、缓存和临时目录。首次构建需要下载依赖和随包模型。在 Android Studio 的 **Git → Log** 可查看功能分支及提交。
 
 - 安装、构建命令和设备验收步骤见[开发与测试指南](docs/getting-started.md)。
 - 新对话从[项目开发约定](AGENTS.md)开始，了解产品范围、界面偏好和每次更新的交付方式。
