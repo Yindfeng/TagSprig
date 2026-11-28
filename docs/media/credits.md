@@ -6,7 +6,11 @@
 
 35.5 秒处的离线镜头录自签名正式版 TagSprig 0.8.1，使用四张已授权、已建立本机索引的示例照片。模拟器开启飞行模式后，系统报告 Wi-Fi 已关闭、无默认网络。冷启动应用，从空搜索框输入「冰川」，按文件名命中「冰川湖.jpg」一张。搜索前后均已核对网络状态。
 
-配乐为本片原创。三张照片跟着开场旋律拼成瀑布，离线检索时收起鼓声，结果出现时恢复节拍。片尾 Star 按钮为动画演示。
+配乐为本片原创，用指弹吉他、低音提琴和鼓刷编排，采用 S. Christian Collins 的 GeneralUser GS 2.0.3 乐器音色渲染。离线搜索时只留一把吉他，找到冰川湖时合奏回归。片尾 Star 按钮为动画演示。[音色库](https://schristiancollins.com/generaluser/) · [录音使用许可](https://github.com/mrbumpy409/GeneralUser-GS/blob/684543d5e5efaef08d02be50dcda8d552478fa60/documentation/LICENSE.txt)
+
+翻纸、纸面摩擦、拨动开关和鼠标按下的声音选自 Kenney 的两套 CC0 素材，剪辑时调整了音高、音色和落点。[纸张与摩擦素材](https://opengameart.org/content/50-rpg-sound-effects) · [开关与鼠标素材](https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks)
+
+瀑布照片出现时的水声取自美国国家公园管理局在加州 Muir Woods 录制的林间溪流。本片节选这段公有领域录音，为静态照片配音。[原始录音](https://www.nps.gov/subjects/sound/sounds-stream.htm) · [NPS 声音资料库与授权说明](https://www.nps.gov/subjects/sound/gallery.htm)
 
 系统点按声和键盘声来自 Android 开源项目（AOSP），剪辑时按画面动作对齐并调整音量。[点按音源](https://android.googlesource.com/platform/frameworks/base/+/1cdfff555f4a21f71ccc978290e2e212e2f8b168/data/sounds/effects/ogg/Effect_Tick_48k.ogg) · [键盘音源](https://android.googlesource.com/platform/frameworks/base/+/1cdfff555f4a21f71ccc978290e2e212e2f8b168/data/sounds/effects/ogg/KeypressStandard_48k.ogg) · [Apache 2.0 许可证](aosp-audio-LICENSE.txt)
 
