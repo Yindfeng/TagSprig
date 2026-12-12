@@ -37,7 +37,7 @@ const translations = {
     demo: 'TagSprig のデモ',
     close: '閉じる',
     play: 'デモを再生',
-    fallback: 'MP4 動画を開く',
+    fallback: '再生をやり直す',
   },
   en: {
     title: 'TagSprig · Photo organizer for Android',
@@ -60,7 +60,7 @@ const translations = {
     demo: 'TagSprig demo',
     close: 'Close',
     play: 'Play demo',
-    fallback: 'Open MP4 video',
+    fallback: 'Retry playback',
   },
 };
 
@@ -79,7 +79,9 @@ function createTracks() {
 const tracks = createTracks();
 
 function localize() {
-  const selected = languages.find(link => link.hash === location.hash) || languages[0];
+  const [page, language, chapter] = location.hash.slice(1).split('/');
+  const name = page === 'demo' ? language : page;
+  const selected = languages.find(link => link.hash === '#' + name) || languages[0];
   const text = translations[selected.hash.slice(1)];
   document.documentElement.lang = selected.lang;
   document.title = text.title;
@@ -98,33 +100,74 @@ function localize() {
     else link.removeAttribute('aria-current');
     if (tracks[i]) tracks[i].mode = link === selected ? 'showing' : 'disabled';
   });
+  const locale = selected.hash.slice(1);
+  document.querySelectorAll('[data-start]').forEach(link => {
+    const start = link.dataset.start;
+    link.hash = start === '0' && locale === 'zh' ? 'demo' : 'demo/' + locale + '/' + start;
+  });
+
+  if (page === 'demo') {
+    const entry = Array.from(document.querySelectorAll('[data-start]'))
+      .find(link => link.dataset.start === chapter);
+    openPlayer(entry ? Number(entry.dataset.start) : 0);
+  } else if (dialog.open) {
+    dialog.close();
+  }
 }
 
-localize();
-window.addEventListener('hashchange', localize);
+const retry = dialog.querySelector('.fallback');
 
-function showFallback() {
-  dialog.querySelector('.fallback').hidden = false;
+async function openPlayer(start) {
+  retry.hidden = true;
+  if (!dialog.open) dialog.showModal();
+  if (!video.src) {
+    video.poster = 'media/demo-cover.jpg';
+    video.preload = 'auto';
+    video.src = 'media/TagSprig-demo.mp4';
+  }
+  video.currentTime = start;
+  try {
+    await video.play();
+  } catch (error) {
+    if (error.name === 'AbortError' || !dialog.open) return;
+    // A link from another site may not carry a gesture for playback with sound.
+    if (error.name === 'NotAllowedError' && !video.muted) {
+      video.muted = true;
+      try {
+        await video.play();
+      } catch {
+        // The native play button remains available if autoplay is disabled.
+      }
+    } else {
+      retry.hidden = false;
+    }
+  }
 }
 
 document.querySelectorAll('[data-start]').forEach(link => {
   link.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !dialog.showModal) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    dialog.showModal();
-    if (!video.src) {
-      video.preload = 'auto';
-      video.src = 'media/TagSprig-demo.mp4';
-    }
-    video.currentTime = Number(link.dataset.start);
-    video.play().catch(error => {
-      if (error.name !== 'AbortError') showFallback();
-    });
+    // Preserve the click gesture for playback, and make the URL shareable.
+    history.pushState(null, '', link.hash);
+    openPlayer(Number(link.dataset.start));
   });
 });
-video.addEventListener('error', showFallback);
+video.addEventListener('error', () => { retry.hidden = false; });
+retry.addEventListener('click', () => {
+  video.load();
+  localize();
+});
 closeButton.addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', event => {
   if (event.target === dialog) dialog.close();
 });
-dialog.addEventListener('close', () => video.pause());
+dialog.addEventListener('close', () => {
+  video.pause();
+  if (location.hash.startsWith('#demo')) {
+    history.replaceState(null, '', document.querySelector('nav [aria-current]').hash);
+  }
+});
+
+localize();
+window.addEventListener('hashchange', localize);

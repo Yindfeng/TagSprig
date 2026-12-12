@@ -163,8 +163,8 @@ dialog::backdrop { background: #0e1028bc; backdrop-filter: blur(8px); }
 .player-bar button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 100%; }
 .player-bar button:hover { background: #ffffff20; }
 video { display: block; width: 100%; aspect-ratio: 16/9; }
-video::cue { font: 550 .9em/1.5 system-ui, sans-serif; background: #171427d9; }
-.fallback { padding: 1rem; text-align: center; text-decoration: underline; }
+video::cue { font: 550 clamp(.875rem, 2.25vw, 1.625rem)/1.5 system-ui, sans-serif; background: #171427d9; }
+.fallback { width: 100%; padding: 1rem; font: inherit; text-align: center; text-decoration: underline; }
 .fallback:not([hidden]) { display: block; }
 
 :lang(en) h1 { font-size: clamp(2.75rem, 5vw, 4.6rem); line-height: 1.12; letter-spacing: -.06em; }
