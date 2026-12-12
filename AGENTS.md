@@ -45,4 +45,6 @@
 
 ## 版本发布
 
+TagSprig 自有代码采用根目录的 MIT 许可证，版权署名为 Yindfeng。新增第三方依赖或展示素材时，核对许可并同步更新 `THIRD_PARTY.md` 或 `docs/media/credits.md`。图标原画、演示素材、模型及第三方代码不随项目代码一并授权。分发前检查 APK 的 `assets/notices/` 和 Windows 发布目录的 `Notices/`、`Models/` 是否保留适用的版权与许可文件。
+
 发布新的可用版本时，对齐版本号、标签、README 下载链接和 Release 说明。复用既有正式签名，在 GitHub Release 附上 APK；签名私钥和口令留在仓库外。对照本地与 GitHub 附件的 SHA-256，验证匿名下载和 latest 指向。纯文档更新无需重发 APK。

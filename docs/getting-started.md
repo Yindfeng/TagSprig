@@ -6,6 +6,12 @@
 
 离线演示时，保留仓库中的 `docs` 目录结构，用浏览器打开 `docs/index.html` 即可。下载 APK 和访问 GitHub 需要联网。网页从默认分支 `codex/quick-reference` 的 `/docs` 目录通过 GitHub Pages 发布。
 
+## 复用代码与素材
+
+TagSprig 自有代码采用 [MIT 许可证](../LICENSE)。分发副本或实质性部分时，请保留版权与许可声明。另请核对[第三方组件与模型](../THIRD_PARTY.md)和[素材来源](media/credits.md)。
+
+从当前源码构建后，可在 APK 的 `assets/notices/` 和 Windows 发布目录的 `Notices/` 查看随包声明。Windows 的 Chinese-CLIP 许可另存于 `Models/`。已发布的旧版本可能不包含相同的文件。
+
 ## 在 Windows 上试用
 
 Windows x64 桌面预览版和 Android 版分别保存数据。已有便携包时，解压整个 `TagSprig-Windows` 文件夹，运行其中的 `TagSprig.exe`。保留同目录的模型、运行库和资源。若只想看示例，可在解压目录运行 `.\TagSprig.exe --samples`，它只打开示例相册，关闭后不保存示例会话的设置。

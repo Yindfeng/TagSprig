@@ -21,6 +21,19 @@ android {
 
 apply from: 'visual-model.gradle'
 
+// Ship the repository's notices without copying unrelated repository files.
+def notices = tasks.register('prepareNotices', Sync) {
+    into layout.buildDirectory.dir('generated/licenseAssets')
+    into('notices') {
+        from rootProject.files('LICENSE', 'THIRD_PARTY.md')
+        from(rootProject.file('docs/media/aosp-audio-LICENSE.txt')) {
+            rename { 'Apache-2.0.txt' }
+        }
+    }
+}
+android.sourceSets.main.assets.srcDir(notices)
+tasks.named('preBuild').configure { dependsOn(notices) }
+
 dependencies {
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
     implementation 'androidx.recyclerview:recyclerview:1.4.0'

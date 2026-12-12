@@ -1,10 +1,12 @@
 # 演示素材
 
-桌面图标采用项目提供的小鸟抱照片原画。
+小鸟抱照片的原画由项目方提供，用于手机、Windows 和网页图标。项目代码的 MIT 许可不涵盖这幅原画或图标衍生文件。单独复用图标前，请先向权利人确认授权。
+
+本页记录素材来源、署名和加工方式。各项素材沿用各自的许可或公有领域标记。[代码与第三方声明](../../THIRD_PARTY.md)
 
 ## 介绍网页
 
-[介绍页](../index.html) 沿用项目图标、0.7.1 模拟器的照片页截图和下方的 48 秒演示。两张照片分别取自表中的「湖畔秋色」和「冰川湖」，由原图缩小并转为 WebP。网页另配中日英字幕。
+[介绍页](https://yindfeng.github.io/TagSprig/) 沿用项目图标、0.7.1 模拟器的照片页截图和下方的 48 秒演示。两张照片分别取自表中的「湖畔秋色」和「冰川湖」，由原图缩小并转为 WebP。网页另配中日英字幕。
 
 山野背景 [alpine.webp](../showcase/alpine.webp) 由 OpenAI 内置图像生成工具生成，仅用于网页背景。
 
@@ -18,7 +20,7 @@ A single wide panoramic 2.1:1 landscape photograph, like fine Fujifilm travel ph
 
 ## 演示短片
 
-[48 秒产品演示](TagSprig-demo.mp4) 中的瀑布搜索、筛选组、悬浮队列与裁剪画面录自运行 TagSprig 0.8.0 的 Android 模拟器，外部编辑器为 Google Markup。照片卡片使用下表中的原图。
+[48 秒产品演示](https://yindfeng.github.io/TagSprig/#demo) 中的瀑布搜索、筛选组、悬浮队列与裁剪画面录自运行 TagSprig 0.8.0 的 Android™ 模拟器，外部编辑器为 Google Markup。照片卡片使用下表中的原图。
 
 35.5 秒处的离线镜头录自签名正式版 TagSprig 0.8.1，使用四张已授权、已建立本机索引的示例照片。模拟器开启飞行模式后，系统报告 Wi-Fi 已关闭、无默认网络。冷启动应用，从空搜索框输入「冰川」，按文件名命中「冰川湖.jpg」一张。搜索前后均已核对网络状态。
 
@@ -32,7 +34,9 @@ A single wide panoramic 2.1:1 landscape photograph, like fine Fujifilm travel ph
 
 小窗拖动特写按实录中的位移补帧，让参考图在 30 fps 成片中平滑移动。
 
-README 中并排展示的照片页截图和修图动图来自 TagSprig 0.7.1 的 Android 模拟器，外部编辑器同为 Markup。
+## 界面与照片
+
+[照片页截图](gallery.webp) 和[修图动图](retouch.webp) 来自 TagSprig 0.7.1 的 Android 模拟器，外部编辑器同为 Markup。展示其他应用的界面仅为说明操作流程，不代表合作或背书。
 
 [Windows 版照片页](windows-gallery.png) 来自 TagSprig 桌面预览版的示例相册，使用以下六张美国国家公园管理局 NPGallery 照片。Android 演示使用前四张。以下素材页均标注公有领域，可查看摄影署名、原图及授权记录。中文名称为演示文件名。
 
@@ -44,3 +48,5 @@ README 中并排展示的照片页截图和修图动图来自 TagSprig 0.7.1 的
 | 冰川湖 | NPS / Tim Rains | [NPGallery · 冰川湖泊](https://npgallery.nps.gov/AssetDetail/34F574D2-1DD8-B71B-0BDE3EA69DD198E8) |
 | 山湖倒影 | NPS / Emily Mesner | [NPGallery · 山湖倒影](https://npgallery.nps.gov/AssetDetail/bd44780c-93e9-42a6-bc92-905b78868472) |
 | 崖上的山羊 | NPS | [NPGallery · 崖上的山羊](https://npgallery.nps.gov/AssetDetail/76cd43c7-1dd8-b71b-0ba9-0c0ed49caf53) |
+
+Android is a trademark of Google LLC.

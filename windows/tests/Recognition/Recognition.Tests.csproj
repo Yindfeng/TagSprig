@@ -9,7 +9,7 @@
   <ItemGroup>
     <Compile Include="../../LibraryState.cs;../../PhotoLibrary.cs;../../PhotoIndex.cs;../../Recognition.cs;../../PhotoSearch.cs;../../PhotoSource.cs" Link="%(Filename)%(Extension)" />
     <Content Include="../../../app/build/generated/visualModel/clip*" Link="Models/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../../../app/src/androidTest/assets/*.jpg" Link="Fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../../app/src/androidTest/assets/*.jpg;../../../app/src/androidTest/assets/NOTICE.txt" Link="Fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../Samples/冰川湖.jpg;../../Samples/林中瀑布.jpg" Link="Fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.22.0" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.8" />

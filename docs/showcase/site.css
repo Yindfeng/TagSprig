@@ -147,6 +147,7 @@ h1 span + span { color: var(--iris); }
 .chapters strong + span { color: var(--muted); line-height: 1.6; text-wrap: balance; }
 footer { gap: 1.5rem; font-size: .875rem; color: var(--muted); padding-block: 1.6rem; border-top: 1px solid #ededf4; }
 footer span { margin-right: auto; }
+footer small { font-size: .8125rem; }
 
 body:has(dialog[open]) { overflow: hidden; }
 dialog {
@@ -232,7 +233,9 @@ video::cue { font: 550 clamp(.875rem, 2.25vw, 1.625rem)/1.5 system-ui, sans-seri
   .chapters a, .chapters a + a { padding: 1.4rem 0; gap: 1rem; border: none; }
   .chapters a + a { border-top: 1px solid #ededf4; }
   .chapters strong { margin-bottom: .1rem; }
-  footer { gap: .8rem; flex-wrap: wrap; }
+  footer { gap: .6rem 1rem; flex-wrap: wrap; }
+  footer:lang(en) span, footer:lang(ja) span { flex-basis: 100%; }
+  footer small { flex-basis: 100%; }
 }
 
 @media (max-width: 29rem) {
@@ -242,6 +245,8 @@ video::cue { font: 550 clamp(.875rem, 2.25vw, 1.625rem)/1.5 system-ui, sans-seri
   .actions a, :lang(en) .actions a, :lang(ja) .actions a { padding-inline: .9rem; gap: .4rem; }
 }
 @media (max-width: 23rem) {
+  footer span { flex-basis: 100%; }
+  .actions .download svg { display: none; }
   .github { display: none; }
   nav a { padding-inline: .35rem; }
   .brand { gap: .375rem; font-size: 1.125rem; }

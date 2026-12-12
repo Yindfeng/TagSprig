@@ -1,8 +1,11 @@
 17158274118_00ec99a23c.jpg — tfinamore, Flickr, CC BY 2.0. Unmodified.
 https://www.flickr.com/photos/tjfinamore/17158274118/
 https://creativecommons.org/licenses/by/2.0/
-Distributed in TensorFlow's flower_photos dataset. Used in the instrumentation test APK only.
+Distributed in TensorFlow's flower_photos dataset.
 
 formal-portrait.jpg — NASA portrait of Eileen Collins, from scikit-image's astronaut sample.
-Resized and converted to JPEG for the instrumentation test APK.
+Resized and converted to JPEG for recognition tests.
 https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut
+
+Both images are used for Android instrumentation tests and Windows recognition
+tests. Neither is included in the production apps.

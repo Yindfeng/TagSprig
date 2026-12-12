@@ -14,9 +14,21 @@
     <Content Include="Samples\*.jpg" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\app\build\generated\visualModel\clip*" Link="Models\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\app\src\main\assets\notices\Chinese-CLIP-LICENSE.txt" Link="Models\Chinese-CLIP-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\LICENSE;..\THIRD_PARTY.md;..\app\src\main\assets\notices\ONNX-Runtime-*.txt" Link="Notices\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\docs\media\aosp-audio-LICENSE.txt" Link="Notices\Apache-2.0.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\docs\media\credits.md" Link="Samples\credits.md" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.22.0" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.8" />
     <PackageReference Include="SQLitePCLRaw.provider.winsqlite3" Version="2.1.11" />
   </ItemGroup>
+  <Target Name="IncludeRuntimeNotices" AfterTargets="Publish" Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <RuntimeNotice Include="%(ResolvedRuntimePack.PackageDirectory)\LICENSE*;%(ResolvedRuntimePack.PackageDirectory)\THIRD-PARTY-NOTICES.TXT"
+                     Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App' Or '%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.WindowsDesktop.App'">
+        <Package>%(ResolvedRuntimePack.NuGetPackageId)</Package>
+      </RuntimeNotice>
+    </ItemGroup>
+    <Copy SourceFiles="@(RuntimeNotice)" DestinationFolder="$(PublishDir)Notices\%(RuntimeNotice.Package)"
+          Condition="Exists('%(RuntimeNotice.Identity)')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>
