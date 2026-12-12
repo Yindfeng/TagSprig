@@ -6,6 +6,40 @@
 
 离线演示时，保留仓库中的 `docs` 目录结构，用浏览器打开 `docs/index.html` 即可。下载 APK 和访问 GitHub 需要联网。网页从默认分支 `codex/quick-reference` 的 `/docs` 目录通过 GitHub Pages 发布。
 
+## 在 Windows 上试用
+
+Windows x64 桌面预览版和 Android 版分别保存数据。已有便携包时，解压整个 `TagSprig-Windows` 文件夹，运行其中的 `TagSprig.exe`。保留同目录的模型、运行库和资源。若只想看示例，可在解压目录运行 `.\TagSprig.exe --samples`，它只打开示例相册，关闭后不保存示例会话的设置。
+
+### 找到截图、相机照片和游戏拍照
+
+打开「照片」，每类各有一行预览。点击右侧「查看全部」或左栏分类进入这一组。在分类页选「按文件夹」，可以只看某款游戏、某次相机导入或一个截图目录。
+
+| 分类 | 自动归入的依据 | 试着搜索 |
+| --- | --- | --- |
+| 屏幕截图 | 截图文件夹、屏幕截图、Snipaste 等常见命名 | 昨天的截图、截图 文字：车票 |
+| 相机照片 | DCIM、相机导入目录、常见相机文件名、JPEG 的相机厂商与型号等 | 相机导入的照片、近7天的甜美系照片 |
+| 游戏拍照 | Steam 截图、游戏的 Saved/Screenshots、拍照模式目录等，优先于普通截图 | 游戏拍照、游戏截图 雪山 |
+
+1. 首次运行在当前账户可读取的本机固定磁盘上查找照片。常见软件资源、缓存、隐藏目录、其他账户的个人目录和仅在线的云文件会跳过。来源不明的图片默认不收录。点击左下角的进度可以暂停、继续或重扫。按 F5 可以重新读取新增照片。
+2. 点「添加文件夹」或将文件夹拖进窗口，指定它的分类。选择实际保存照片的目录，避免选整个游戏安装目录。其他参考图可以单独放进「自选相册」。右键照片可更改分类或编辑搜索词。右键文件夹可重新指定分类或取消手动添加。只想查手动添加的目录时，在「照片分类」旁的「⋯」里关闭自动查找。
+3. Ctrl+F 搜索，按时间、格式和颜色组合条件。用「文件名：」或「文字：」限定搜索范围。文字识别使用本机安装的 Windows OCR 语言。人像检测取决于系统支持，主观风格按视觉相似度和颜色估计。画面和文字结果随索引进度更新。HEIC、WebP、AVIF 和部分 RAW 格式需要可用的 Windows 图片解码器。自动分类可能漏掉改过名字或位置的照片。
+4. 点「保存筛选」，下次从「筛选组」直接复用分类、文件夹和查询。点击照片交给系统看图应用。「最近访问」最多保留 100 张可访问的照片。
+5. 右键设定一张参考图，把 1～10 张照片加入待修队列。在「修图助手」里调整顺序并开始会话。可拖动、缩放或隐藏置顶参考小窗，展开队列，选系统默认应用或本机编辑器的 exe，手动点选下一张。更换参考图保留队列，结束会话关闭小窗。修图与导出由编辑器完成。已用本地测试程序核对单文件交接，第三方编辑器的实际裁剪和导出仍需逐个验证。
+6. 「移入最近回收」只在 TagSprig 里隐藏照片并创建本机恢复副本，磁盘原图保持原样。点击回收项可还原。若原图已修改或原位置不可写，会另存到用户主目录下的 `Pictures\TagSprig`，不会覆盖现有文件。设置、关键词、访问记录、识别索引和恢复副本在 `%LOCALAPPDATA%\TagSprig\Windows`。请在清理应用数据前还原需要的照片。
+
+### 从源码构建桌面版
+
+使用 Windows 10 版本 2004 或更高版本的 x64 系统，安装 .NET 10 SDK，并按下文配置项目的 JDK 17 与 Android SDK。双击仓库根目录的 `TagSprig-Windows.cmd`，首次启动会使用 Gradle 的 `:app:prepareVisualModel` 准备同一份中文图文模型并发布桌面版。已有程序时会直接打开。原来的 `TagSprig.cmd` 仍用于 Android Studio。
+
+更新源码后，在仓库根目录重建。带 `-Zip` 时额外生成 `windows/build/TagSprig-Windows-x64.zip`。运行程序不需要另外安装 .NET。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\windows\Build.ps1 -Zip
+dotnet run --project windows/tests/PhotoLibrary.Tests.csproj -c Release
+dotnet run --project windows/tests/State/LibraryState.Tests.csproj -c Release
+dotnet run --project windows/tests/Recognition/Recognition.Tests.csproj -c Release
+```
+
 ## 在手机上试用
 
 手机可从 [GitHub Releases](https://github.com/Yindfeng/TagSprig/releases/latest) 下载最新签名 APK。开发时用 Android Studio 打开包含 `settings.gradle` 的目录，选择 Android 11 或更高版本的设备并运行 app。命令行可用 `.\gradlew.bat :app:installDebug`。

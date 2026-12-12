@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>Assets\bird.ico</ApplicationIcon>
+    <DefaultItemExcludes>$(DefaultItemExcludes);build/**;tests/**</DefaultItemExcludes>
+    <Version>0.1.0-preview</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\bird.ico" />
+    <Content Include="Samples\*.jpg" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\app\build\generated\visualModel\clip*" Link="Models\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\app\src\main\assets\notices\Chinese-CLIP-LICENSE.txt" Link="Models\Chinese-CLIP-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\docs\media\credits.md" Link="Samples\credits.md" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.22.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.8" />
+    <PackageReference Include="SQLitePCLRaw.provider.winsqlite3" Version="2.1.11" />
+  </ItemGroup>
+</Project>

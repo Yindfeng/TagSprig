@@ -1,0 +1,164 @@
+<Window x:Class="TagSprig.MainWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TagSprig" Icon="Assets/bird.ico" Width="1230" Height="836" MinWidth="960" MinHeight="610"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" Background="White"
+        FontFamily="Microsoft YaHei UI" FontSize="13" Foreground="{StaticResource Ink}" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display" AllowDrop="True" Drop="FolderDrop" PreviewKeyDown="Shortcut">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="68" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+  <Window.Resources>
+    <Style TargetType="Button" BasedOn="{StaticResource Action}"/>
+    <Style x:Key="SystemButton" TargetType="Button" BasedOn="{StaticResource Action}">
+      <Setter Property="Width" Value="40"/><Setter Property="Height" Value="34"/><Setter Property="Padding" Value="0"/>
+      <Setter Property="FontSize" Value="11"/><Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+    </Style>
+  </Window.Resources>
+  <Grid x:Name="Layout">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="211"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Border Background="#F6F7FB" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="15,0,15,17">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="77" Margin="10,0">
+          <Border Width="39" Height="39" CornerRadius="11" RenderOptions.BitmapScalingMode="HighQuality">
+            <Border.Background><ImageBrush ImageSource="Assets/bird.ico" Stretch="UniformToFill"/></Border.Background>
+          </Border>
+          <TextBlock Text="TagSprig" Margin="11,0,0,0" VerticalAlignment="Center" FontFamily="Segoe UI" FontWeight="Bold" FontSize="23"/>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+          <Border Height="1" Background="{StaticResource Line}" Margin="8,10"/>
+          <Button x:Name="ScanStatus" Click="StatusMenu" HorizontalContentAlignment="Stretch" Padding="9,7" ToolTip="查看识别状态、暂停或重新扫描">
+            <StackPanel>
+              <DockPanel>
+                <TextBlock x:Name="StatusIcon" Style="{StaticResource Icon}" Foreground="{DynamicResource Accent}" Text="&#xE895;" Margin="0,0,8,0"/>
+                <TextBlock x:Name="ProgressText" Text="正在查找照片" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+              <ProgressBar x:Name="Progress" Margin="0,10,0,4" Height="3" BorderThickness="0" Background="{DynamicResource Tint}" Foreground="{DynamicResource Accent}"/>
+            </StackPanel>
+          </Button>
+          <Button Click="ThemeMenu" HorizontalContentAlignment="Left" Padding="9,7">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource Icon}" Text="&#xE790;" Margin="0,0,9,0"/>
+              <TextBlock Text="主题颜色"/><Ellipse Fill="{DynamicResource Accent}" Width="12" Height="12" Margin="54,0,0,0"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" WindowChrome.IsHitTestVisibleInChrome="True">
+          <StackPanel>
+            <TextBlock Text="资料库" Margin="12,17,0,9" Style="{StaticResource Caption}"/>
+            <StackPanel x:Name="Sections"/>
+            <Border Height="1" Background="{StaticResource Line}" Margin="10,17,10,12"/>
+            <DockPanel Margin="12,0,2,6">
+              <Button DockPanel.Dock="Right" ToolTip="管理照片来源" Padding="7,5" Click="SourceMenu"><TextBlock Style="{StaticResource Icon}" Text="&#xE712;"/></Button>
+            <TextBlock Text="照片分类" Style="{StaticResource Caption}"/>
+            </DockPanel>
+            <StackPanel x:Name="Sources"/>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions><RowDefinition Height="78"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <DockPanel Margin="31,0,10,0">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="18,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True">
+          <Button Style="{StaticResource SystemButton}" Content="&#xE921;" Click="Minimize" ToolTip="最小化"/>
+          <Button Style="{StaticResource SystemButton}" x:Name="MaxButton" Content="&#xE922;" Click="Maximize" ToolTip="最大化或还原"/>
+          <Button Style="{StaticResource SystemButton}" Content="&#xE8BB;" Click="Exit" ToolTip="关闭"/>
+        </StackPanel>
+        <Button x:Name="AddButton" DockPanel.Dock="Right" Click="AddFolder" Style="{StaticResource Primary}" VerticalAlignment="Center"
+                WindowChrome.IsHitTestVisibleInChrome="True">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE8F4;" Style="{StaticResource Icon}" Margin="0,0,9,0"/>
+            <TextBlock Text="添加文件夹"/>
+          </StackPanel>
+        </Button>
+        <Grid Margin="0,0,20,0" x:Name="SearchSpace">
+        <Border Height="41" CornerRadius="11" Background="#F4F5F9" MaxWidth="525"
+                WindowChrome.IsHitTestVisibleInChrome="True" HorizontalAlignment="Left" Width="{Binding ActualWidth, ElementName=SearchSpace}">
+          <DockPanel Margin="14,0,9,0">
+            <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" Foreground="#62667D" Margin="0,0,12,0"/>
+            <Button DockPanel.Dock="Right" x:Name="ClearText" Content="&#xE894;" FontFamily="Segoe MDL2 Assets" Padding="6,5" Visibility="Collapsed" Click="ClearQuery" ToolTip="清除搜索文字"/>
+            <TextBlock DockPanel.Dock="Right" x:Name="HintKey" Text="Ctrl + F" Style="{StaticResource Caption}" Margin="6,0,5,0"/>
+            <Grid>
+              <TextBlock x:Name="Placeholder" Foreground="#73778F" VerticalAlignment="Center" Text="搜索截图、相机照片、游戏拍照或图中文字" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
+              <TextBox x:Name="Search" Background="Transparent" BorderThickness="0" Padding="0" FontSize="14" VerticalContentAlignment="Center" TextChanged="QueryChanged" AutomationProperties.Name="搜索照片"/>
+            </Grid>
+          </DockPanel>
+        </Border>
+        </Grid>
+      </DockPanel>
+      <StackPanel Grid.Row="1" Margin="31,11,31,20">
+        <DockPanel>
+          <StackPanel x:Name="Tools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"/>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock x:Name="Heading" Text="全部照片" FontSize="29" FontWeight="Bold" MaxWidth="354" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="Counter" Margin="14,9,0,0" FontSize="14" Style="{StaticResource Caption}"/>
+          </StackPanel>
+        </DockPanel>
+        <DockPanel x:Name="Filters" Margin="0,19,0,0">
+          <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+            <Button x:Name="SortButton" Padding="10,7" Click="SortMenu" ToolTip="排序方式"/>
+            <Button x:Name="Density" Click="ToggleDensity" Padding="9,7" ToolTip="切换缩略图大小"><TextBlock Style="{StaticResource Icon}" Text="&#xE80A;"/></Button>
+          </StackPanel>
+          <StackPanel x:Name="Chips" Orientation="Horizontal"/>
+        </DockPanel>
+      </StackPanel>
+      <Grid Grid.Row="2" x:Name="Body" Margin="22,0,13,0" SizeChanged="ResizeGallery">
+        <ListBox x:Name="Gallery" BorderThickness="0" Background="Transparent" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.VirtualizationMode="Recycling"
+                 ScrollViewer.CanContentScroll="True" VirtualizingPanel.CacheLength="1">
+          <ListBox.ItemContainerStyle>
+            <Style TargetType="ListBoxItem">
+              <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+              <Setter Property="Focusable" Value="False"/>
+              <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter>
+            </Style>
+          </ListBox.ItemContainerStyle>
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <StackPanel>
+              <DockPanel Margin="9,0,9,12" Visibility="{Binding HeaderVisibility}">
+                <Button DockPanel.Dock="Right" Padding="9,5" Click="OpenCollection" Foreground="{DynamicResource Accent}" Content="{Binding Link}"/>
+                <TextBlock VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" Text="{Binding Heading}"/>
+              </DockPanel>
+              <ItemsControl ItemsSource="{Binding Tiles}" Visibility="{Binding TileVisibility}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><UniformGrid Columns="{Binding Columns}" Rows="1"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="9,0,9,22">
+                      <Button Click="OpenPhoto" ToolTip="{Binding Path}" ToolTipService.InitialShowDelay="1500" Style="{StaticResource Action}"
+                              Padding="0" HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch" BorderThickness="0" PreviewMouseRightButtonUp="ContextPhoto">
+                        <StackPanel>
+                          <Border CornerRadius="13" Background="#EFF0F6" Height="{Binding Height}">
+                            <Border CornerRadius="13" Loaded="TileLoaded" DataContextChanged="TileChanged"/>
+                          </Border>
+                          <DockPanel Margin="2,10,32,0" Visibility="{Binding CaptionVisibility}">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                          </DockPanel>
+                          <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="2,4,0,0" Visibility="{Binding CaptionVisibility}"/>
+                        </StackPanel>
+                      </Button>
+                      <Button VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,0,16" Padding="5" Click="PhotoMenu" ToolTip="照片操作" Visibility="{Binding CaptionVisibility}">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE712;" Foreground="{StaticResource Muted}"/>
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <ScrollViewer x:Name="PanelScroll" Margin="9,0,16,0" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+          <StackPanel x:Name="Panel" Margin="0,0,5,22"/>
+        </ScrollViewer>
+        <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed" Margin="0,0,0,50">
+          <TextBlock Style="{StaticResource Icon}" Text="&#xEB9F;" HorizontalAlignment="Center" Foreground="{DynamicResource Accent}" FontSize="36"/>
+          <TextBlock x:Name="EmptyTitle" FontSize="18" FontWeight="SemiBold" Margin="0,15,0,7" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="EmptyDetail" Foreground="{StaticResource Muted}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="460"/>
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>

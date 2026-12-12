@@ -34,7 +34,7 @@ A single wide panoramic 2.1:1 landscape photograph, like fine Fujifilm travel ph
 
 README 中并排展示的照片页截图和修图动图来自 TagSprig 0.7.1 的 Android 模拟器，外部编辑器同为 Markup。
 
-演示用的四张照片来自美国国家公园管理局 NPGallery。以下素材页均标注公有领域，可查看摄影署名、原图及授权记录。中文名称为演示文件名。
+[Windows 版照片页](windows-gallery.png) 来自 TagSprig 桌面预览版的示例相册，使用以下六张美国国家公园管理局 NPGallery 照片。Android 演示使用前四张。以下素材页均标注公有领域，可查看摄影署名、原图及授权记录。中文名称为演示文件名。
 
 | 演示照片 | 摄影署名 | 原始记录 |
 | --- | --- | --- |
@@ -42,3 +42,5 @@ README 中并排展示的照片页截图和修图动图来自 TagSprig 0.7.1 的
 | 山间花甸 | NPS / M. Schmitt | [NPGallery · 野花草甸](https://npgallery.nps.gov/AssetDetail/67296ff2-ddf6-4793-bafb-bada2635de6c) |
 | 林中瀑布 | NPS | [NPGallery · 林间瀑布](https://npgallery.nps.gov/AssetDetail/1b4731da-155d-451f-67a6-e6e087426aa9) |
 | 冰川湖 | NPS / Tim Rains | [NPGallery · 冰川湖泊](https://npgallery.nps.gov/AssetDetail/34F574D2-1DD8-B71B-0BDE3EA69DD198E8) |
+| 山湖倒影 | NPS / Emily Mesner | [NPGallery · 山湖倒影](https://npgallery.nps.gov/AssetDetail/bd44780c-93e9-42a6-bc92-905b78868472) |
+| 崖上的山羊 | NPS | [NPGallery · 崖上的山羊](https://npgallery.nps.gov/AssetDetail/76cd43c7-1dd8-b71b-0ba9-0c0ed49caf53) |

@@ -14,11 +14,20 @@
 
 <p align="center">
   <a href="https://github.com/Yindfeng/TagSprig/releases/download/v0.8.1/TagSprig-0.8.1.apk"><strong>下载 Android 版</strong></a> ·
+  <a href="docs/getting-started.md#在-windows-上试用">Windows 桌面预览版</a> ·
   <a href="https://github.com/Yindfeng/TagSprig/releases/latest">版本说明</a> ·
   <a href="docs/getting-started.md">使用指南</a>
 </p>
 
 <p align="center">0.8.1 · Android 11 及以上 · 本机识别与搜索</p>
+
+## 在 Windows 上按来源找图
+
+**屏幕截图、相机照片、游戏拍照**分开展示。可搜「昨天的截图」「相机照片 蓝色」「游戏拍照 雪山」，也可进入一类，按存图文件夹继续筛选。自动分类会跳过常见软件素材和缓存。找不到某款游戏的照片时，用「添加文件夹 → 添加到游戏拍照」指定它保存照片的位置。分类不会移动磁盘上的文件。
+
+![Windows 桌面预览版，在相机照片分类浏览六张示例照片](docs/media/windows-gallery.png)
+
+Windows x64 预览版提供源码启动器 [TagSprig-Windows.cmd](TagSprig-Windows.cmd)。首次构建需要开发环境，打包后解压即可运行。搜索、筛选组、参考小窗、最近访问和回收副本都留在本机。[试用与构建](docs/getting-started.md#在-windows-上试用) · [示例照片来源](docs/media/credits.md)
 
 ## 48 秒演示
 
