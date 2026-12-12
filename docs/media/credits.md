@@ -2,6 +2,22 @@
 
 桌面图标采用项目提供的小鸟抱照片原画。
 
+## 介绍网页
+
+[介绍页](../index.html) 沿用项目图标、0.7.1 模拟器的照片页截图和下方的 48 秒演示。两张照片分别取自表中的「湖畔秋色」和「冰川湖」，由原图缩小并转为 WebP。网页另配中日英字幕。
+
+山野背景 [alpine.webp](../showcase/alpine.webp) 由 OpenAI 内置图像生成工具生成，仅用于网页背景。
+
+<details>
+<summary>背景图生成提示词</summary>
+
+Use case: photorealistic-natural
+A single wide panoramic 2.1:1 landscape photograph, like fine Fujifilm travel photography, for a beautiful minimalist photography website background. Only the pristine landscape photograph from edge to edge. Very high key and airy. Looking across the Japanese Alps on a clear summer morning. A sloping hill of lush fresh green grass rises gently toward the RIGHT in the lower fifth of the frame, with a profusion of small white, yellow and lavender-pink cosmos wildflowers and softly defocused blooms close to the lens along the bottom edge. Just above it are layered pale blue alpine ridges enveloped in sunlit mist, and a few distinctive, distant, jagged blue peaks streaked with slivers of snow on the far RIGHT, rising to about the middle of the frame. The top 60% of the image is mostly open, very pale powder-blue sky with a few delicate, wispy white clouds. The entire LEFT HALF is extremely luminous, nearly white open sky, sunlight and white atmospheric haze, the hills vanish into the light as they approach the left. The flowers extend across the very bottom. Morning sunlight from the left. Graceful quiet atmosphere, natural, soft, dreamy, optimistic, painterly light, tactile detail. No people, no trees in foreground, no buildings, no paths, no phones, no objects, no graphics, no text, no watermark, no framing, no UI, no collage.
+
+</details>
+
+## 演示短片
+
 [48 秒产品演示](TagSprig-demo.mp4) 中的瀑布搜索、筛选组、悬浮队列与裁剪画面录自运行 TagSprig 0.8.0 的 Android 模拟器，外部编辑器为 Google Markup。照片卡片使用下表中的原图。
 
 35.5 秒处的离线镜头录自签名正式版 TagSprig 0.8.1，使用四张已授权、已建立本机索引的示例照片。模拟器开启飞行模式后，系统报告 Wi-Fi 已关闭、无默认网络。冷启动应用，从空搜索框输入「冰川」，按文件名命中「冰川湖.jpg」一张。搜索前后均已核对网络状态。

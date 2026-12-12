@@ -7,6 +7,12 @@
 <p align="center">用中文找回照片，把参考图留在修图画布旁。</p>
 
 <p align="center">
+  <a href="https://yindfeng.github.io/TagSprig/#zh">中文演示</a> ·
+  <a href="https://yindfeng.github.io/TagSprig/#ja">日本語</a> ·
+  <a href="https://yindfeng.github.io/TagSprig/#en">English</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/Yindfeng/TagSprig/releases/download/v0.8.1/TagSprig-0.8.1.apk"><strong>下载 Android 版</strong></a> ·
   <a href="https://github.com/Yindfeng/TagSprig/releases/latest">版本说明</a> ·
   <a href="docs/getting-started.md">使用指南</a>

@@ -1,5 +1,11 @@
 # 安装、开发与测试
 
+## 先看演示
+
+打开 [中文](https://yindfeng.github.io/TagSprig/#zh)、[日本語](https://yindfeng.github.io/TagSprig/#ja) 或 [English](https://yindfeng.github.io/TagSprig/#en) 介绍页。点「观看演示」播放 48 秒短片，也可点「中文搜图」「悬浮对照」「本机识别」从相应片段开始。网页文字和字幕随所选语言切换，Android 应用和录屏界面为中文。
+
+离线演示时，保留仓库中的 `docs` 目录结构，用浏览器打开 `docs/index.html` 即可。下载 APK 和访问 GitHub 需要联网。网页从默认分支 `codex/quick-reference` 的 `/docs` 目录通过 GitHub Pages 发布。
+
 ## 在手机上试用
 
 手机可从 [GitHub Releases](https://github.com/Yindfeng/TagSprig/releases/latest) 下载最新签名 APK。开发时用 Android Studio 打开包含 `settings.gradle` 的目录，选择 Android 11 或更高版本的设备并运行 app。命令行可用 `.\gradlew.bat :app:installDebug`。
