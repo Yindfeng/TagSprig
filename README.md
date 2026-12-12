@@ -22,11 +22,11 @@
 
 ## 48 秒演示
 
-[![观看有声演示：中文找图、悬浮对照修图，以及飞行模式下的本机搜索](docs/media/demo-cover.jpg)](https://github.com/Yindfeng/TagSprig/raw/refs/heads/codex/quick-reference/docs/media/TagSprig-demo.mp4)
+[![观看有声演示：中文找图、悬浮对照修图，以及飞行模式下的本机搜索](docs/media/demo-cover.jpg)](https://yindfeng.github.io/TagSprig/#demo)
 
 输入「瀑布」，保存这组条件，再把参考图留在 Markup 的画布旁，边对照边裁剪。**00:35 起是离线搜索实录。** 模拟器在飞行模式下关闭了 Wi-Fi，重新打开 TagSprig，输入「冰川」就找到了本机的冰川湖照片。TagSprig 在本机识别和搜索照片，正式版 APK 无联网权限。
 
-[下载有声演示（1080p MP4）](https://github.com/Yindfeng/TagSprig/raw/refs/heads/codex/quick-reference/docs/media/TagSprig-demo.mp4) · [照片与录屏来源](docs/media/credits.md)
+[在线播放 48 秒演示](https://yindfeng.github.io/TagSprig/#demo) · [照片与录屏来源](docs/media/credits.md)
 
 ## 在相册里找图，在编辑器里对照
 
@@ -36,7 +36,7 @@
   <img src="docs/media/retouch.webp" width="290" alt="模拟器实录：秋色湖岸参考图固定在左上角，从边缘队列切换 Markup 中的花甸、瀑布和冰川湖照片">
 </p>
 
-照片页截图与动图均取自 0.7.1 版 Android 模拟器演示，动图为录屏节选。录屏中，左上角的秋色湖岸是参考图，中央是 Markup 正在编辑的照片。点开右侧把手，选中哪张，队列就把哪张交给编辑器。[下载 MP4 录屏](https://github.com/Yindfeng/TagSprig/releases/download/v0.7.1/TagSprig-retouch.mp4) · [示例照片来源](docs/media/credits.md)
+照片页截图与动图均取自 0.7.1 版 Android 模拟器演示，动图为录屏节选。录屏中，左上角的秋色湖岸是参考图，中央是 Markup 正在编辑的照片。点开右侧把手，选中哪张，队列就把哪张交给编辑器。[在线播放切图演示](https://yindfeng.github.io/TagSprig/#demo/zh/13.5) · [示例照片来源](docs/media/credits.md)
 
 在「照片」页点右上角「⋯」→「主题颜色」，可从鸢尾紫、海蓝、松绿、玫瑰红和琥珀棕中选一种。按钮、选中的导航项和修图队列把手会跟随配色，下次打开仍保留。
 

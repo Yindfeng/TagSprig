@@ -7,9 +7,9 @@
   <title>TagSprig · 安卓相册整理助手</title>
   <meta name="description" content="用中文搜索手机里的照片，修图时把参考图悬在画布旁。">
   <link rel="icon" type="image/webp" href="showcase/bird.webp">
-  <link rel="stylesheet" href="showcase/site.css">
+  <link rel="stylesheet" href="showcase/site.css?v=2">
   <script defer src="showcase/captions.js"></script>
-  <script defer src="showcase/site.js"></script>
+  <script defer src="showcase/site.js?v=2"></script>
 </head>
 <body>
   <main>
@@ -43,12 +43,12 @@
               </svg>
               <span data-text="download">下载 Android 版</span>
             </a>
-            <a class="watch" href="media/TagSprig-demo.mp4" data-start="0">
+            <a class="watch" href="#demo" data-start="0">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
                 <circle cx="12" cy="12" r="9.6" stroke="currentColor" stroke-width="1.8"/>
                 <path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
               </svg>
-              <span data-text="watch">观看演示</span>
+              <span data-text="watch">在线播放</span>
               <small>0:48</small>
             </a>
           </div>
@@ -66,7 +66,7 @@
     </div>
 
     <section class="chapters container" aria-label="演示片段">
-      <a href="media/TagSprig-demo.mp4#t=5" data-start="5">
+      <a href="#demo/zh/5" data-start="5">
         <span class="feature-icon">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <circle cx="13.5" cy="13.5" r="9.75"/>
@@ -75,7 +75,7 @@
         </span>
         <span><strong data-text="searchTitle">中文搜图</strong><span data-text="search">输入「瀑布」找照片。</span></span>
       </a>
-      <a href="media/TagSprig-demo.mp4#t=13.5" data-start="13.5">
+      <a href="#demo/zh/13.5" data-start="13.5">
         <span class="feature-icon">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <rect x="3" y="5" width="20" height="16" rx="3.5"/>
@@ -85,7 +85,7 @@
         </span>
         <span><strong data-text="editTitle">悬浮对照</strong><span data-text="edit">固定参考图，逐张切换。</span></span>
       </a>
-      <a href="media/TagSprig-demo.mp4#t=35.5" data-start="35.5">
+      <a href="#demo/zh/35.5" data-start="35.5">
         <span class="feature-icon">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M16 2.8c3.5 2.5 7.4 3.8 11 4.5v7.3c0 7.3-5.8 12.4-11 14.6-5.2-2.2-11-7.3-11-14.6V7.3c3.6-.7 7.5-2 11-4.5Z"/>
@@ -102,6 +102,9 @@
     <a href="https://github.com/Yindfeng/TagSprig/blob/codex/quick-reference/docs/media/credits.md" data-text="credits">素材来源</a>
   </footer>
 
+  <noscript>
+    <video id="demo" controls playsinline preload="none" src="media/TagSprig-demo.mp4"></video>
+  </noscript>
   <dialog aria-labelledby="demo-title">
     <div class="player">
       <div class="player-bar">
@@ -110,8 +113,8 @@
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
       </div>
-      <video controls playsinline preload="none" aria-labelledby="demo-title"></video>
-      <a class="fallback" href="media/TagSprig-demo.mp4" data-text="fallback" hidden>打开 MP4 视频</a>
+      <video controls controlslist="nodownload" playsinline preload="none" aria-labelledby="demo-title"></video>
+      <button class="fallback" type="button" data-text="fallback" hidden>重试播放</button>
     </div>
   </dialog>
 </body>
