@@ -48,7 +48,7 @@ final class AlbumUi {
         b.setText(title);
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(10), 0, dp(10), 0);
-        b.setBackground(bg(primary ? accent : pale, 12));
+        b.setBackground(bg(primary ? accent : pale, 24));
         b.setTextColor(primary ? paper : ink);
         b.setOnClickListener(v -> action.run());
         return b;

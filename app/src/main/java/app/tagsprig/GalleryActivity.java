@@ -25,12 +25,12 @@ import java.util.concurrent.*;
 import app.tagsprig.GalleryLibrary.Photo;
 
 public class GalleryActivity extends Activity implements GalleryLibrary.Listener {
-    private int PAPER, INK, MOSS, MUTED, LINE, LIGHT;
+    private int PAPER, INK, MOSS, MUTED, LIGHT;
     private final List<GallerySection> sections = new ArrayList<>(Arrays.asList(GallerySection.values()));
     private Intent retake;
     private GallerySection section = GallerySection.PHOTOS;
     private LinearLayout photoPage, navigation;
-    private TextView pageTitle, resultTitle;
+    private TextView pageTitle;
     private ImageButton more;
     private final ExecutorService previews = Executors.newFixedThreadPool(3);
     private static final DateTimeFormatter CARD_DATE = DateTimeFormatter.ofPattern("M月d日", Locale.CHINA);
@@ -104,7 +104,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         INK = getColor(R.color.ink);
         MOSS = getColor(palette.accent);
         MUTED = getColor(R.color.muted);
-        LINE = getColor(R.color.divider);
         LIGHT = getColor(palette.tint);
         retake = new Intent().setClassName(this, "app.tagsprig.RetakeActivity");
         if (retake.resolveActivityInfo(getPackageManager(), 0) == null) sections.remove(GallerySection.RETAKE);
@@ -141,10 +140,17 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     private void buildHeader() {
         masthead = row();
-        pad(masthead, 18, 0);
-        root.addView(masthead, -1, dp(74));
-        pageTitle = label("", 32, INK, true);
-        masthead.addView(pageTitle, weight());
+        pad(masthead, 20, 0);
+        root.addView(masthead, -1, dp(94));
+        LinearLayout heading = column();
+        pageTitle = label("", 33, INK, true);
+        pageTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        pageTitle.setMaxLines(1);
+        pageTitle.setAutoSizeTextTypeUniformWithConfiguration(20, 33, 1, TypedValue.COMPLEX_UNIT_SP);
+        heading.addView(pageTitle, -1, dp(48));
+        count = label("", 14, MUTED, false);
+        heading.addView(count);
+        masthead.addView(heading, weight());
         more = new ImageButton(this);
         more.setImageResource(R.drawable.ic_more);
         more.setColorFilter(MOSS);
@@ -153,16 +159,18 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         more.setOnClickListener(this::showMenu);
 
         photoPage = column();
-        pad(photoPage, 16, 0);
+        pad(photoPage, 10, 0);
         root.addView(photoPage, new LinearLayout.LayoutParams(-1, 0, 1));
     }
 
     private void buildNavigation() {
         navigation = column();
-        navigation.setBackground(shape(0xffffffff, 20, LINE));
+        navigation.setBackground(shape(0xffffffff, 36, 0));
         navigation.setClipToOutline(true);
+        navigation.setElevation(dp(5));
+        pad(navigation, 6, 6);
         LinearLayout tabs = row();
-        navigation.addView(tabs, -1, dp(62));
+        navigation.addView(tabs, -1, dp(56));
         for (GallerySection destination : sections) {
             LinearLayout tab = column();
             tab.setGravity(Gravity.CENTER);
@@ -170,15 +178,18 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             tab.setContentDescription(destination.title);
             tab.addView(icon(destination.icon), dp(23), dp(23));
             gap(tab, 2);
-            TextView caption = label(destination.title, 12, MUTED, false);
+            TextView caption = label(destination.title, 11, MUTED, false);
             caption.setGravity(Gravity.CENTER);
+            caption.setIncludeFontPadding(false);
+            caption.setMaxLines(1);
+            caption.setAutoSizeTextTypeUniformWithConfiguration(9, 12, 1, TypedValue.COMPLEX_UNIT_SP);
             caption.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            tab.addView(caption);
+            tab.addView(caption, -1, dp(18));
             tab.setOnClickListener(v -> switchSection(destination));
             tabs.addView(tab, new LinearLayout.LayoutParams(0, -1, 1));
         }
         LinearLayout.LayoutParams bar = new LinearLayout.LayoutParams(-1, -2);
-        bar.setMargins(dp(8), dp(4), dp(8), dp(4));
+        bar.setMargins(dp(12), dp(9), dp(12), dp(9));
         root.addView(navigation, bar);
     }
 
@@ -201,14 +212,13 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         pageTitle.setText(section.title);
         more.setVisibility(section == GallerySection.PHOTOS ? View.VISIBLE : View.GONE);
         more.setContentDescription("更多照片操作");
-        resultTitle.setText(section == GallerySection.RECENT ? "按访问时间"
-                : section == GallerySection.TRASH ? "可还原的照片" : "全部照片");
         LinearLayout tabs = (LinearLayout)navigation.getChildAt(0);
         for (GallerySection destination : sections) {
             LinearLayout tab = (LinearLayout)tabs.getChildAt(sections.indexOf(destination));
             boolean selected = section == destination;
             int color = selected ? MOSS : MUTED;
             tab.setSelected(selected);
+            tab.setBackground(selected ? shape(LIGHT, 28, 0) : null);
             ((ImageView)tab.getChildAt(0)).setColorFilter(color);
             TextView text = (TextView)tab.getChildAt(2);
             text.setTextColor(color);
@@ -235,6 +245,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     private void photoOptions(View anchor, Photo p) {
         if (section == GallerySection.TRASH) { trashRequest(p, false); return; }
         PopupMenu actions = new PopupMenu(this, anchor);
+        if (p.time > 0) actions.getMenu().add(Instant.ofEpochMilli(p.time).atZone(ZoneId.systemDefault())
+                .toLocalDate().toString()).setEnabled(false);
         actions.getMenu().add("移入最近回收").setOnMenuItemClickListener(item -> {
             trashRequest(p, true);
             return true;
@@ -329,15 +341,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     }
 
     private void buildResults() {
-        gap(photoPage, 8);
-        LinearLayout bar = row();
-        photoPage.addView(bar, -1, -2);
-        resultTitle = label("", 17, INK, true);
-        bar.addView(resultTitle, weight());
-        count = label("", 14, MUTED, true);
-        bar.addView(count);
-        gap(photoPage, 8);
-
         FrameLayout content = new FrameLayout(this);
         photoPage.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
         grid = new RecyclerView(this);
@@ -358,9 +361,9 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         content.addView(grid);
         empty = column();
         empty.setGravity(Gravity.CENTER);
-        empty.setBackground(shape(0xffffffff, 20, 0));
+
         pad(empty, 12, 8);
-        empty.addView(icon(R.mipmap.ic_launcher), dp(64), dp(64));
+        empty.addView(icon(R.mipmap.ic_launcher), dp(82), dp(82));
         gap(empty, 8);
         emptyTitle = label("", 19, INK, true);
         emptyTitle.setGravity(Gravity.CENTER);
@@ -370,15 +373,16 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         emptyBody.setGravity(Gravity.CENTER);
         empty.addView(emptyBody);
         importButton = new AlbumUi(this).button("连接照片文件夹", false, this::folderOptions);
+        gap(empty, 12);
         empty.addView(importButton);
         content.addView(empty, new FrameLayout.LayoutParams(-1, -1));
         access = new Button(this);
         access.setTextSize(15);
         access.setTextColor(PAPER);
-        access.setBackground(shape(MOSS, 14, 0));
+        access.setBackground(shape(MOSS, 26, 0));
         access.setOnClickListener(v -> requestAccess());
         LinearLayout.LayoutParams foot = new LinearLayout.LayoutParams(-1, dp(48));
-        foot.setMargins(0,dp(8),0,dp(8));
+        foot.setMargins(dp(10),dp(8),dp(10),dp(8));
         photoPage.addView(access, foot);
     }
     private void toast(String s) { Toast.makeText(this,s,Toast.LENGTH_SHORT).show(); }
@@ -449,8 +453,9 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         source.cancel();
         loadError = false;
         loading = true;
-        access.setVisibility(full() || PhotoFolder.current(this) != null ? View.GONE : View.VISIBLE);
-        access.setText(canRead() ? "管理已选照片" : "授权访问照片");
+        access.setVisibility(section == GallerySection.PHOTOS && !canRead() && PhotoFolder.current(this) == null
+                ? View.VISIBLE : View.GONE);
+        access.setText("授权访问照片");
         visible = Collections.emptyList();
         tiles.notifyDataSetChanged();
         cache.evictAll();
@@ -478,7 +483,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     private void render() {
         boolean granted = canRead() || PhotoFolder.current(this) != null;
-        count.setText(loading ? "" : visible.size() + " 张");
+        count.setText(loading ? "" : visible.size() + " 张照片");
         boolean hasMatches = !visible.isEmpty();
         importButton.setVisibility(section == GallerySection.PHOTOS && !loading
                 && !hasMatches ? View.VISIBLE : View.GONE);
@@ -490,7 +495,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         else if (section == GallerySection.RECENT) setEmpty("还没有访问记录", "在照片页打开一张照片，就能在这里再找到它");
         else if (section == GallerySection.TRASH) setEmpty("最近回收为空", "这里显示本应用回收的照片和系统公开的回收记录。手机图库的私有回收站需在原图库中查看。");
         else if (!granted) setEmpty("连接你的相册", "");
-        else setEmpty("相册里还没有照片", full() ? "拍摄或保存照片后，就能在这里找到它" : "可在下方管理已选照片");
+        else setEmpty("相册里还没有照片", full() ? "拍摄或保存照片后，就能在这里找到它" : "可在右上角管理已选照片");
     }
 
     private void setEmpty(String title, String body) {
@@ -504,7 +509,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         menu.getMenu().add(PhotoFolder.current(this) == null ? "连接照片文件夹" : "管理照片文件夹")
                 .setOnMenuItemClickListener(item -> { folderOptions(); return true; });
         menu.getMenu().add("从文件导入照片").setOnMenuItemClickListener(item -> { pickPhotos(); return true; });
-        if (!full() && PhotoFolder.current(this) != null) menu.getMenu().add("管理系统相册权限")
+        if (!full()) menu.getMenu().add(canRead() ? "管理已选照片" : "管理系统相册权限")
                 .setOnMenuItemClickListener(item -> { requestAccess(); return true; });
         menu.getMenu().add("主题颜色").setOnMenuItemClickListener(item -> { choosePalette(); return true; });
         menu.show();
@@ -645,22 +650,22 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         final TextView date, detail;
         Future<?> pending;
         String key;
+        final LinearLayout meta;
         Photo bound;
 
         PhotoCard(LinearLayout card) {
             super(card);
             StaggeredGridLayoutManager.LayoutParams lp = new StaggeredGridLayoutManager.LayoutParams(-1, -2);
-            lp.setMargins(dp(4), dp(3), dp(4), dp(9));
+            lp.setMargins(dp(5), dp(5), dp(5), dp(5));
             card.setLayoutParams(lp);
-            pad(card, 4, 4);
-            card.setBackground(shape(0xffffffff, 17, 0));
+            card.setBackground(shape(0xffffffff, 19, 0));
             image = new ImageView(GalleryActivity.this);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            image.setBackground(shape(LIGHT, 13, 0));
+            image.setBackground(shape(LIGHT, 19, 0));
             image.setClipToOutline(true);
             card.addView(image);
-            LinearLayout meta = row();
-            pad(meta, 6, 7);
+            meta = row();
+            pad(meta, 10, 6);
             card.addView(meta, -1, -2);
             date = label("", 13, INK, true);
             detail = label("", 11, MUTED, false);
@@ -688,12 +693,12 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             String match = "";
             if (section == GallerySection.RECENT) {
                 caption = visitCaption(p.shelfTime);
-                match = "已访问";
             } else if (section == GallerySection.TRASH) {
                 caption = p.sourceUnavailable ? "原图不可访问" : p.localId != null ? "已回收" : p.shelfTime > 0 ? CARD_DATE.format(Instant.ofEpochMilli(p.shelfTime)
                         .atZone(ZoneId.systemDefault())) + "到期" : "已回收";
                 match = "还原";
             }
+            meta.setVisibility(section == GallerySection.PHOTOS ? View.GONE : View.VISIBLE);
             date.setText(caption);
             detail.setText(match);
             boolean restore = section == GallerySection.TRASH;
@@ -704,7 +709,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             detail.setMinWidth(restore ? dp(48) : 0);
             detail.setTextColor(restore ? MOSS : MUTED);
             itemView.setContentDescription(p.name + "，" + caption + (match.isEmpty() ? "" : "，" + match));
-            int width = Math.max(dp(100), grid.getWidth() / layout.getSpanCount() - dp(16));
+            int width = Math.max(dp(100), grid.getWidth() / layout.getSpanCount() - dp(10));
             float aspect = p.width > 0 && p.height > 0 ? (float)p.height / p.width : 1;
             int height = Math.round(width * Math.max(.52f, Math.min(1.5f, aspect)));
             image.setLayoutParams(new LinearLayout.LayoutParams(-1, height));
@@ -716,8 +721,15 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             int ticket = revision;
             pending = previews.submit(() -> {
                 try {
-                    Bitmap bitmap = p.localId != null || p.document ? RetouchImages.preview(GalleryActivity.this, p.uri, Math.max(width, height))
+                    Bitmap preview = p.localId != null || p.document ? RetouchImages.preview(GalleryActivity.this, p.uri, Math.max(width, height))
                             : getContentResolver().loadThumbnail(p.uri, new Size(width, height), null);
+                    // Some providers return tiny cached thumbnails even for large portrait tiles.
+                    if (!p.document && p.localId == null && preview != null &&
+                            Math.max(preview.getWidth(), preview.getHeight()) < Math.max(width, height) * .65f) {
+                        try { preview = RetouchImages.preview(GalleryActivity.this, p.uri, Math.max(width, height)); }
+                        catch (java.io.IOException | RuntimeException ignored) { /* Keep the available thumbnail. */ }
+                    }
+                    Bitmap bitmap = preview;
                     runOnUiThread(() -> {
                         if (ticket != revision || !active) return;
                         cache.put(wanted, bitmap);

@@ -125,7 +125,7 @@ public class RetouchService extends Service {
     private void buildWindows() {
         sample = new ImageView(windowContext);
         sample.setContentDescription("固定参考图，拖动可移动，双指或双击缩放");
-        sample.setBackground(ui.bg(ui.ink, 10));
+        sample.setBackground(ui.bg(ui.ink, 15));
         sample.setClipToOutline(true);
         sample.setScaleType(ImageView.ScaleType.FIT_CENTER);
         sampleBox = box(ui.dp(112), ui.dp(112));
@@ -143,10 +143,10 @@ public class RetouchService extends Service {
         drawerBox = box(Math.min(ui.dp(330), area().width()), -2);
 
         drawer = ui.column();
-        GradientDrawable panel = ui.bg(0xffffffff, 16);
+        GradientDrawable panel = ui.bg(0xffffffff, 25);
         panel.setStroke(ui.dp(1), getColor(R.color.divider));
         drawer.setBackground(panel);
-        int pad = ui.dp(12);
+        int pad = ui.dp(14);
         drawer.setPadding(pad, pad, pad, pad);
         LinearLayout title = new LinearLayout(windowContext);
         title.setGravity(Gravity.CENTER_VERTICAL);
@@ -161,24 +161,29 @@ public class RetouchService extends Service {
             toggleDrawer();
             ReferencePickerActivity.open(this);
         });
+        change.setBackground(null);
+        change.setTextColor(ui.accent);
         change.setContentDescription("更换参考图");
         title.addView(change, -2, ui.dp(42));
         ui.gap(title, 5);
-        Button close = ui.button("收起", false, this::toggleDrawer);
-        title.addView(close, -2, ui.dp(42));
+        Button close = ui.button("×", false, this::toggleDrawer);
+        close.setTextSize(22);
+        close.setContentDescription("收起待修队列");
+        title.addView(close, ui.dp(42), ui.dp(42));
         drawer.addView(title);
-        ui.gap(drawer, 7);
+        ui.gap(drawer, 10);
         rail = new HorizontalScrollView(windowContext);
         tiles = new LinearLayout(windowContext);
         rail.addView(tiles);
-        drawer.addView(rail, -1, ui.dp(96));
+        drawer.addView(rail, -1, ui.dp(100));
         for (int n = 0; n < batch.size(); n++) addTile(n);
         feedback = ui.button(editorCaption(), false, () -> showEditors(selected < 0 ? 0 : selected, false));
-        drawer.addView(feedback, -1, ui.dp(42));
+        feedback.setBackground(ui.bg(ui.paper, 16));
+        drawer.addView(feedback, -1, ui.dp(44));
         picker = new ScrollView(windowContext);
         picker.setVisibility(View.GONE);
         drawer.addView(picker, -1, Math.min(ui.dp(183), area().height() / 3));
-        ui.gap(drawer, 6);
+        ui.gap(drawer, 12);
         LinearLayout actions = new LinearLayout(windowContext);
         visibility = ui.button("隐藏参考图", false, this::toggleSample);
         actions.addView(visibility, new LinearLayout.LayoutParams(0, ui.dp(44), 1));
@@ -196,14 +201,15 @@ public class RetouchService extends Service {
         tile.setGravity(Gravity.CENTER);
         tile.setPadding(ui.dp(3), ui.dp(3), ui.dp(3), ui.dp(3));
         ImageView thumb = new ImageView(windowContext);
-        thumb.setBackground(ui.bg(ui.pale, 7));
+        thumb.setBackground(ui.bg(ui.pale, 13));
         thumb.setClipToOutline(true);
         thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        tile.addView(thumb, ui.dp(76), ui.dp(59));
+        tile.addView(thumb, ui.dp(90), ui.dp(78));
         TextView name = ui.text("待修 " + (n + 1), 11, false);
         name.setSingleLine();
         name.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-        tile.addView(name, ui.dp(76), -2);
+        name.setVisibility(View.GONE);
+        tile.addView(name, ui.dp(90), -2);
         tile.setContentDescription("选择待修图 " + (n + 1));
         tile.setEnabled(false);
         tile.setOnClickListener(v -> choose(n));
@@ -263,7 +269,12 @@ public class RetouchService extends Service {
                     if (destroyed) return;
                     LinearLayout tile = (LinearLayout) tiles.getChildAt(index);
                     ((ImageView)tile.getChildAt(0)).setImageBitmap(thumb);
-                    ((TextView)tile.getChildAt(1)).setText(thumb == null ? "无法读取" : name);
+                    tile.setContentDescription("待修图 " + (index + 1) + "，" + name);
+                    if (thumb == null) {
+                        tile.getChildAt(0).setVisibility(View.GONE);
+                        ((TextView) tile.getChildAt(1)).setText("无法读取");
+                        tile.getChildAt(1).setVisibility(View.VISIBLE);
+                    }
                     tile.setEnabled(thumb != null);
                 });
             }
@@ -276,7 +287,7 @@ public class RetouchService extends Service {
         for (int n = 0; n < tiles.getChildCount(); n++) {
             View v = tiles.getChildAt(n);
             v.setSelected(n == selected);
-            v.setBackground(ui.bg(n == selected ? ui.pale : ui.paper, 10));
+            v.setBackground(ui.bg(n == selected ? ui.accent : 0xffffffff, 16));
         }
         showEditors(index, true);
     }
@@ -387,6 +398,9 @@ public class RetouchService extends Service {
                 if (color == previous.accent) background.setColor(ui.accent);
                 else if (color == previous.pale) background.setColor(ui.pale);
             }
+        }
+        if (view instanceof TextView && ((TextView) view).getCurrentTextColor() == previous.accent) {
+            ((TextView) view).setTextColor(ui.accent);
         }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
