@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3f8ff">
   <title>TagSprig · 安卓相册整理助手</title>
-  <meta name="description" content="浏览和还原照片，叠着旧照取景，修图时悬浮对照。">
+  <meta name="description" content="把照片贴进日历，照着旧照找回机位，修图时悬浮对照。">
   <link rel="icon" type="image/webp" href="showcase/bird.webp">
-  <link rel="stylesheet" href="showcase/site.css?v=5">
-  <script defer src="showcase/captions.js?v=5"></script>
-  <script defer src="showcase/site.js?v=5"></script>
+  <link rel="stylesheet" href="showcase/site.css?v=6">
+  <script defer src="showcase/captions.js?v=6"></script>
+  <script defer src="showcase/site.js?v=6"></script>
 </head>
 <body>
   <main>
@@ -33,9 +33,9 @@
 
       <section class="hero container" aria-labelledby="headline">
         <div class="intro">
-          <h1 id="headline"><span data-text="first">翻看旧照，</span><span data-text="second">重逢旧景。</span></h1>
-          <p class="summary" data-text="summary">翻相册，叠着旧照再拍一张。
-修图时，把参考图放在画布旁。</p>
+          <h1 id="headline"><span data-text="first">记下这一天，</span><span data-text="second">明年再拍一次。</span></h1>
+          <p class="summary" data-text="summary">把照片贴进日历，照着旧照找回机位。
+修一组图时，参考照留在手边。</p>
           <div class="actions">
             <a class="download" href="https://github.com/Yindfeng/TagSprig/releases/download/v0.8.1/TagSprig-0.8.1.apk">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -49,44 +49,42 @@
                 <circle cx="12" cy="12" r="9.6" stroke="currentColor" stroke-width="1.8"/>
                 <path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
               </svg>
-              <span data-text="watch">观看演示</span>
-              <small>0:42</small>
+              <span data-text="watch">观看短片</span>
+              <small>0:40</small>
             </a>
           </div>
-          <p class="requirements">v0.8.1 <span>·</span> <span data-text="requirements">Android 11 及以上 · 演示含开发版专属的旧照重拍</span></p>
+          <p class="requirements">v0.8.1 <span>·</span> <span data-text="requirements">Android 11 及以上 · 日历和旧照重拍仅见于开发版</span></p>
         </div>
 
         <div class="preview">
           <div class="phone">
-            <img src="media/gallery.webp?v=4" alt="TagSprig 照片页，显示花甸、瀑布、湖畔秋色和冰川湖" width="600" height="1334" fetchpriority="high">
+            <img src="media/photo-journal.webp" alt="照片日历的 12 月 25 日，可回看上年照片并设置拍摄提醒" width="720" height="1600" fetchpriority="high">
           </div>
-          <img class="print glacier" src="showcase/glacier.webp" alt="" width="720" height="480">
-          <img class="print autumn" src="showcase/autumn.webp" alt="" width="680" height="510">
+          <img class="print lake" src="showcase/lake.webp" alt="" width="720" height="480">
+          <img class="print cherry" src="showcase/cherry.webp" alt="" width="680" height="510">
         </div>
       </section>
     </div>
 
     <section class="chapters container" aria-label="演示片段">
-      <a href="#demo/zh/3" data-start="3">
+      <a href="#demo/zh/9" data-start="9">
         <span class="feature-icon">
           <svg viewBox="0 0 32 32" aria-hidden="true">
-            <rect x="4" y="4" width="10" height="14" rx="3"/>
-            <rect x="18" y="4" width="10" height="8" rx="3"/>
-            <rect x="4" y="22" width="10" height="6" rx="2"/>
-            <rect x="18" y="16" width="10" height="12" rx="3"/>
+            <rect x="4" y="6" width="24" height="23" rx="5"/>
+            <path d="M10 3v6M22 3v6M4 13h24M11 20h3M19 20h2"/>
           </svg>
         </span>
-        <span><strong data-text="galleryTitle">浏览照片</strong><span data-text="gallery">保留横竖构图。</span></span>
+        <span><strong data-text="journalTitle">照片日历</strong><span data-text="journal">贴一张，设个提醒。</span></span>
       </a>
-      <a href="#demo/zh/9" data-start="9">
+      <a href="#demo/zh/14" data-start="14">
         <span class="feature-icon">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M4 14a12 12 0 1 1 2 9M4 6v8h8M16 10v7l5 3"/>
           </svg>
         </span>
-        <span><strong data-text="restoreTitle">最近回收</strong><span data-text="restore">还原移走的湖景照。</span></span>
+        <span><strong data-text="pastTitle">往年今天</strong><span data-text="past">回看往年同一天。</span></span>
       </a>
-      <a href="#demo/zh/15" data-start="15">
+      <a href="#demo/zh/18" data-start="18">
         <span class="feature-icon">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M6 9h4l2-4h8l2 4h4a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3Z"/>
@@ -95,7 +93,7 @@
         </span>
         <span><strong data-text="overlayTitle">取景叠图</strong><span data-text="overlay">调节旧照透明度。</span></span>
       </a>
-      <a href="#demo/zh/24" data-start="24">
+      <a href="#demo/zh/23" data-start="23">
         <span class="feature-icon">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <rect x="3" y="5" width="26" height="22" rx="5"/>
@@ -104,7 +102,7 @@
         </span>
         <span><strong data-text="compareTitle">重拍对比</strong><span data-text="compare">拖动分界线看变化。</span></span>
       </a>
-      <a href="#demo/zh/30" data-start="30">
+      <a href="#demo/zh/28" data-start="28">
         <span class="feature-icon">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <rect x="3" y="5" width="20" height="16" rx="3.5"/>
@@ -124,7 +122,7 @@
   </footer>
 
   <noscript>
-    <video id="demo" controls playsinline preload="none" src="media/TagSprig-demo.mp4?v=5"></video>
+    <video id="demo" controls playsinline preload="none" src="media/TagSprig-revisit.mp4?v=6"></video>
   </noscript>
   <dialog aria-labelledby="demo-title">
     <div class="player">

@@ -17,7 +17,7 @@ svg { width: 1.5rem; height: 1.5rem; }
 .container { width: min(86%, 75rem); margin-inline: auto; }
 .landscape {
   overflow: hidden;
-  background: url("alpine.webp") center bottom / cover no-repeat #ecf5ff;
+  background: radial-gradient(ellipse at 78% 34%, #fff 0%, transparent 54%), linear-gradient(138deg,#f9fbff 10%,#ebecfc 64%,#faeff0);
 }
 
 header, .brand, .links, .github, nav, .actions, .actions a, footer, .player-bar {
@@ -116,8 +116,8 @@ h1 span + span { color: var(--iris); }
   border-radius: 10% / 13%;
   box-shadow: 0 16px 34px -8px #16204a42, 0 4px 8px #1d254517;
 }
-.glacier { top: 15%; right: .2%; transform: rotate(9deg); }
-.autumn { bottom: 12.5%; left: -.35%; transform: rotate(-10deg); width: 32%; }
+.lake { top: 15%; right: .2%; transform: rotate(9deg); }
+.cherry { bottom: 12.5%; left: -.35%; transform: rotate(-10deg); width: 32%; }
 
 .chapters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-block: 3rem; }
 .chapters a { display: flex; align-items: center; flex-direction: column; gap: 1rem; padding: .25rem .75rem; text-align: center; }
@@ -184,8 +184,8 @@ video::cue { font: 550 clamp(.875rem, 2.25vw, 1.625rem)/1.5 system-ui, sans-seri
   .actions a, :lang(en) .actions a, :lang(ja) .actions a { padding-inline: 1rem; font-size: 1rem; min-height: 3.25rem; gap: .5rem; }
   .actions svg { width: 1.3rem; }
   .phone { width: 46%; padding: 1.8%; }
-  .glacier { right: -1%; }
-  .autumn { left: -1%; }
+  .lake { right: -1%; }
+  .cherry { left: -1%; }
   .chapters a { gap: .85rem; }
   .feature-icon { width: 3rem; }
   .chapters strong { font-size: 1.125rem; }
@@ -205,7 +205,7 @@ video::cue { font: 550 clamp(.875rem, 2.25vw, 1.625rem)/1.5 system-ui, sans-seri
 }
 
 @media (max-width: 49rem) {
-  .landscape { background-size: auto 68%; background-position: 67% 100%; background-color: #f9fbff; position: relative; }
+  .landscape { background-size: cover; background-color: #f9fbff; position: relative; }
   .landscape::before {
     content: "";
     position: absolute;
@@ -230,7 +230,7 @@ video::cue { font: 550 clamp(.875rem, 2.25vw, 1.625rem)/1.5 system-ui, sans-seri
   .requirements { margin-top: 1rem; font-size: .8125rem; }
   .preview { max-width: 26rem; }
   .phone { width: 47%; padding: 1.9%; }
-  .glacier { top: 18%; }
+  .lake { top: 18%; }
   .chapters { grid-template-columns: 1fr; padding-block: 1rem; max-width: 30rem; }
   .chapters a, .chapters a + a { flex-direction: row; text-align: left; padding: 1.4rem 0; gap: 1rem; border: none; }
   .chapters a + a { border-top: 1px solid #ededf4; }

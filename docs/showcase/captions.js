@@ -1,16 +1,12 @@
-// Chinese titles are embedded in the film. Additional subtitle tracks follow the page language.
+// Frame boundaries of the 30 fps film. Chinese copy is embedded in the picture.
 const captions = [
-  [0, 3, 'TagSprig · 再看一眼', 'TagSprig · もう一度、あの景色を。', 'TagSprig · Take another look.'],
-  [3, 6, '横图、竖图都保留原来的构图。', '縦も横も、元の構図のまま。', 'Browse photos in their original proportions.'],
-  [6, 9, '长按湖景照，移入最近回收。', '湖の写真を長押ししてごみ箱へ。', 'Hold the lake photo to move it to the trash.'],
-  [9, 12.5, '在最近回收里轻点「还原」。', 'ごみ箱で「復元」をタップ。', 'Tap Restore in the trash.'],
-  [12.5, 15, '湖景照回到了相册。', '湖の写真がアルバムに戻りました。', 'The lake is back in your gallery.'],
-  [15, 18, '把旧照叠在取景框上。', '昔の写真をファインダーに重ねます。', 'Overlay an old photo in the viewfinder.'],
-  [18, 21, '调节透明度，对齐山脊。', '透明度を調整して山の稜線を合わせます。', 'Adjust the opacity to line up the ridge.'],
-  [21, 24, '一键隐藏旧照，拍下新照。', '昔の写真を隠して撮影。', 'Hide the overlay and take a new photo.'],
-  [24, 30, '拖动分界线，对比 1911 年和 2016 年的冰川影像。', '境界線を動かして1911年と2016年の氷河を比較。', 'Slide to compare the glacier in 1911 and 2016.'],
-  [30, 34, '在 Markup 里拖动悬浮参考图。', 'Markup でお手本の小窓を移動。', 'Move the floating reference in Markup.'],
-  [34, 36.8, '展开队列，点选下一张。', 'サイドパネルで次の写真を選択。', 'Open the drawer and tap the next photo.'],
-  [36.8, 39, '换了照片，参考图还在原处。', '写真が変わっても小窓はそのまま。', 'Your reference stays in place.'],
-  [39, 42, 'TagSprig · 翻看旧照，重逢旧景。', 'TagSprig · あの頃の写真と、今の景色。', 'TagSprig · Same place. Years apart.'],
+  [0, 112/30, '还记得上次站在哪儿吗？', '前にどこから撮ったか、覚えていますか？', 'Remember where you stood last time?'],
+  [112/30, 262/30, '一趟旅行，拍了几百张。哪一张，你想再拍一次？', '一度の旅で撮った何百枚。もう一度撮りたいのはどれ？', 'Hundreds of photos from one trip. Which would you take again?'],
+  [262/30, 412/30, '一天，留一张。提前贴好照片，定个拍摄提醒。', '一日に一枚。写真を先に貼って、撮影のリマインダーを設定。', 'One photo a day. Pin it ahead of time and set a reminder to take another.'],
+  [412/30, 17.5, '翻到同一天，去年的风景也在。', '同じ日を開くと、去年の景色もそこに。', 'Open the same date to see last year’s view.'],
+  [17.5, 22.5, '叠上旧照，对准那座山。', '前の写真を重ねて、山の位置を合わせます。', 'Overlay the old photo to line up the mountain.'],
+  [22.5, 27.5, '同一座山，两种天色。拖动分界线，看新旧变化。', '同じ山、違う空。境界線を動かして見比べます。', 'One mountain, two skies. Slide to compare the photos.'],
+  [27.5, 937/30, '修这一组，不用来回翻相册。', '参考写真を小窓に置けば、編集中にアルバムへ戻らずに済みます。', 'Keep a reference in view while editing a set. No more trips to the gallery.'],
+  [937/30, 35, '点选下一张，参考图留在原处。', '次の写真を選んでも、お手本はそのまま。', 'Pick the next photo. Your reference stays in place.'],
+  [35, 40, '记下这一天，明年再拍一次。', 'この日を残して、来年もまた一枚。', 'Save this day. Come back for another shot next year.'],
 ];

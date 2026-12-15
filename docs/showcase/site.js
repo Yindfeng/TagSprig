@@ -20,16 +20,16 @@ const translations = {
     title: 'TagSprig · Android™ の写真整理アプリ',
     first: 'あの頃の写真と、',
     second: '今の景色。',
-    summary: '昔の写真を重ねてもう一度撮影。\n編集するときは参考写真を小窓に。',
+    summary: '写真をカレンダーに貼って、同じ構図でもう一度。\n編集するときは参考写真を小窓に。',
     download: 'Android™ 版を入手',
     watch: 'デモを見る',
-    requirements: 'Android 11 以上 · 再撮影は開発版限定',
-    alt: 'TagSprig の写真一覧に並ぶ花畑、滝、湖畔の紅葉、氷河湖',
+    requirements: 'Android 11 以上 · 写真カレンダーと再撮影は開発版限定',
+    alt: 'TagSprig の写真カレンダーに並ぶ河口湖の写真',
     chapters: 'デモのチャプター',
-    galleryTitle: '写真一覧',
-    gallery: '縦も横も構図をそのままに。',
-    restoreTitle: 'ごみ箱',
-    restore: '湖の写真を元に戻す。',
+    journalTitle: '写真カレンダー',
+    journal: '写真を貼って、撮影の通知を設定。',
+    pastTitle: '過去のこの日',
+    past: '同じ日の写真を見比べる。',
     overlayTitle: '重ねて撮影',
     overlay: '昔の写真の透明度を調整。',
     compareTitle: '新旧を比較',
@@ -47,17 +47,17 @@ const translations = {
   en: {
     title: 'TagSprig · Photo organizer for Android™',
     first: 'Same place.',
-    second: 'Years apart.',
-    summary: 'Revisit a photo, line up a new shot,\nand keep a reference in view as you edit.',
+    second: 'A year later.',
+    summary: 'Save a day, line up a new shot,\nand keep a reference in view as you edit.',
     download: 'Get for Android™',
     watch: 'Watch demo',
-    requirements: 'Android 11+ · Retake is in the demo build only',
-    alt: 'TagSprig gallery with a wildflower meadow, waterfall, autumn trees and glacial lake',
+    requirements: 'Android 11+ · Calendar and Retake are in the demo build only',
+    alt: 'Lake Kawaguchi on December 25 in the TagSprig photo calendar',
     chapters: 'Demo chapters',
-    galleryTitle: 'Gallery',
-    gallery: 'Keep the original framing.',
-    restoreTitle: 'Restore',
-    restore: 'Bring back the lake photo.',
+    journalTitle: 'Photo calendar',
+    journal: 'Add a photo and a reminder.',
+    pastTitle: 'On this day',
+    past: 'Look back at the same day.',
     overlayTitle: 'Overlay',
     overlay: 'Fade the old photo in or out.',
     compareTitle: 'Compare',
@@ -151,9 +151,9 @@ async function openPlayer(start) {
   retry.hidden = true;
   if (!dialog.open) dialog.showModal();
   if (!video.src) {
-    video.poster = 'media/demo-cover.jpg?v=5';
+    video.poster = 'media/revisit.jpg?v=6';
     video.preload = 'auto';
-    video.src = 'media/TagSprig-demo.mp4?v=5';
+    video.src = 'media/TagSprig-revisit.mp4?v=6';
   }
   video.currentTime = start;
   try {

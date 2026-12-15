@@ -13,48 +13,31 @@
   <a href="https://yindfeng.github.io/TagSprig/#en">English</a>
 </p>
 
+## 再拍一次 · 40 秒看 TagSprig
+
+一趟旅行拍了几百张。哪一张，你想再拍一次？把它贴到日历上，约好重访的日子。到了湖边，叠上旧照对齐山顶，再拖动分界线，看看两次的天色有什么不同。
+
+<p align="center">
+  <a href="https://yindfeng.github.io/TagSprig/#demo"><img src="docs/media/revisit.jpg" width="720" alt="播放 TagSprig 短片《再拍一次》，湖面倒映着富士山"></a>
+</p>
+
+[播放全片](https://yindfeng.github.io/TagSprig/#demo) · [09 秒 贴照片和设提醒](https://yindfeng.github.io/TagSprig/#demo/zh/9) · [14 秒 往年今天](https://yindfeng.github.io/TagSprig/#demo/zh/14) · [18 秒 取景叠图](https://yindfeng.github.io/TagSprig/#demo/zh/18) · [23 秒 滑动对比](https://yindfeng.github.io/TagSprig/#demo/zh/23) · [28 秒 悬浮修图](https://yindfeng.github.io/TagSprig/#demo/zh/28)
+
+短片展示 Android 开发版，用公开照片演示重拍。官网下载的 0.8.1 尚未包含日历和旧照重拍。[从源码安装](docs/getting-started.md#在手机上试用) · [Windows 预览版](docs/getting-started.md#在-windows-上试用) · [素材来源](docs/media/credits.md)
+
 ## 照片日历
 
 点开今年的圣诞节，就能看到去年这一天贴过的照片。还没到的日子也可以先贴一张，再点铃铛，提醒自己到时再拍。
 
-<p align="center">
-  <a href="https://raw.githubusercontent.com/Yindfeng/TagSprig/codex/quick-reference/docs/media/TagSprig-calendar.mp4"><img src="docs/media/calendar.webp" width="288" alt="12 月 25 日的照片、圣诞节倒计时和上一年的照片入口"></a>
-</p>
-
-<p align="center">
-  <a href="https://raw.githubusercontent.com/Yindfeng/TagSprig/codex/quick-reference/docs/media/TagSprig-calendar.mp4"><strong>看 30 秒竖屏短片</strong></a> · <a href="docs/getting-started.md#照片日历">使用照片日历</a>
-</p>
-
 在 Android 源码版的底栏点 **日历**。每天可以贴一张，照片只保存在本机。点日期看星期、节日和相隔天数，点「往年今天」对照不同年份。最近访问和最近回收默认收在「照片」的「⋯」里，也能在「底栏设置」里分别打开。
 
-[从源码安装](docs/getting-started.md#在手机上试用)可体验日历。官网下载的 0.8.1 尚未包含此功能。
+[使用照片日历](docs/getting-started.md#照片日历)
 
 ## 我为什么做 TagSprig
 
 修一组照片时，有个小问题总让人切回相册。**上一张照片里的树叶，也是这么深的绿吗？** 于是我把参考图做成了一扇小窗。挡住细节就拖到一边，从侧边队列换到下一张，参考图还留在原处。
 
 我想把相册里最多的空间留给照片。横图和竖图各自保留构图，鸢尾紫只用在按钮、选中项和队列把手等细节上。在 Windows 预览版里，屏幕截图、相机照片和游戏拍照各有一排。修图和导出交给你惯用的编辑器。
-
-## 再看一眼 · 42 秒看 TagSprig
-
-从相册里找回一张湖景照，再看同一座冰川相隔 105 年的变化。拍摄前，调节旧照的透明度来对齐山脊。拍摄后，拖动分界线对比。最后在 Markup 里换一张照片，悬浮参考图仍在原处。
-
-[03 秒 · 浏览照片](https://yindfeng.github.io/TagSprig/#demo/zh/3) · [09 秒 · 最近回收](https://yindfeng.github.io/TagSprig/#demo/zh/9) · [15 秒 · 取景叠图](https://yindfeng.github.io/TagSprig/#demo/zh/15) · [24 秒 · 重拍对比](https://yindfeng.github.io/TagSprig/#demo/zh/24) · [30 秒 · 悬浮修图](https://yindfeng.github.io/TagSprig/#demo/zh/30)
-
-这支 42 秒短片展示加入日历前的界面，使用 USGS 公开影像。**旧照重拍仅限 Debug 构建**。官网下载的 0.8.1 仍为旧版。当前源码已移除搜图、筛选组和后台识别。
-
-<p align="center">
-  <a href="https://yindfeng.github.io/TagSprig/#demo">
-    <img src="docs/media/demo-cover.jpg" width="720" alt="播放 TagSprig 开发版演示《再看一眼》">
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://yindfeng.github.io/TagSprig/#demo"><strong>播放 42 秒短片</strong></a> ·
-  <a href="docs/getting-started.md#在手机上试用">Android™ 指南</a> ·
-  <a href="docs/getting-started.md#在-windows-上试用">Windows 预览版</a> ·
-  <a href="docs/media/credits.md">素材来源</a>
-</p>
 
 ## Android 实验功能
 
