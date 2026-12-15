@@ -11,7 +11,6 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.SeekBar;
-import android.widget.TextView;
 
 import androidx.camera.view.PreviewView;
 import java.util.Collections;
@@ -22,7 +21,6 @@ final class RetakeFrame extends FrameLayout {
     private final ImageView original;
     private final ImageView captured;
     private final SeekBar divider;
-    private final TextView before, after;
 
     RetakeFrame(Context context) {
         super(context);
@@ -36,8 +34,6 @@ final class RetakeFrame extends FrameLayout {
         addView(preview);
         captured = photoLayer(context);
         original = photoLayer(context);
-        before = label(ui, "旧照", Gravity.START);
-        after = label(ui, "新照", Gravity.END);
         divider = new Divider(context, ui);
         divider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar bar, int progress, boolean user) {
@@ -48,18 +44,6 @@ final class RetakeFrame extends FrameLayout {
         });
         addView(divider, new LayoutParams(-1, -1, Gravity.CENTER));
         divider.setVisibility(GONE);
-    }
-
-    private TextView label(AlbumUi ui, String text, int side) {
-        TextView label = ui.text(text, 12, false);
-        label.setGravity(Gravity.CENTER);
-        label.setTextColor(Color.WHITE);
-        label.setBackground(ui.bg(0xA0000000, 14));
-        LayoutParams bounds = new LayoutParams(ui.dp(54), ui.dp(28), Gravity.TOP | side);
-        bounds.topMargin = bounds.leftMargin = bounds.rightMargin = ui.dp(12);
-        label.setVisibility(INVISIBLE);
-        addView(label, bounds);
-        return label;
     }
 
     private ImageView photoLayer(Context context) {
@@ -87,12 +71,17 @@ final class RetakeFrame extends FrameLayout {
 
     void preview(int opacity) {
         divider.setVisibility(GONE);
-        before.setVisibility(INVISIBLE);
-        after.setVisibility(INVISIBLE);
         captured.setImageDrawable(null);
         original.setClipBounds(null);
         original.setAlpha(opacity / 100f);
         preview.setVisibility(VISIBLE);
+    }
+
+    void showNew(Bitmap photo) {
+        preview.setVisibility(INVISIBLE);
+        captured.setImageBitmap(photo);
+        original.setAlpha(0f);
+        divider.setVisibility(GONE);
     }
 
     void compare(Bitmap photo, int position) {
@@ -110,10 +99,6 @@ final class RetakeFrame extends FrameLayout {
 
     private void clipOriginal() {
         int right = Math.round(getWidth() * position() / 100f);
-        LayoutParams bounds = (LayoutParams) before.getLayoutParams();
-        int space = bounds.width + 2 * bounds.leftMargin;
-        before.setVisibility(right >= space ? VISIBLE : INVISIBLE);
-        after.setVisibility(getWidth() - right >= space ? VISIBLE : INVISIBLE);
         original.setClipBounds(new Rect(0, 0, right, getHeight()));
     }
 

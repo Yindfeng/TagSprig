@@ -26,6 +26,8 @@ import app.tagsprig.GalleryLibrary.Photo;
 
 public class GalleryActivity extends Activity implements GalleryLibrary.Listener {
     private int PAPER, INK, MOSS, MUTED, LINE, LIGHT;
+    private final List<GallerySection> sections = new ArrayList<>(Arrays.asList(GallerySection.values()));
+    private Intent retake;
     private GallerySection section = GallerySection.PHOTOS;
     private LinearLayout photoPage, navigation;
     private TextView pageTitle, resultTitle;
@@ -104,9 +106,11 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         MUTED = getColor(R.color.muted);
         LINE = getColor(R.color.divider);
         LIGHT = getColor(palette.tint);
+        retake = new Intent().setClassName(this, "app.tagsprig.RetakeActivity");
+        if (retake.resolveActivityInfo(getPackageManager(), 0) == null) sections.remove(GallerySection.RETAKE);
         if (saved != null) {
             // An older task can restore a tab that no longer exists.
-            for (GallerySection tab : GallerySection.values()) {
+            for (GallerySection tab : sections) {
                 if (tab.name().equals(saved.getString("section"))) section = tab;
             }
             consentCopy = saved.getString("consentCopy");
@@ -159,7 +163,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         navigation.setClipToOutline(true);
         LinearLayout tabs = row();
         navigation.addView(tabs, -1, dp(62));
-        for (GallerySection destination : GallerySection.values()) {
+        for (GallerySection destination : sections) {
             LinearLayout tab = column();
             tab.setGravity(Gravity.CENTER);
             tab.setFocusable(true);
@@ -179,6 +183,10 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     }
 
     private void switchSection(GallerySection destination) {
+        if (destination == GallerySection.RETAKE) {
+            startActivity(retake);
+            return;
+        }
         if (destination == GallerySection.RETOUCH) {
             startActivity(new Intent(this, RetouchActivity.class));
             return;
@@ -196,8 +204,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         resultTitle.setText(section == GallerySection.RECENT ? "按访问时间"
                 : section == GallerySection.TRASH ? "可还原的照片" : "全部照片");
         LinearLayout tabs = (LinearLayout)navigation.getChildAt(0);
-        for (GallerySection destination : GallerySection.values()) {
-            LinearLayout tab = (LinearLayout)tabs.getChildAt(destination.ordinal());
+        for (GallerySection destination : sections) {
+            LinearLayout tab = (LinearLayout)tabs.getChildAt(sections.indexOf(destination));
             boolean selected = section == destination;
             int color = selected ? MOSS : MUTED;
             tab.setSelected(selected);
@@ -481,7 +489,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         else if (loading) setEmpty("正在读取相册", "");
         else if (section == GallerySection.RECENT) setEmpty("还没有访问记录", "在照片页打开一张照片，就能在这里再找到它");
         else if (section == GallerySection.TRASH) setEmpty("最近回收为空", "这里显示本应用回收的照片和系统公开的回收记录。手机图库的私有回收站需在原图库中查看。");
-        else if (!granted) setEmpty("连接你的相册", "允许访问相册，或一次授权常用照片文件夹。");
+        else if (!granted) setEmpty("连接你的相册", "");
         else setEmpty("相册里还没有照片", full() ? "拍摄或保存照片后，就能在这里找到它" : "可在下方管理已选照片");
     }
 
@@ -493,10 +501,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     private void showMenu(View anchor) {
         PopupMenu menu = new PopupMenu(this, anchor);
-        Intent retake = new Intent().setClassName(this, "app.tagsprig.RetakeActivity");
-        if (retake.resolveActivityInfo(getPackageManager(), 0) != null) {
-            menu.getMenu().add("旧照重拍").setIntent(retake);
-        }
         menu.getMenu().add(PhotoFolder.current(this) == null ? "连接照片文件夹" : "管理照片文件夹")
                 .setOnMenuItemClickListener(item -> { folderOptions(); return true; });
         menu.getMenu().add("从文件导入照片").setOnMenuItemClickListener(item -> { pickPhotos(); return true; });

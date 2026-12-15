@@ -5,4 +5,7 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:colorAccent">@android:color/white</item>
     </style>
+    <string name="old_photo_time">旧照\n%1$s</string>
+    <string name="suggested_photo_time">相似旧照\n%1$s</string>
+    <string name="new_photo_time">新照\n%1$s</string>
 </resources>

@@ -6,7 +6,10 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.OperationCanceledException;
 import android.provider.MediaStore;
 import android.view.Gravity;
 import android.view.View;
@@ -50,10 +53,15 @@ public final class RetakeActivity extends ComponentActivity {
                 else showMessage("需要相机权限才能重拍", "允许使用相机", this::requestCamera);
             });
 
+    private final CancellationSignal cancel = new CancellationSignal();
     private AlbumUi ui;
     private RetakeFrame frame;
     private LinearLayout controls, shooting, comparison, message;
-    private TextView title, tip, percentage;
+    private LinearLayout opacityRow, times;
+    private TextView title, tip, percentage, oldTime, newTime, matchStatus;
+    private Button chooseOld;
+    private long shutterTime;
+    private boolean suggested;
     private Button retry;
     private ImageButton change, shutter, toggle;
     private SeekBar opacity;
@@ -69,15 +77,18 @@ public final class RetakeActivity extends ComponentActivity {
         ui = new AlbumUi(this);
         buildScreen();
         frame.preview.getPreviewStreamState().observe(this, stream -> updateShutter());
-        if (state == null) {
-            selectPhoto();
-        } else {
+        if (state != null) {
             oldPhoto = state.getParcelable("old");
             newPhoto = state.getParcelable("new");
             hidden = state.getBoolean("hidden");
+            suggested = state.getBoolean("suggested");
+            shutterTime = state.getLong("time");
             opacity.setProgress(state.getInt("opacity", 45));
-            if (oldPhoto != null) loadPhotos(oldPhoto, newPhoto, state.getInt("divider", 50));
         }
+        int position = state == null ? 50 : state.getInt("divider", 50);
+        if (newPhoto != null) loadComparison(newPhoto, position);
+        else if (oldPhoto != null) loadReference(oldPhoto);
+        else requestCamera();
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
@@ -85,6 +96,8 @@ public final class RetakeActivity extends ComponentActivity {
         state.putParcelable("old", oldPhoto);
         state.putParcelable("new", newPhoto);
         state.putBoolean("hidden", hidden);
+        state.putBoolean("suggested", suggested);
+        state.putLong("time", shutterTime);
         state.putInt("opacity", opacity.getProgress());
         state.putInt("divider", frame.position());
     }
@@ -106,6 +119,23 @@ public final class RetakeActivity extends ComponentActivity {
         return button;
     }
 
+    private TextView caption(String text) {
+        TextView label = ui.text(text, 14, false);
+        label.setTextColor(Color.WHITE);
+        label.setGravity(Gravity.CENTER);
+        return label;
+    }
+
+    private TextView timeLabel(int side) {
+        TextView label = caption("");
+        label.setGravity(Gravity.CENTER_VERTICAL | side);
+        label.setPadding(ui.dp(2), 0, ui.dp(2), 0);
+        label.setMaxLines(2);
+        label.setAutoSizeTextTypeUniformWithConfiguration(ui.dp(9), ui.dp(14), 1, android.util.TypedValue.COMPLEX_UNIT_PX);
+        times.addView(label, new LinearLayout.LayoutParams(0, -1, 1));
+        return label;
+    }
+
     private void buildScreen() {
         getWindow().setDecorFitsSystemWindows(false);
         LinearLayout root = ui.column();
@@ -124,6 +154,11 @@ public final class RetakeActivity extends ComponentActivity {
         title.setTextColor(Color.WHITE);
         title.setGravity(Gravity.CENTER);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        times = new LinearLayout(this);
+        times.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        oldTime = timeLabel(Gravity.START);
+        newTime = timeLabel(Gravity.END);
+        header.addView(times, new LinearLayout.LayoutParams(0, -1, 1));
         change = icon("换旧照", R.drawable.retake_photos, this::selectPhoto);
         header.addView(change, ui.dp(48), ui.dp(48));
         root.addView(header, -1, ui.dp(54));
@@ -148,7 +183,7 @@ public final class RetakeActivity extends ComponentActivity {
         shooting = ui.column();
         shooting.setGravity(Gravity.CENTER);
         controls.addView(shooting, -1, -2);
-        LinearLayout row = new LinearLayout(this);
+        LinearLayout row = opacityRow = new LinearLayout(this);
         row.setPadding(ui.dp(12), 0, ui.dp(4), 0);
         row.setGravity(Gravity.CENTER_VERTICAL);
         percentage = ui.text("", 14, false);
@@ -183,7 +218,25 @@ public final class RetakeActivity extends ComponentActivity {
         comparison = ui.column();
         comparison.setGravity(Gravity.CENTER);
         controls.addView(comparison, -1, -2);
-        comparison.addView(actionButton("再拍一张", this::requestCamera), ui.dp(148), ui.dp(50));
+        matchStatus = caption("");
+        comparison.addView(matchStatus, -1, ui.dp(44));
+        LinearLayout actions = new LinearLayout(this);
+        actions.setGravity(Gravity.CENTER);
+        chooseOld = actionButton("手选旧照", this::selectPhoto);
+        actions.addView(chooseOld, ui.dp(128), ui.dp(50));
+        Button again = actionButton("再拍一张", () -> {
+            if (suggested) {
+                suggested = false;
+                oldPhoto = null;
+                frame.setOriginal(null);
+            }
+            requestCamera();
+        });
+        actions.addView(again, ui.dp(128), ui.dp(50));
+        comparison.addView(actions);
+        chooseOld.setBackground(ui.bg(0xff333438, 26));
+        chooseOld.setTextColor(Color.WHITE);
+        ((LinearLayout.LayoutParams) chooseOld.getLayoutParams()).rightMargin = ui.dp(10);
         setContentView(root);
         showMessage("", "选择旧照", this::selectPhoto);
     }
@@ -191,9 +244,11 @@ public final class RetakeActivity extends ComponentActivity {
     private void showMessage(String text, String action, Runnable callback) {
         if (isFinishing() || isDestroyed()) return;
         stopPreview();
+        title.setVisibility(View.VISIBLE);
         title.setText("旧照重拍");
         change.setVisibility(View.INVISIBLE);
         frame.setVisibility(View.INVISIBLE);
+        times.setVisibility(View.GONE);
         controls.setVisibility(View.GONE);
         message.setVisibility(View.VISIBLE);
         tip.setText(text);
@@ -210,27 +265,34 @@ public final class RetakeActivity extends ComponentActivity {
     private void picked(Uri selected) {
         if (selected == null) return;
         hidden = false;
-        loadPhotos(selected, null, 50);
+        suggested = false;
+        oldPhoto = selected;
+        if (newPhoto == null) loadReference(selected);
+        else loadComparison(newPhoto, 50);
     }
 
-    private void loadPhotos(Uri selected, Uri saved, int position) {
+    private void loadReference(Uri selected) {
         showMessage("正在打开照片…", "", null);
         decoder.execute(() -> {
             try {
-                // ImageDecoder applies EXIF orientation, including reflected images, exactly once.
                 Bitmap old = RetouchImages.preview(this, selected, 2048);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    oldPhoto = selected;
-                    newPhoto = saved;
                     frame.setOriginal(old);
-                    if (saved != null) loadComparison(saved, position);
-                    else requestCamera();
+                    requestCamera();
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> showMessage("无法读取这张旧照", "重新选择", this::selectPhoto));
             }
         });
+    }
+
+    private boolean canMatch() {
+        String images = Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_IMAGES
+                : Manifest.permission.READ_EXTERNAL_STORAGE;
+        return checkSelfPermission(images) == PackageManager.PERMISSION_GRANTED ||
+                (Build.VERSION.SDK_INT >= 34 && checkSelfPermission(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+                        == PackageManager.PERMISSION_GRANTED);
     }
 
     private void requestCamera() {
@@ -249,6 +311,10 @@ public final class RetakeActivity extends ComponentActivity {
         change.setEnabled(true);
         shooting.setVisibility(newPhoto == null ? View.VISIBLE : View.GONE);
         comparison.setVisibility(newPhoto == null ? View.GONE : View.VISIBLE);
+        // Swap only the header content so the photo stays fixed at the moment of capture.
+        boolean pair = newPhoto != null && oldPhoto != null;
+        times.setVisibility(pair ? View.VISIBLE : View.GONE);
+        title.setVisibility(pair ? View.GONE : View.VISIBLE);
         controls.setVisibility(View.VISIBLE);
     }
 
@@ -256,6 +322,7 @@ public final class RetakeActivity extends ComponentActivity {
         newPhoto = null;
         busy = false;
         showFrame("旧照重拍");
+        opacityRow.setVisibility(oldPhoto == null ? View.INVISIBLE : View.VISIBLE);
         updateOpacity();
         updateShutter();
         ListenableFuture<ProcessCameraProvider> future = ProcessCameraProvider.getInstance(this);
@@ -322,9 +389,10 @@ public final class RetakeActivity extends ComponentActivity {
         if (busy || capture == null) return;
         busy = true;
         change.setEnabled(false);
+        shutterTime = System.currentTimeMillis();
         updateShutter();
         ContentValues values = new ContentValues();
-        values.put(MediaStore.Images.Media.DISPLAY_NAME, "TagSprig_" + System.currentTimeMillis() + ".jpg");
+        values.put(MediaStore.Images.Media.DISPLAY_NAME, "TagSprig_" + shutterTime + ".jpg");
         values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
         values.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/TagSprig");
         ImageCapture.OutputFileOptions output = new ImageCapture.OutputFileOptions.Builder(
@@ -348,17 +416,57 @@ public final class RetakeActivity extends ComponentActivity {
     }
 
     private void loadComparison(Uri saved, int position) {
+        Uri manual = oldPhoto;
+        boolean automatic = manual == null && canMatch();
+        long time = shutterTime;
+        showMessage(automatic ? "正在找相似旧照…" : "正在打开照片…", "", null);
         decoder.execute(() -> {
+            Bitmap current;
             try {
-                Bitmap image = RetouchImages.preview(this, saved, 2048);
-                runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    showFrame("前后对比");
-                    frame.compare(image, position);
-                });
+                current = RetouchImages.preview(this, saved, 2048);
             } catch (Exception failure) {
                 runOnUiThread(() -> showMessage("无法打开新照进行对比", "重新取景", this::requestCamera));
+                return;
             }
+            try {
+                Uri choice = automatic ? new RetakeMatcher(getContentResolver(), cancel).find(saved, time) : manual;
+                if (choice == null) {
+                    showSingle(current, automatic ? "未找到相似旧照" : "");
+                    return;
+                }
+                Bitmap old = RetouchImages.preview(this, choice, 2048);
+                String date = RetakeTime.read(getContentResolver(), choice);
+                runOnUiThread(() -> {
+                    if (isDestroyed() || isFinishing()) return;
+                    oldPhoto = choice;
+                    suggested |= automatic;
+                    frame.setOriginal(old);
+                    showFrame("前后对比");
+                    oldTime.setText(getString(suggested ? R.string.suggested_photo_time : R.string.old_photo_time, date));
+                    newTime.setText(getString(R.string.new_photo_time, RetakeTime.format(time)));
+                    matchStatus.setVisibility(View.GONE);
+                    chooseOld.setVisibility(View.GONE);
+                    frame.compare(current, position);
+                });
+            } catch (OperationCanceledException ignored) {
+                if (!cancel.isCanceled()) showSingle(current, "暂时无法读取相册");
+            } catch (Exception failure) {
+                showSingle(current, "暂时无法读取旧照");
+            }
+        });
+    }
+
+    private void showSingle(Bitmap current, String reason) {
+        runOnUiThread(() -> {
+            if (isDestroyed() || isFinishing()) return;
+            suggested = false;
+            oldPhoto = null;
+            frame.setOriginal(null);
+            showFrame("新照");
+            frame.showNew(current);
+            chooseOld.setVisibility(View.VISIBLE);
+            matchStatus.setVisibility(reason.isEmpty() ? View.GONE : View.VISIBLE);
+            matchStatus.setText(reason);
         });
     }
 
@@ -374,6 +482,7 @@ public final class RetakeActivity extends ComponentActivity {
 
     @Override protected void onDestroy() {
         stopPreview();
+        cancel.cancel();
         decoder.shutdownNow();
         super.onDestroy();
     }
