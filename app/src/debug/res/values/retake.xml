@@ -1,0 +1,8 @@
+<resources>
+    <style name="RetakeTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101113</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">@android:color/white</item>
+    </style>
+</resources>

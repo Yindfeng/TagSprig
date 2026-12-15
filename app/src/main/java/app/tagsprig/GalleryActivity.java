@@ -675,6 +675,10 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     private void showMenu(View anchor) {
         PopupMenu menu = new PopupMenu(this, anchor);
+        Intent retake = new Intent().setClassName(this, "app.tagsprig.RetakeActivity");
+        if (retake.resolveActivityInfo(getPackageManager(), 0) != null) {
+            menu.getMenu().add("旧照重拍").setIntent(retake);
+        }
         menu.getMenu().add("保存当前筛选").setOnMenuItemClickListener(item -> { groupPage.save(keyword, days, kind, false); return true; });
         menu.getMenu().add(PhotoFolder.current(this) == null ? "连接照片文件夹" : "管理照片文件夹")
                 .setOnMenuItemClickListener(item -> { folderOptions(); return true; });

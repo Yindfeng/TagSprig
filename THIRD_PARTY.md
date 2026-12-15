@@ -18,6 +18,7 @@ Copyright (c) 2026 Yindfeng
 | 组件 | 来源和适用说明 |
 | --- | --- |
 | AndroidX RecyclerView 1.4.0、Gradle Wrapper 8.9 | [AndroidX](https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt) 与 [Gradle](https://github.com/gradle/gradle/blob/v8.9.0/LICENSE) 的相关代码采用 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)。本项目的 Windows Wrapper 脚本增加了本机开发目录配置。 |
+| Android 实验构建的 CameraX 1.4.2、Activity 1.9.3 | 取景、照片拍摄和系统选图使用 [AndroidX](https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt)，采用 Apache License 2.0。许可文本随 APK 保存在 `assets/notices/Apache-2.0.txt`。 |
 | .NET 与 WPF | 参见 [.NET Runtime](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT) 和 [WPF](https://github.com/dotnet/wpf/blob/main/LICENSE.TXT) 的授权。独立发布包还包含运行时提供的第三方代码。 |
 | Microsoft.Data.Sqlite.Core 10.0.8 | [NuGet 包](https://www.nuget.org/packages/Microsoft.Data.Sqlite.Core/10.0.8)采用 [MIT 许可](https://github.com/dotnet/efcore/blob/v10.0.8/LICENSE.txt)。© Microsoft Corporation. All rights reserved. |
 | SQLitePCLRaw.provider.winsqlite3 2.1.11 | [NuGet 包](https://www.nuget.org/packages/SQLitePCLRaw.provider.winsqlite3/2.1.11)采用 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)。Copyright 2014–2024 SourceGear, LLC. |
