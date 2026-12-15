@@ -26,11 +26,14 @@ import app.tagsprig.GalleryLibrary.Photo;
 
 public class GalleryActivity extends Activity implements GalleryLibrary.Listener {
     private int PAPER, INK, MOSS, MUTED, LIGHT;
-    private final List<GallerySection> sections = new ArrayList<>(Arrays.asList(GallerySection.values()));
+    private static final GallerySection[] OPTIONAL = {GallerySection.RECENT, GallerySection.TRASH};
+    private final List<GallerySection> sections = new ArrayList<>();
     private Intent retake;
     private GallerySection section = GallerySection.PHOTOS;
     private LinearLayout photoPage, navigation;
     private TextView pageTitle;
+    private Button today;
+    private PhotoCalendar calendar;
     private ImageButton more;
     private final ExecutorService previews = Executors.newFixedThreadPool(3);
     private static final DateTimeFormatter CARD_DATE = DateTimeFormatter.ofPattern("M月d日", Locale.CHINA);
@@ -106,11 +109,11 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         MUTED = getColor(R.color.muted);
         LIGHT = getColor(palette.tint);
         retake = new Intent().setClassName(this, "app.tagsprig.RetakeActivity");
-        if (retake.resolveActivityInfo(getPackageManager(), 0) == null) sections.remove(GallerySection.RETAKE);
+        if (retake.resolveActivityInfo(getPackageManager(), 0) == null) retake = null;
         if (saved != null) {
-            // An older task can restore a tab that no longer exists.
-            for (GallerySection tab : sections) {
-                if (tab.name().equals(saved.getString("section"))) section = tab;
+            for (GallerySection tab : GallerySection.values()) {
+                if (tab != GallerySection.RETAKE && tab != GallerySection.RETOUCH
+                        && tab.name().equals(saved.getString("section"))) section = tab;
             }
             consentCopy = saved.getString("consentCopy");
         }
@@ -124,8 +127,15 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         getWindow().setNavigationBarColor(0);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         setContentView(root);
+        calendar = new PhotoCalendar(this, saved);
+        LocalDate requested = saved == null ? CalendarReminders.openedDay(getIntent()) : null;
+        if (requested != null) {
+            section = GallerySection.CALENDAR;
+            calendar.show(requested);
+        }
         buildHeader();
         buildResults();
+        root.addView(calendar.view, new LinearLayout.LayoutParams(-1, 0, 1));
         buildNavigation();
         showSection();
         root.setOnApplyWindowInsetsListener((v,insets) -> {
@@ -151,6 +161,13 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         count = label("", 14, MUTED, false);
         heading.addView(count);
         masthead.addView(heading, weight());
+        today = new AlbumUi(this).button("今天", false, () -> calendar.today());
+        today.setTextColor(MOSS);
+        today.setTextSize(15);
+        masthead.addView(today, dp(64), dp(44));
+        LinearLayout.LayoutParams bell = new LinearLayout.LayoutParams(-2, dp(44));
+        bell.setMarginStart(dp(7));
+        masthead.addView(calendar.reminder, bell);
         more = new ImageButton(this);
         more.setImageResource(R.drawable.ic_more);
         more.setColorFilter(MOSS);
@@ -164,6 +181,15 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     }
 
     private void buildNavigation() {
+        if (navigation != null) root.removeView(navigation);
+        sections.clear();
+        sections.add(GallerySection.PHOTOS);
+        sections.add(GallerySection.CALENDAR);
+        if (retake != null) sections.add(GallerySection.RETAKE);
+        sections.add(GallerySection.RETOUCH);
+        for (GallerySection extra : OPTIONAL) {
+            if (prefs.getBoolean("pin_" + extra.name(), false)) sections.add(extra);
+        }
         navigation = column();
         navigation.setBackground(shape(0xffffffff, 36, 0));
         navigation.setClipToOutline(true);
@@ -178,7 +204,12 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             tab.setContentDescription(destination.title);
             tab.addView(icon(destination.icon), dp(23), dp(23));
             gap(tab, 2);
-            TextView caption = label(destination.title, 11, MUTED, false);
+            String title = destination.title;
+            if (destination == GallerySection.CALENDAR) title = "日历";
+            if (sections.size() > 5 && title.length() == 4) {
+                title = destination == GallerySection.RETOUCH ? "修图" : title.substring(2);
+            }
+            TextView caption = label(title, 11, MUTED, false);
             caption.setGravity(Gravity.CENTER);
             caption.setIncludeFontPadding(false);
             caption.setMaxLines(1);
@@ -203,6 +234,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             return;
         }
         if (section == destination) return;
+        if (section == GallerySection.CALENDAR) calendar.suspend();
         section = destination;
         showSection();
         reload();
@@ -210,7 +242,14 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     private void showSection() {
         pageTitle.setText(section.title);
-        more.setVisibility(section == GallerySection.PHOTOS ? View.VISIBLE : View.GONE);
+        boolean diary = section == GallerySection.CALENDAR;
+        calendar.view.setVisibility(diary ? View.VISIBLE : View.GONE);
+        calendar.reminder.setVisibility(diary ? View.VISIBLE : View.GONE);
+        photoPage.setVisibility(diary ? View.GONE : View.VISIBLE);
+        count.setVisibility(diary ? View.GONE : View.VISIBLE);
+        today.setVisibility(diary ? View.VISIBLE : View.GONE);
+        masthead.getLayoutParams().height = dp(diary ? 78 : 94);
+        more.setVisibility(diary ? View.GONE : View.VISIBLE);
         more.setContentDescription("更多照片操作");
         LinearLayout tabs = (LinearLayout)navigation.getChildAt(0);
         for (GallerySection destination : sections) {
@@ -228,6 +267,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
+        calendar.save(out);
         out.putString("section", section.name());
         out.putString("consentCopy", consentCopy);
     }
@@ -247,6 +287,11 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         PopupMenu actions = new PopupMenu(this, anchor);
         if (p.time > 0) actions.getMenu().add(Instant.ofEpochMilli(p.time).atZone(ZoneId.systemDefault())
                 .toLocalDate().toString()).setEnabled(false);
+        actions.getMenu().add("贴到日历").setOnMenuItemClickListener(item -> {
+            LocalDate date = p.time > 0 ? Instant.ofEpochMilli(p.time).atZone(ZoneId.systemDefault()).toLocalDate() : LocalDate.now();
+            calendar.postFromGallery(p.uri, date, () -> switchSection(GallerySection.CALENDAR));
+            return true;
+        });
         actions.getMenu().add("移入最近回收").setOnMenuItemClickListener(item -> {
             trashRequest(p, true);
             return true;
@@ -321,6 +366,10 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == PhotoCalendar.PICK) {
+            calendar.picked(result == RESULT_OK && data != null ? data.getData() : null);
+            return;
+        }
         if (request == 45 && result == RESULT_OK && data != null && data.getData() != null) {
             try { PhotoFolder.connect(this, data.getData()); toast("已连接文件夹"); reload(); }
             catch (RuntimeException ex) { toast("此提供方未授予长期读取权限，可改用其他文件夹或从文件导入"); }
@@ -402,7 +451,16 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     private boolean canRead() { return full() || (Build.VERSION.SDK_INT >= 34 && granted(permission.READ_MEDIA_VISUAL_USER_SELECTED)); }
     public void onRequestPermissionsResult(int code,String[] p,int[] result) {
         super.onRequestPermissionsResult(code,p,result);
+        if (code == PhotoCalendar.NOTIFICATIONS) { calendar.finishReminder(); return; }
         if (active) reload();
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        LocalDate date = CalendarReminders.openedDay(intent);
+        if (date == null) return;
+        switchSection(GallerySection.CALENDAR);
+        calendar.show(date);
     }
 
     protected void onResume() {
@@ -442,6 +500,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     }
 
     protected void onDestroy() {
+        calendar.suspend();
         source.close();
         previews.shutdownNow();
         super.onDestroy();
@@ -451,6 +510,19 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         if (!active) return;
         revision++;
         source.cancel();
+        if (section == GallerySection.CALENDAR) {
+            if (observing) {
+                getContentResolver().unregisterContentObserver(observer);
+                observing = false;
+            }
+            main.removeCallbacks(refresh);
+            int oldCount = visible.size();
+            visible = Collections.emptyList();
+            if (oldCount > 0) tiles.notifyItemRangeRemoved(0, oldCount);
+            cache.evictAll();
+            calendar.refresh();
+            return;
+        }
         loadError = false;
         loading = true;
         access.setVisibility(section == GallerySection.PHOTOS && !canRead() && PhotoFolder.current(this) == null
@@ -505,14 +577,45 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     }
 
     private void showMenu(View anchor) {
-        PopupMenu menu = new PopupMenu(this, anchor);
-        menu.getMenu().add(PhotoFolder.current(this) == null ? "连接照片文件夹" : "管理照片文件夹")
-                .setOnMenuItemClickListener(item -> { folderOptions(); return true; });
-        menu.getMenu().add("从文件导入照片").setOnMenuItemClickListener(item -> { pickPhotos(); return true; });
-        if (!full()) menu.getMenu().add(canRead() ? "管理已选照片" : "管理系统相册权限")
-                .setOnMenuItemClickListener(item -> { requestAccess(); return true; });
-        menu.getMenu().add("主题颜色").setOnMenuItemClickListener(item -> { choosePalette(); return true; });
-        menu.show();
+        AlbumSheet menu = new AlbumSheet(this, section.title);
+        if (section == GallerySection.PHOTOS) {
+            for (GallerySection extra : OPTIONAL) {
+                if (!sections.contains(extra)) menu.action(extra.title, extra.icon, () -> switchSection(extra));
+            }
+            if (!sections.containsAll(Arrays.asList(OPTIONAL))) menu.group();
+            menu.action("主题颜色", R.drawable.tab_retouch, this::choosePalette);
+        } else {
+            menu.action("返回照片", R.drawable.tab_photos, () -> switchSection(GallerySection.PHOTOS));
+        }
+        menu.action("底栏设置", R.drawable.ic_more, this::chooseTabs);
+        if (section == GallerySection.PHOTOS) {
+            menu.group();
+            menu.action(PhotoFolder.current(this) == null ? "连接照片文件夹" : "管理照片文件夹", 0, this::folderOptions);
+            menu.action("从文件导入照片", 0, this::pickPhotos);
+            if (!full()) menu.action(canRead() ? "管理已选照片" : "管理系统相册权限", 0, this::requestAccess);
+        }
+        menu.show("关闭", null);
+    }
+
+    private void chooseTabs() {
+        AlbumSheet sheet = new AlbumSheet(this, "在底栏显示");
+        for (GallerySection extra : OPTIONAL) {
+            String key = "pin_" + extra.name();
+            Switch toggle = new Switch(this);
+            toggle.setText(extra.title);
+            toggle.setTextSize(17);
+            toggle.setTextColor(INK);
+            toggle.setMinHeight(dp(56));
+            pad(toggle, 18, 0);
+            toggle.setChecked(prefs.getBoolean(key, false));
+            toggle.setOnCheckedChangeListener((button, checked) -> {
+                prefs.edit().putBoolean(key, checked).apply();
+                buildNavigation();
+                showSection();
+            });
+            sheet.add(toggle);
+        }
+        sheet.show("关闭", null);
     }
 
     private void choosePalette() {

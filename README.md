@@ -4,7 +4,7 @@
 
 <h1 align="center">TagSprig</h1>
 
-<p align="center">浏览照片，叠着旧照重拍，修图时让参考图留在画布旁。</p>
+<p align="center">把照片贴进日历，叠着旧照重拍，修图时让参考图留在手边。</p>
 
 <p align="center">
   <a href="https://yindfeng.github.io/TagSprig/"><strong>访问官网</strong></a> ·
@@ -12,6 +12,22 @@
   <a href="https://yindfeng.github.io/TagSprig/#ja">日本語</a> ·
   <a href="https://yindfeng.github.io/TagSprig/#en">English</a>
 </p>
+
+## 照片日历
+
+点开今年的圣诞节，就能看到去年这一天贴过的照片。还没到的日子也可以先贴一张，再点铃铛，提醒自己到时再拍。
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/Yindfeng/TagSprig/codex/quick-reference/docs/media/TagSprig-calendar.mp4"><img src="docs/media/calendar.webp" width="288" alt="12 月 25 日的照片、圣诞节倒计时和上一年的照片入口"></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/Yindfeng/TagSprig/codex/quick-reference/docs/media/TagSprig-calendar.mp4"><strong>看 30 秒竖屏短片</strong></a> · <a href="docs/getting-started.md#照片日历">使用照片日历</a>
+</p>
+
+在 Android 源码版的底栏点 **日历**。每天可以贴一张，照片只保存在本机。点日期看星期、节日和相隔天数，点「往年今天」对照不同年份。最近访问和最近回收默认收在「照片」的「⋯」里，也能在「底栏设置」里分别打开。
+
+[从源码安装](docs/getting-started.md#在手机上试用)可体验日历。官网下载的 0.8.1 尚未包含此功能。
 
 ## 我为什么做 TagSprig
 
@@ -25,7 +41,7 @@
 
 [03 秒 · 浏览照片](https://yindfeng.github.io/TagSprig/#demo/zh/3) · [09 秒 · 最近回收](https://yindfeng.github.io/TagSprig/#demo/zh/9) · [15 秒 · 取景叠图](https://yindfeng.github.io/TagSprig/#demo/zh/15) · [24 秒 · 重拍对比](https://yindfeng.github.io/TagSprig/#demo/zh/24) · [30 秒 · 悬浮修图](https://yindfeng.github.io/TagSprig/#demo/zh/30)
 
-短片使用 Android 模拟器的开发版画面和 USGS 公开影像。**旧照重拍仅限 Debug 构建**。官网下载的 0.8.1 仍为旧版。当前源码已移除搜图、筛选组和后台识别。
+这支 42 秒短片展示加入日历前的界面，使用 USGS 公开影像。**旧照重拍仅限 Debug 构建**。官网下载的 0.8.1 仍为旧版。当前源码已移除搜图、筛选组和后台识别。
 
 <p align="center">
   <a href="https://yindfeng.github.io/TagSprig/#demo">

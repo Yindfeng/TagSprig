@@ -18,6 +18,10 @@ A single wide panoramic 2.1:1 landscape photograph, like fine Fujifilm travel ph
 
 </details>
 
+## 往年今天
+
+[30 秒竖屏短片](TagSprig-calendar.mp4) 和[日历截图](calendar.webp)使用 Android 开发版界面。前 12 秒用下表中的公开示例照片演示贴图、提醒和跨年对照，日期为演示者选择的日历位置。选图、点按和页面转场经裁切与动画编排。后半段沿用《再看一眼》的取景、前后对比和悬浮修图素材，1911 与 2016 为 USGS 影像年份。沿用下方署名的三段 CC0 音效与重新编排的原创配乐。
+
 ## 再看一眼
 
 [42 秒短片](https://yindfeng.github.io/TagSprig/#demo) 取自 [TagSprig 开发版](https://github.com/Yindfeng/TagSprig/commit/1e15b6db201ff30dfcbd4f19f5f52fcdd644aa7d) 的 Android 17 模拟器截图。3 秒浏览下表六张风景照，9 秒还原导入的湖景照，15 秒演示取景叠图，24 秒拖动分界线，30 秒在 Google Markup 里移动小窗、手动换图。画面经过裁切、放大和转场，滑动和点按用实际界面状态之间的动画示意，取景控件单独放大。片尾山景沿用网页背景。没有演示导出结果。
