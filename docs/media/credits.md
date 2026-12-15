@@ -6,9 +6,9 @@
 
 ## 介绍网页
 
-[介绍页](https://yindfeng.github.io/TagSprig/) 沿用项目图标、0.7.1 模拟器的照片页截图和下方的 48 秒演示。两张照片分别取自表中的「湖畔秋色」和「冰川湖」，由原图缩小并转为 WebP。网页另配中日英字幕。
+[介绍页](https://yindfeng.github.io/TagSprig/) 使用项目图标、Android 开发版的照片页截图和下方的 30 秒短片。两张照片分别取自表中的「湖畔秋色」和「冰川湖」，由原图缩小并转为 WebP。网页另配中日英字幕。
 
-山野背景 [alpine.webp](../showcase/alpine.webp) 由 OpenAI 内置图像生成工具生成，仅用于网页背景。
+山野背景 [alpine.webp](../showcase/alpine.webp) 由 OpenAI 内置图像生成工具生成，用于网页背景和短片片尾。
 
 <details>
 <summary>背景图生成提示词</summary>
@@ -18,9 +18,15 @@ A single wide panoramic 2.1:1 landscape photograph, like fine Fujifilm travel ph
 
 </details>
 
-## 演示短片
+## 留在手边
 
-[48 秒产品演示](https://yindfeng.github.io/TagSprig/#demo) 中的瀑布搜索、筛选组、悬浮队列与裁剪画面录自运行 TagSprig 0.8.0 的 Android™ 模拟器，外部编辑器为 Google Markup。照片卡片使用下表中的原图。
+[30 秒短片](https://yindfeng.github.io/TagSprig/#demo) 使用 [Android 开发版](https://github.com/Yindfeng/TagSprig/commit/1e15b6db201ff30dfcbd4f19f5f52fcdd644aa7d) 的 Android 17 模拟器截图和下表六张公有领域照片。5 秒进入相册，9 秒展示选图，13 秒演示在 Google Markup 上移动悬浮图，18 秒展开队列。小窗与抽屉按实拍位置补间，后期添加触点示意。片尾山景沿用本页注明来源的网页背景。视频未展示导出结果。
+
+采用 [Video Shotcraft](https://github.com/Vincentwei1021/video-shotcraft) 的 card-stack 动效和 PageCam 运镜，使用 Remotion 制作。配乐为本片原创的合成琴声。三段拟音来自 Freesound 的 [Korczu 纸面摩擦](https://freesound.org/people/Korczu/sounds/648387/)、[Atrius1 滑动照片](https://freesound.org/people/Atrius1/sounds/470189/) 和 [Joao_Janz 台灯开关](https://freesound.org/people/Joao_Janz/sounds/504169/)，均为 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 的 MP3 预览，调节音量与淡出后混音。
+
+## 历史演示短片
+
+[0.8 系列历史演示](https://github.com/Yindfeng/TagSprig/blob/13aaaa87063751d2f855beb1a840fb66fb983719/docs/media/TagSprig-demo.mp4) 中的瀑布搜索、筛选组、悬浮队列与裁剪画面录自运行 TagSprig 0.8.0 的 Android™ 模拟器，外部编辑器为 Google Markup。照片卡片使用下表中的原图。
 
 35.5 秒处的离线镜头录自签名正式版 TagSprig 0.8.1，使用四张已授权、已建立本机索引的示例照片。模拟器开启飞行模式后，系统报告 Wi-Fi 已关闭、无默认网络。冷启动应用，从空搜索框输入「冰川」，按文件名命中「冰川湖.jpg」一张。搜索前后均已核对网络状态。
 
@@ -36,9 +42,9 @@ A single wide panoramic 2.1:1 landscape photograph, like fine Fujifilm travel ph
 
 ## 界面与照片
 
-[照片页截图](gallery.webp) 和[修图动图](retouch.webp) 来自 TagSprig 0.7.1 的 Android 模拟器，外部编辑器同为 Markup。展示其他应用的界面仅为说明操作流程，不代表合作或背书。
+[新版照片页截图](gallery.webp) 与新短片来自同一构建。[历史修图动图](retouch.webp) 来自 TagSprig 0.7.1 的 Android 模拟器，外部编辑器同为 Markup。展示其他应用的界面仅为说明操作流程，不代表合作或背书。
 
-[Windows 版照片页](windows-gallery.png) 来自 TagSprig 桌面预览版的示例相册，使用以下六张美国国家公园管理局 NPGallery 照片。Android 演示使用前四张。以下素材页均标注公有领域，可查看摄影署名、原图及授权记录。中文名称为演示文件名。
+[Windows 版照片页](windows-gallery.png) 来自 TagSprig 桌面预览版的示例相册，使用以下六张美国国家公园管理局 NPGallery 照片。新版 Android 演示使用全部六张。以下素材页均标注公有领域，可查看摄影署名、原图及授权记录。中文名称为演示文件名。
 
 | 演示照片 | 摄影署名 | 原始记录 |
 | --- | --- | --- |

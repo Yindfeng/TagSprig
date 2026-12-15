@@ -22,20 +22,20 @@ const translations = {
     second: '見比べながら編集。',
     summary: 'スマホの写真を一覧で確認。\n編集アプリにお手本の写真を重ねて表示。',
     download: 'Android™ 版を入手',
-    watch: '旧版デモ',
-    requirements: 'Android 11 以上 · アプリは中国語表示',
+    watch: 'デモを見る',
+    requirements: 'Android 11 以上 · 動画は開発版（中国語）',
     alt: 'TagSprig の写真一覧に並ぶ花畑、滝、湖畔の紅葉、氷河湖',
     chapters: 'デモのチャプター',
-    searchTitle: '旧版の検索',
-    search: '「瀑布」（滝）で写真を検索。',
+    searchTitle: '写真一覧',
+    search: '縦も横も構図をそのままに。',
     editTitle: '写真を見比べる',
-    edit: 'お手本を残して次の写真へ。',
-    privateTitle: '旧版の端末内処理',
-    private: 'オフラインでも検索可能。',
+    edit: '小窓を好きな位置へ。',
+    privateTitle: 'サイドパネル',
+    private: 'お手本を残して次の写真へ。',
     guide: '使い方（中国語）',
     license: 'コードは MIT',
     credits: 'クレジット',
-    demo: 'TagSprig 0.8 のデモ',
+    demo: 'TagSprig · 開発版デモ',
     close: '閉じる',
     play: 'デモを再生',
     fallback: '再生をやり直す',
@@ -46,20 +46,20 @@ const translations = {
     second: 'Edit side by side.',
     summary: 'Browse your photos.\nKeep a reference in view as you edit.',
     download: 'Get for Android™',
-    watch: 'Older demo',
-    requirements: 'Android 11+ · App interface in Chinese',
+    watch: 'Watch demo',
+    requirements: 'Android 11+ · Video shows a development build in Chinese',
     alt: 'TagSprig gallery with a wildflower meadow, waterfall, autumn trees and glacial lake',
     chapters: 'Demo chapters',
-    searchTitle: 'Legacy search',
-    search: 'Try “瀑布” for waterfalls.',
+    searchTitle: 'Browse photos',
+    search: 'Keep each photo’s proportions.',
     editTitle: 'Pin a reference',
-    edit: 'Switch shots, keep the reference.',
-    privateTitle: 'Legacy offline search',
-    private: 'Works offline. No uploads.',
+    edit: 'Move the floating window.',
+    privateTitle: 'Side drawer',
+    private: 'Pick the next shot, keep the reference.',
     guide: 'Guide (Chinese)',
     license: 'Code under MIT',
     credits: 'Credits',
-    demo: 'TagSprig 0.8 demo',
+    demo: 'TagSprig · Development preview',
     close: 'Close',
     play: 'Play demo',
     fallback: 'Retry playback',
@@ -100,7 +100,7 @@ function localize() {
   languages.forEach((link, i) => {
     if (link === selected) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
-    if (tracks[i]) tracks[i].mode = link === selected ? 'showing' : 'disabled';
+    if (tracks[i]) tracks[i].mode = link === selected && i !== 0 ? 'showing' : 'disabled';
   });
   const locale = selected.hash.slice(1);
   document.querySelectorAll('[data-start]').forEach(link => {
@@ -123,9 +123,9 @@ async function openPlayer(start) {
   retry.hidden = true;
   if (!dialog.open) dialog.showModal();
   if (!video.src) {
-    video.poster = 'media/demo-cover.jpg';
+    video.poster = 'media/demo-cover.jpg?v=4';
     video.preload = 'auto';
-    video.src = 'media/TagSprig-demo.mp4';
+    video.src = 'media/TagSprig-demo.mp4?v=4';
   }
   video.currentTime = start;
   try {

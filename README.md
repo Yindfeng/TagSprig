@@ -19,16 +19,20 @@
 
 我想把相册里最多的空间留给照片。横图和竖图各自保留构图，鸢尾紫只用在按钮、选中项和队列把手等细节上。在 Windows 预览版里，屏幕截图、相机照片和游戏拍照各有一排。修图和导出交给你惯用的编辑器。
 
-当前 Android 和 Windows 源码已移除搜图、筛选组和后台识别。下方视频和已发布的 0.8.1 安装包仍包含旧功能。
+## 30 秒看一次修图会话
+
+先选一张湖畔秋色作为参考，再挑几张想修的照片。在 Markup 里修完花甸，拉开侧边队列，轻点冰川湖。参考小窗还在原处。
+
+短片展示 Android 开发版。照片页按原比例排列，长按可看日期。修图助手把参考图放大，待修队列只显示缩略图。当前源码已移除搜图、筛选组和后台识别。官网可下载的 0.8.1 仍是旧版，想试用片中的界面可按下方指南构建。
 
 <p align="center">
   <a href="https://yindfeng.github.io/TagSprig/#demo">
-    <img src="docs/media/demo-cover.jpg" width="720" alt="播放 0.8 系列历史演示">
+    <img src="docs/media/demo-cover.jpg" width="720" alt="播放 TagSprig 开发版修图演示">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://yindfeng.github.io/TagSprig/#demo"><strong>0.8 系列历史演示</strong></a> ·
+  <a href="https://yindfeng.github.io/TagSprig/#demo"><strong>播放 30 秒短片</strong></a> ·
   <a href="docs/getting-started.md#在手机上试用">Android™ 指南</a> ·
   <a href="docs/getting-started.md#在-windows-上试用">Windows 预览版</a> ·
   <a href="docs/media/credits.md">素材来源</a>
