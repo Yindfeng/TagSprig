@@ -4,7 +4,7 @@
 
 <h1 align="center">TagSprig</h1>
 
-<p align="center">浏览照片，修图时把参考图留在画布旁。</p>
+<p align="center">浏览照片，叠着旧照重拍，修图时让参考图留在画布旁。</p>
 
 <p align="center">
   <a href="https://yindfeng.github.io/TagSprig/"><strong>访问官网</strong></a> ·
@@ -19,20 +19,22 @@
 
 我想把相册里最多的空间留给照片。横图和竖图各自保留构图，鸢尾紫只用在按钮、选中项和队列把手等细节上。在 Windows 预览版里，屏幕截图、相机照片和游戏拍照各有一排。修图和导出交给你惯用的编辑器。
 
-## 30 秒看一次修图会话
+## 再看一眼 · 42 秒看 TagSprig
 
-先选一张湖畔秋色作为参考，再挑几张想修的照片。在 Markup 里修完花甸，拉开侧边队列，轻点冰川湖。参考小窗还在原处。
+从相册里找回一张湖景照，再看同一座冰川相隔 105 年的变化。拍摄前，调节旧照的透明度来对齐山脊。拍摄后，拖动分界线对比。最后在 Markup 里换一张照片，悬浮参考图仍在原处。
 
-短片展示 Android 开发版。照片页按原比例排列，长按可看日期。修图助手把参考图放大，待修队列只显示缩略图。当前源码已移除搜图、筛选组和后台识别。官网可下载的 0.8.1 仍是旧版，想试用片中的界面可按下方指南构建。
+[03 秒 · 浏览照片](https://yindfeng.github.io/TagSprig/#demo/zh/3) · [09 秒 · 最近回收](https://yindfeng.github.io/TagSprig/#demo/zh/9) · [15 秒 · 取景叠图](https://yindfeng.github.io/TagSprig/#demo/zh/15) · [24 秒 · 重拍对比](https://yindfeng.github.io/TagSprig/#demo/zh/24) · [30 秒 · 悬浮修图](https://yindfeng.github.io/TagSprig/#demo/zh/30)
+
+短片使用 Android 模拟器的开发版画面和 USGS 公开影像。**旧照重拍仅限 Debug 构建**。官网下载的 0.8.1 仍为旧版。当前源码已移除搜图、筛选组和后台识别。
 
 <p align="center">
   <a href="https://yindfeng.github.io/TagSprig/#demo">
-    <img src="docs/media/demo-cover.jpg" width="720" alt="播放 TagSprig 开发版修图演示">
+    <img src="docs/media/demo-cover.jpg" width="720" alt="播放 TagSprig 开发版演示《再看一眼》">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://yindfeng.github.io/TagSprig/#demo"><strong>播放 30 秒短片</strong></a> ·
+  <a href="https://yindfeng.github.io/TagSprig/#demo"><strong>播放 42 秒短片</strong></a> ·
   <a href="docs/getting-started.md#在手机上试用">Android™ 指南</a> ·
   <a href="docs/getting-started.md#在-windows-上试用">Windows 预览版</a> ·
   <a href="docs/media/credits.md">素材来源</a>

@@ -6,7 +6,7 @@
 
 ## 介绍网页
 
-[介绍页](https://yindfeng.github.io/TagSprig/) 使用项目图标、Android 开发版的照片页截图和下方的 30 秒短片。两张照片分别取自表中的「湖畔秋色」和「冰川湖」，由原图缩小并转为 WebP。网页另配中日英字幕。
+[介绍页](https://yindfeng.github.io/TagSprig/) 使用项目图标、Android 开发版的照片页截图和下方的 42 秒短片。两张照片分别取自表中的「湖畔秋色」和「冰川湖」，由原图缩小并转为 WebP。网页另配中日英字幕。
 
 山野背景 [alpine.webp](../showcase/alpine.webp) 由 OpenAI 内置图像生成工具生成，用于网页背景和短片片尾。
 
@@ -18,11 +18,13 @@ A single wide panoramic 2.1:1 landscape photograph, like fine Fujifilm travel ph
 
 </details>
 
-## 留在手边
+## 再看一眼
 
-[30 秒短片](https://yindfeng.github.io/TagSprig/#demo) 使用 [Android 开发版](https://github.com/Yindfeng/TagSprig/commit/1e15b6db201ff30dfcbd4f19f5f52fcdd644aa7d) 的 Android 17 模拟器截图和下表六张公有领域照片。5 秒进入相册，9 秒展示选图，13 秒演示在 Google Markup 上移动悬浮图，18 秒展开队列。小窗与抽屉按实拍位置补间，后期添加触点示意。片尾山景沿用本页注明来源的网页背景。视频未展示导出结果。
+[42 秒短片](https://yindfeng.github.io/TagSprig/#demo) 取自 [TagSprig 开发版](https://github.com/Yindfeng/TagSprig/commit/1e15b6db201ff30dfcbd4f19f5f52fcdd644aa7d) 的 Android 17 模拟器截图。3 秒浏览下表六张风景照，9 秒还原导入的湖景照，15 秒演示取景叠图，24 秒拖动分界线，30 秒在 Google Markup 里移动小窗、手动换图。画面经过裁切、放大和转场，滑动和点按用实际界面状态之间的动画示意，取景控件单独放大。片尾山景沿用网页背景。没有演示导出结果。
 
-采用 [Video Shotcraft](https://github.com/Vincentwei1021/video-shotcraft) 的 card-stack 动效和 PageCam 运镜，使用 Remotion 制作。配乐为本片原创的合成琴声。三段拟音来自 Freesound 的 [Korczu 纸面摩擦](https://freesound.org/people/Korczu/sounds/648387/)、[Atrius1 滑动照片](https://freesound.org/people/Atrius1/sounds/470189/) 和 [Joao_Janz 台灯开关](https://freesound.org/people/Joao_Janz/sounds/504169/)，均为 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 的 MP3 预览，调节音量与淡出后混音。
+冰川段使用美国地质调查局公开的[格林内尔冰川同机位照片](https://www.usgs.gov/centers/norock/science/grinnell-glacier-1911-2016)。[1911 年照片](https://www.usgs.gov/media/images/grinnell-glacier-gnp-1911)由 T. W. Stanton 拍摄，[2016 年照片](https://www.usgs.gov/media/images/grinnell-glacier-gnp-2016-0)由 L. McKeon 拍摄，均为公有领域影像。裁切后分别用作手选旧照和模拟器后摄输入。片中标注的是源照片年份。演示使用手动对齐，未在冰川现场拍摄。
+
+采用 [Video Shotcraft](https://github.com/Vincentwei1021/video-shotcraft) 的分界线拖动设计，使用 Remotion 制作。配乐为本片原创。三段声音取自 Freesound 的 [Huglex 布料摩擦](https://freesound.org/people/Huglex/sounds/843664/)、[Qvantor 滑动声](https://freesound.org/people/Qvantor/sounds/878248/) 和 [kurumik 相机快门](https://freesound.org/people/kurumik/sounds/871470/)，均为 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 的 MP3 预览，经变速、滤波、淡入淡出后混音。
 
 ## 历史演示短片
 

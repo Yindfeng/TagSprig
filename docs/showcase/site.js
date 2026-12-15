@@ -18,20 +18,24 @@ const translations = {
   },
   ja: {
     title: 'TagSprig · Android™ の写真整理アプリ',
-    first: 'すぐに見つけて、',
-    second: '見比べながら編集。',
-    summary: 'スマホの写真を一覧で確認。\n編集アプリにお手本の写真を重ねて表示。',
+    first: 'あの頃の写真と、',
+    second: '今の景色。',
+    summary: '昔の写真を重ねてもう一度撮影。\n編集するときは参考写真を小窓に。',
     download: 'Android™ 版を入手',
     watch: 'デモを見る',
-    requirements: 'Android 11 以上 · 動画は開発版（中国語）',
+    requirements: 'Android 11 以上 · 再撮影は開発版限定',
     alt: 'TagSprig の写真一覧に並ぶ花畑、滝、湖畔の紅葉、氷河湖',
     chapters: 'デモのチャプター',
-    searchTitle: '写真一覧',
-    search: '縦も横も構図をそのままに。',
-    editTitle: '写真を見比べる',
-    edit: '小窓を好きな位置へ。',
-    privateTitle: 'サイドパネル',
-    private: 'お手本を残して次の写真へ。',
+    galleryTitle: '写真一覧',
+    gallery: '縦も横も構図をそのままに。',
+    restoreTitle: 'ごみ箱',
+    restore: '湖の写真を元に戻す。',
+    overlayTitle: '重ねて撮影',
+    overlay: '昔の写真の透明度を調整。',
+    compareTitle: '新旧を比較',
+    compare: '境界線を動かして比較。',
+    editTitle: '編集アシスト',
+    edit: 'お手本を残して次の写真へ。',
     guide: '使い方（中国語）',
     license: 'コードは MIT',
     credits: 'クレジット',
@@ -42,20 +46,24 @@ const translations = {
   },
   en: {
     title: 'TagSprig · Photo organizer for Android™',
-    first: 'Find it faster.',
-    second: 'Edit side by side.',
-    summary: 'Browse your photos.\nKeep a reference in view as you edit.',
+    first: 'Same place.',
+    second: 'Years apart.',
+    summary: 'Revisit a photo, line up a new shot,\nand keep a reference in view as you edit.',
     download: 'Get for Android™',
     watch: 'Watch demo',
-    requirements: 'Android 11+ · Video shows a development build in Chinese',
+    requirements: 'Android 11+ · Retake is in the demo build only',
     alt: 'TagSprig gallery with a wildflower meadow, waterfall, autumn trees and glacial lake',
     chapters: 'Demo chapters',
-    searchTitle: 'Browse photos',
-    search: 'Keep each photo’s proportions.',
-    editTitle: 'Pin a reference',
-    edit: 'Move the floating window.',
-    privateTitle: 'Side drawer',
-    private: 'Pick the next shot, keep the reference.',
+    galleryTitle: 'Gallery',
+    gallery: 'Keep the original framing.',
+    restoreTitle: 'Restore',
+    restore: 'Bring back the lake photo.',
+    overlayTitle: 'Overlay',
+    overlay: 'Fade the old photo in or out.',
+    compareTitle: 'Compare',
+    compare: 'Slide to see what changed.',
+    editTitle: 'Edit',
+    edit: 'Switch shots, keep the reference.',
     guide: 'Guide (Chinese)',
     license: 'Code under MIT',
     credits: 'Credits',
@@ -79,6 +87,26 @@ function createTracks() {
   });
 }
 const tracks = createTracks();
+const subtitle = dialog.querySelector('.subtitle');
+
+// Leave the on-screen slider unobstructed. Fullscreen uses the native captions.
+function showCaption() {
+  const track = tracks.find(item => item.mode === 'hidden');
+  subtitle.hidden = !track;
+  subtitle.textContent = track?.activeCues?.[0]?.text ?? '';
+}
+function syncSubtitles() {
+  const fullscreen = document.fullscreenElement === video || video.webkitDisplayingFullscreen;
+  tracks.forEach((track, i) => {
+    const active = i !== 0 && languages[i].lang === document.documentElement.lang;
+    track.mode = active ? (fullscreen ? 'showing' : 'hidden') : 'disabled';
+  });
+  showCaption();
+}
+tracks.forEach(track => track.addEventListener('cuechange', showCaption));
+document.addEventListener('fullscreenchange', syncSubtitles);
+video.addEventListener('webkitbeginfullscreen', syncSubtitles);
+video.addEventListener('webkitendfullscreen', syncSubtitles);
 
 function localize() {
   const [page, language, chapter] = location.hash.slice(1).split('/');
@@ -97,11 +125,11 @@ function localize() {
     link.setAttribute('aria-label', [text.play, link.querySelector('strong').textContent,
       link.querySelector('strong + span').textContent].join(' · '));
   });
-  languages.forEach((link, i) => {
+  languages.forEach(link => {
     if (link === selected) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
-    if (tracks[i]) tracks[i].mode = link === selected && i !== 0 ? 'showing' : 'disabled';
   });
+  syncSubtitles();
   const locale = selected.hash.slice(1);
   document.querySelectorAll('[data-start]').forEach(link => {
     const start = link.dataset.start;
@@ -123,9 +151,9 @@ async function openPlayer(start) {
   retry.hidden = true;
   if (!dialog.open) dialog.showModal();
   if (!video.src) {
-    video.poster = 'media/demo-cover.jpg?v=4';
+    video.poster = 'media/demo-cover.jpg?v=5';
     video.preload = 'auto';
-    video.src = 'media/TagSprig-demo.mp4?v=4';
+    video.src = 'media/TagSprig-demo.mp4?v=5';
   }
   video.currentTime = start;
   try {
