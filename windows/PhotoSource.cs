@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
-using System.Windows.Media.Imaging;
 
 namespace TagSprig;
 
@@ -51,31 +50,7 @@ internal static class PhotoOrigins
         if (kind is "CR2" or "CR3" or "NEF" or "ARW" or "DNG") return PhotoSource.Camera;
         if (kind is "JPG" or "HEIC" or "HEIF" or "TIFF" or "AVIF" && CameraName.IsMatch(name))
             return PhotoSource.Camera;
-        return kind == "JPG" && HasCameraMetadata(path) ? PhotoSource.Camera : PhotoSource.Unknown;
-    }
-
-    // Use the same screenshot rules in the search filter without ever opening a file.
-    internal static bool IsScreenshot(string path)
-    {
-        string directory = "/" + Path.GetDirectoryName(path)?.Replace('\\', '/') + "/";
-        return !GameFolder.IsMatch(directory) && !Game.IsMatch(directory) &&
-            (CaptureFolder.IsMatch(directory) || CaptureName.IsMatch(Path.GetFileNameWithoutExtension(path)));
-    }
-
-    private static bool HasCameraMetadata(string path)
-    {
-        try
-        {
-            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            var decoder = new JpegBitmapDecoder(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
-            return decoder.Frames[0].Metadata is BitmapMetadata metadata &&
-                !string.IsNullOrWhiteSpace(metadata.CameraManufacturer) && !string.IsNullOrWhiteSpace(metadata.CameraModel);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException
-            or FormatException or COMException or InvalidOperationException or ArgumentException or OverflowException)
-        {
-            return false;
-        }
+        return PhotoSource.Unknown;
     }
 
     public static IEnumerable<string> ExtraCaptureRoots()

@@ -24,7 +24,7 @@ public class GallerySectionsTest {
             GalleryLibrary.Photo photo = new GalleryLibrary.Photo();
             photo.uri = Uri.fromFile(input);
             photo.name = input.getName();
-            photo.annotationKey = "test-generation";
+            photo.identity = "test-generation";
             byte[] before = java.nio.file.Files.readAllBytes(input.toPath());
             id = store.copy(photo.uri, photo);
             store.move(id, LocalPhotos.EXTERNAL);
@@ -97,7 +97,7 @@ public class GallerySectionsTest {
             try (Cursor c = resolver.query(uri, new String[]{"generation_added"}, null, null, null)) {
                 assertTrue(c != null && c.moveToFirst());
                 visited.uri = uri;
-                visited.annotationKey = uri + "/" + MediaStore.getVersion(context, MediaStore.VOLUME_EXTERNAL_PRIMARY) + "/" + c.getLong(0);
+                visited.identity = uri + "/" + MediaStore.getVersion(context, MediaStore.VOLUME_EXTERNAL_PRIMARY) + "/" + c.getLong(0);
             }
             library.recordVisit(visited);
             library.recordVisit(visited);
@@ -113,8 +113,8 @@ public class GallerySectionsTest {
             assertEquals(0, count(library, GallerySection.TRASH, uri));
         } finally {
             library.close();
-            if (visited.annotationKey != null) context.getSharedPreferences("recent-photo-visits", Context.MODE_PRIVATE)
-                    .edit().remove(visited.annotationKey).apply();
+            if (visited.identity != null) context.getSharedPreferences("recent-photo-visits", Context.MODE_PRIVATE)
+                    .edit().remove(visited.identity).apply();
             resolver.delete(uri, null, null);
         }
     }
@@ -126,8 +126,7 @@ public class GallerySectionsTest {
     private long count(GalleryLibrary library, GallerySection section, Uri uri, boolean media) throws Exception {
         CompletableFuture<List<GalleryLibrary.Photo>> result = new CompletableFuture<>();
         library.load(section, media, new GalleryLibrary.Listener() {
-            public void onPhotos(List<GalleryLibrary.Photo> photos, int pending) { result.complete(photos); }
-            public void onProgress(int remaining, int errors) { }
+            public void onPhotos(List<GalleryLibrary.Photo> photos) { result.complete(photos); }
             public void onError() { result.completeExceptionally(new IllegalStateException("MediaStore query failed")); }
         });
         return result.get(10, TimeUnit.SECONDS).stream().filter(p -> p.uri.equals(uri)).count();

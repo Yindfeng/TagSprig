@@ -13,8 +13,6 @@ import android.provider.MediaStore;
 import android.text.*;
 import android.util.*;
 import android.view.*;
-import android.view.inputmethod.EditorInfo;
-import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.StaggeredGridLayoutManager;
@@ -29,21 +27,15 @@ import app.tagsprig.GalleryLibrary.Photo;
 public class GalleryActivity extends Activity implements GalleryLibrary.Listener {
     private int PAPER, INK, MOSS, MUTED, LINE, LIGHT;
     private GallerySection section = GallerySection.PHOTOS;
-    private LinearLayout photoPage, filterPanel, navigation;
-    private FilterGroupsView groupPage;
+    private LinearLayout photoPage, navigation;
     private TextView pageTitle, resultTitle;
     private ImageButton more;
     private final ExecutorService previews = Executors.newFixedThreadPool(3);
-    private final ExecutorService searches = Executors.newSingleThreadExecutor();
-    private Future<?> searchJob;
-    private int searchVersion;
-    private PhotoSearch engine;
-    private Map<Photo,String> reasons = Collections.emptyMap();
     private static final DateTimeFormatter CARD_DATE = DateTimeFormatter.ofPattern("M月d日", Locale.CHINA);
     private static final DateTimeFormatter VISIT_TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.CHINA);
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final Runnable refresh = this::reload, searchChanged = this::changeFilter;
-    private final List<Photo> library = new ArrayList<>(), visible = new ArrayList<>();
+    private final Runnable refresh = this::reload;
+    private List<Photo> visible = Collections.emptyList();
     private final LruCache<String, Bitmap> cache = new LruCache<String, Bitmap>(12 * 1024 * 1024) {
         protected int sizeOf(String key, Bitmap bitmap) { return bitmap.getByteCount(); }
     };
@@ -54,18 +46,14 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         }
     };
     private boolean observing, active, loading, loadError;
-    private int revision, days, kind, pending, failed;
-    private String keyword;
+    private int revision;
     private SharedPreferences prefs;
     private GalleryLibrary source;
-    private PhotoQuery query;
-    private boolean scrollToStart;
     private LinearLayout root, masthead, empty;
-    private TextView count, status, emptyTitle, emptyBody;
-    private Button dateButton, typeButton, access;
-    private EditText search;
+    private TextView count, emptyTitle, emptyBody;
+    private Button access;
     private RecyclerView grid;
-    private Button clear, importButton;
+    private Button importButton;
     private String consentCopy;
     private boolean copying;
     private StaggeredGridLayoutManager layout;
@@ -117,15 +105,14 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         LINE = getColor(R.color.divider);
         LIGHT = getColor(palette.tint);
         if (saved != null) {
-            section = GallerySection.valueOf(saved.getString("section", "PHOTOS"));
+            // An older task can restore a tab that no longer exists.
+            for (GallerySection tab : GallerySection.values()) {
+                if (tab.name().equals(saved.getString("section"))) section = tab;
+            }
             consentCopy = saved.getString("consentCopy");
         }
         prefs = getSharedPreferences("gallery", MODE_PRIVATE);
-        keyword = prefs.getString("query", legacyName(prefs.getString("keyword", "")));
-        days = prefs.getInt("days", 0);
-        kind = prefs.getInt("kind", 0);
         source = new GalleryLibrary(this);
-        engine = new PhotoSearch(source.model);
         root = column();
         root.setFocusableInTouchMode(true);
         root.setBackgroundColor(PAPER);
@@ -136,11 +123,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         setContentView(root);
         buildHeader();
         buildResults();
-        groupPage = new FilterGroupsView(this, prefs, (date, type, phrase) -> {
-            setRule(date, type, phrase);
-            switchSection(GallerySection.PHOTOS);
-        });
-        root.addView(groupPage, new LinearLayout.LayoutParams(-1, 0, 1));
         buildNavigation();
         showSection();
         root.setOnApplyWindowInsetsListener((v,insets) -> {
@@ -151,7 +133,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             return insets;
         });
         root.requestApplyInsets();
-        changeFilter();
     }
 
     private void buildHeader() {
@@ -165,88 +146,11 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         more.setColorFilter(MOSS);
         more.setBackground(shape(LIGHT, 24, 0));
         masthead.addView(more, dp(48), dp(48));
-        more.setOnClickListener(v -> {
-            if (section == GallerySection.GROUPS) groupPage.save(keyword, days, kind, true);
-            else showMenu(more);
-        });
+        more.setOnClickListener(this::showMenu);
 
         photoPage = column();
         pad(photoPage, 16, 0);
         root.addView(photoPage, new LinearLayout.LayoutParams(-1, 0, 1));
-        filterPanel = column();
-        photoPage.addView(filterPanel, -1, -2);
-        LinearLayout panel = filterPanel;
-        LinearLayout field = row();
-        pad(field, 12, 0);
-        field.setBackground(shape(0xffeaeaf1, 15, 0));
-        panel.addView(field, -1, -2);
-        ImageView glass = icon(R.drawable.ic_search);
-        glass.setColorFilter(MUTED);
-        field.addView(glass, dp(20), dp(20));
-        gap(field, 9);
-        search = new EditText(this);
-        search.setTextColor(INK);
-        search.setHintTextColor(MUTED);
-        search.setTextSize(16);
-        search.setSingleLine(true);
-        search.setBackgroundColor(0);
-        search.setMinHeight(dp(46));
-        pad(search, 0, 4);
-        search.setHint("搜索照片、文字或颜色");
-        search.setContentDescription("搜索风格、颜色、时间或图中文字");
-        search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        search.setText(keyword);
-        field.addView(search, weight());
-        search.addTextChangedListener(new TextWatcher() {
-            public void beforeTextChanged(CharSequence s,int start,int count,int after) { }
-            public void onTextChanged(CharSequence s,int start,int before,int count) {
-                keyword = s.toString();
-                main.removeCallbacks(searchChanged);
-                main.postDelayed(searchChanged, 180);
-            }
-            public void afterTextChanged(Editable s) { }
-        });
-        search.setOnEditorActionListener((v, id, event) -> {
-            if (id != EditorInfo.IME_ACTION_SEARCH) return false;
-            changeFilter();
-            ((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(search.getWindowToken(), 0);
-            return true;
-        });
-        gap(panel, 6);
-        LinearLayout filters = row();
-        panel.addView(filters);
-        dateButton = filterButton(filters, R.drawable.ic_date, true);
-        gap(filters, 8);
-        typeButton = filterButton(filters, R.drawable.ic_type, false);
-        filters.addView(new Space(this), weight());
-        clear = new AlbumUi(this).button("清空条件", false, () -> setRule(0, 0, ""));
-        filters.addView(clear, -2, dp(44));
-    }
-
-    private Button filterButton(LinearLayout parent, int res, boolean date) {
-        Button b = new Button(this, null, android.R.attr.borderlessButtonStyle);
-        b.setTextSize(14);
-        b.setAllCaps(false);
-        b.setTextColor(MOSS);
-        pad(b, 8, 0);
-        b.setMinWidth(0);
-        b.setMinimumWidth(0);
-        b.setBackground(shape(LIGHT, 14, 0));
-        android.graphics.drawable.Drawable glyph = getDrawable(res);
-        glyph = glyph.mutate();
-        glyph.setTint(MOSS);
-        glyph.setBounds(0, 0, dp(17), dp(17));
-        b.setCompoundDrawables(glyph, null, null, null);
-        b.setCompoundDrawablePadding(dp(5));
-        parent.addView(b, -2, dp(48));
-        b.setOnClickListener(v -> new AlertDialog.Builder(this)
-                .setTitle(date ? "时间范围" : "图片类型")
-                .setSingleChoiceItems(date ? PhotoQuery.DATES : PhotoQuery.TYPES, date ? days : kind, (dialog,i) -> {
-                    if (date) days = i; else kind = i;
-                    changeFilter();
-                    dialog.dismiss();
-                }).setNegativeButton("取消", null).show());
-        return b;
     }
 
     private void buildNavigation() {
@@ -280,26 +184,17 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             return;
         }
         if (section == destination) return;
-        search.clearFocus();
-        ((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(search.getWindowToken(), 0);
         section = destination;
-        searchVersion++;
-        if (searchJob != null) searchJob.cancel(false);
         showSection();
         reload();
     }
 
     private void showSection() {
         pageTitle.setText(section.title);
-        boolean groupsOpen = section == GallerySection.GROUPS;
-        boolean photosOpen = section == GallerySection.PHOTOS;
-        more.setVisibility(groupsOpen || photosOpen ? View.VISIBLE : View.GONE);
-        more.setContentDescription(groupsOpen ? "新建筛选组" : "更多照片操作");
-        more.setImageResource(groupsOpen ? R.drawable.ic_add_group : R.drawable.ic_more);
-        photoPage.setVisibility(groupsOpen ? View.GONE : View.VISIBLE);
-        filterPanel.setVisibility(photosOpen ? View.VISIBLE : View.GONE);
-        groupPage.setVisibility(groupsOpen ? View.VISIBLE : View.GONE);
-        resultTitle.setText(section == GallerySection.RECENT ? "按访问时间" : "可还原的照片");
+        more.setVisibility(section == GallerySection.PHOTOS ? View.VISIBLE : View.GONE);
+        more.setContentDescription("更多照片操作");
+        resultTitle.setText(section == GallerySection.RECENT ? "按访问时间"
+                : section == GallerySection.TRASH ? "可还原的照片" : "全部照片");
         LinearLayout tabs = (LinearLayout)navigation.getChildAt(0);
         for (GallerySection destination : GallerySection.values()) {
             LinearLayout tab = (LinearLayout)tabs.getChildAt(destination.ordinal());
@@ -311,7 +206,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             text.setTextColor(color);
             text.setTypeface(Typeface.DEFAULT, selected ? Typeface.BOLD : Typeface.NORMAL);
         }
-        if (groupsOpen) groupPage.refresh();
     }
 
     @Override protected void onSaveInstanceState(Bundle out) {
@@ -330,12 +224,14 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         return (time.toLocalDate().equals(LocalDate.now()) ? "今天" : CARD_DATE.format(time)) + " " + VISIT_TIME.format(time);
     }
 
-    private void photoOptions(Photo p) {
+    private void photoOptions(View anchor, Photo p) {
         if (section == GallerySection.TRASH) { trashRequest(p, false); return; }
-        new AlertDialog.Builder(this).setTitle(p.name)
-                .setItems(new String[]{"编辑搜索词", "移入最近回收"}, (d,i) -> {
-                    if (i == 0) editKeywords(p); else trashRequest(p, true);
-                }).show();
+        PopupMenu actions = new PopupMenu(this, anchor);
+        actions.getMenu().add("移入最近回收").setOnMenuItemClickListener(item -> {
+            trashRequest(p, true);
+            return true;
+        });
+        actions.show();
     }
 
     private void trashRequest(Photo p, boolean remove) {
@@ -428,12 +324,10 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         gap(photoPage, 8);
         LinearLayout bar = row();
         photoPage.addView(bar, -1, -2);
-        resultTitle = label("照片图库", 17, INK, true);
+        resultTitle = label("", 17, INK, true);
         bar.addView(resultTitle, weight());
         count = label("", 14, MUTED, true);
         bar.addView(count);
-        status = label("", 13, MUTED, false);
-        photoPage.addView(status);
         gap(photoPage, 8);
 
         FrameLayout content = new FrameLayout(this);
@@ -525,23 +419,17 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     protected void onPause() {
         active = false;
-        searchVersion++;
-        if (searchJob != null) searchJob.cancel(false);
         revision++;
         source.cancel();
         main.removeCallbacks(refresh);
-        main.removeCallbacks(searchChanged);
-        changeFilter();
         if (observing) { getContentResolver().unregisterContentObserver(observer); observing = false; }
-        library.clear();
-        visible.clear();
+        visible = Collections.emptyList();
         tiles.notifyDataSetChanged();
         cache.evictAll();
         super.onPause();
     }
 
     protected void onDestroy() {
-        searches.shutdownNow();
         source.close();
         previews.shutdownNow();
         super.onDestroy();
@@ -551,18 +439,14 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         if (!active) return;
         revision++;
         source.cancel();
-        pending = failed = 0;
         loadError = false;
         loading = true;
         access.setVisibility(full() || PhotoFolder.current(this) != null ? View.GONE : View.VISIBLE);
         access.setText(canRead() ? "管理已选照片" : "授权访问照片");
-        library.clear();
-        visible.clear();
-        reasons = Collections.emptyMap();
+        visible = Collections.emptyList();
         tiles.notifyDataSetChanged();
         cache.evictAll();
-        changeFilter();
-        if (section == GallerySection.GROUPS) { loading = false; return; }
+        render();
         if (canRead() && !observing) try {
             getContentResolver().registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, observer);
             observing = true;
@@ -570,89 +454,26 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         source.load(section, canRead(), this);
     }
 
-    public void onPhotos(List<Photo> photos, int remaining) {
-        library.clear();
-        library.addAll(photos);
+    public void onPhotos(List<Photo> photos) {
+        visible = photos;
         loading = false;
-        onProgress(remaining, 0);
-    }
-
-    public void onProgress(int remaining, int errors) {
-        pending = remaining;
-        failed = errors;
+        updateColumns();
+        tiles.notifyDataSetChanged();
         render();
     }
 
     public void onError() {
         loading = false;
         loadError = true;
-        pending = 0;
-        render();
-    }
-
-    private void changeFilter() {
-        main.removeCallbacks(searchChanged);
-        query = PhotoQuery.parse(keyword, days, kind, LocalDate.now(), ZoneId.systemDefault());
-        scrollToStart = true;
-        if (active && section == GallerySection.PHOTOS && !query.semanticPrompt.isEmpty() && !library.isEmpty()) {
-            status.setText("正在匹配画面…");
-            status.setVisibility(View.VISIBLE);
-        }
-        dateButton.setText(PhotoQuery.DATES[days] + " ⌄");
-        typeButton.setText(PhotoQuery.TYPES[kind] + " ⌄");
-        clear.setVisibility(keyword.isEmpty() && days == 0 && kind == 0 ? View.GONE : View.VISIBLE);
-        prefs.edit().putString("query", keyword).putInt("days", days).putInt("kind", kind).apply();
         render();
     }
 
     private void render() {
-        if (!active) return;
-        if (section == GallerySection.GROUPS) return;
-        if (section != GallerySection.PHOTOS) {
-            PhotoSearch.Results shelf = new PhotoSearch.Results();
-            shelf.photos.addAll(library);
-            display(shelf);
-            return;
-        }
-        int ticket = ++searchVersion;
-        if (searchJob != null) searchJob.cancel(false);
-        PhotoQuery current = query;
-        List<Photo> snapshot = new ArrayList<>(library);
-        searchJob = searches.submit(() -> {
-            PhotoSearch.Results result = engine.find(current, snapshot);
-            main.post(() -> {
-                if (active && ticket == searchVersion) display(result);
-            });
-        });
-    }
-
-    private void display(PhotoSearch.Results result) {
-        if (!result.photos.equals(visible) || !result.reasons.equals(reasons)) {
-            visible.clear();
-            visible.addAll(result.photos);
-            reasons = result.reasons;
-            updateColumns();
-            tiles.notifyDataSetChanged();
-        }
-        if (scrollToStart && !visible.isEmpty()) {
-            grid.scrollToPosition(0);
-            scrollToStart = false;
-        }
-        if (section == GallerySection.PHOTOS)
-            resultTitle.setText(keyword.trim().isEmpty() && days == 0 && kind == 0 ? "照片图库" : "筛选结果");
         boolean granted = canRead() || PhotoFolder.current(this) != null;
         count.setText(loading ? "" : visible.size() + " 张");
-        String progress = "";
-        if (pending > 0) progress = "本机识别中 · " + (library.size() - pending) + " / " + library.size();
-        if (failed > 0) progress += (progress.isEmpty() ? "" : "  ·  ") + failed + " 张未完整识别";
-        if (result.modelUnavailable) progress += (progress.isEmpty() ? "" : "  ·  ") + "画面搜索暂不可用，已查找文字";
-        String summary = section == GallerySection.PHOTOS && granted && !keyword.trim().isEmpty() ? query.visualSummary(ZoneId.systemDefault()) : "";
-        String detail = summary.isEmpty() ? progress : progress.isEmpty() ? summary : summary + "\n" + progress;
-        status.setText(detail);
-        status.setVisibility(detail.isEmpty() ? View.GONE : View.VISIBLE);
         boolean hasMatches = !visible.isEmpty();
         importButton.setVisibility(section == GallerySection.PHOTOS && !loading
-                && library.isEmpty() ? View.VISIBLE : View.GONE);
+                && !hasMatches ? View.VISIBLE : View.GONE);
         empty.setVisibility(hasMatches ? View.GONE : View.VISIBLE);
         grid.setVisibility(hasMatches ? View.VISIBLE : View.GONE);
         if (hasMatches) return;
@@ -660,11 +481,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         else if (loading) setEmpty("正在读取相册", "");
         else if (section == GallerySection.RECENT) setEmpty("还没有访问记录", "在照片页打开一张照片，就能在这里再找到它");
         else if (section == GallerySection.TRASH) setEmpty("最近回收为空", "这里显示本应用回收的照片和系统公开的回收记录。手机图库的私有回收站需在原图库中查看。");
-        else if (!granted && library.isEmpty()) setEmpty("连接你的相册", "允许访问相册，或一次授权常用照片文件夹。");
-        else if (library.isEmpty()) setEmpty("相册里还没有照片", full() ? "拍摄或保存照片后，就能在这里找到它" : "可在下方管理已选照片");
-        else if (query.invalid || query.start >= query.end) setEmpty("条件无法同时满足", "请检查日期、图片类型或移除重复条件");
-        else if (pending > 0) setEmpty("正在查找匹配照片", "识别完成的结果会陆续出现在这里");
-        else setEmpty("没有找到匹配照片", "试试其他关键词，或放宽时间范围");
+        else if (!granted) setEmpty("连接你的相册", "允许访问相册，或一次授权常用照片文件夹。");
+        else setEmpty("相册里还没有照片", full() ? "拍摄或保存照片后，就能在这里找到它" : "可在下方管理已选照片");
     }
 
     private void setEmpty(String title, String body) {
@@ -679,7 +497,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         if (retake.resolveActivityInfo(getPackageManager(), 0) != null) {
             menu.getMenu().add("旧照重拍").setIntent(retake);
         }
-        menu.getMenu().add("保存当前筛选").setOnMenuItemClickListener(item -> { groupPage.save(keyword, days, kind, false); return true; });
         menu.getMenu().add(PhotoFolder.current(this) == null ? "连接照片文件夹" : "管理照片文件夹")
                 .setOnMenuItemClickListener(item -> { folderOptions(); return true; });
         menu.getMenu().add("从文件导入照片").setOnMenuItemClickListener(item -> { pickPhotos(); return true; });
@@ -767,16 +584,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         });
     }
 
-    private void setRule(int date, int type, String value) {
-        days = Math.max(0, Math.min(date, PhotoQuery.DATES.length - 1));
-        kind = Math.max(0, Math.min(type, PhotoQuery.TYPES.length - 1));
-        search.setText(value);
-        search.setSelection(value.length());
-        changeFilter();
-    }
-
-    static String legacyName(String name) { return name.isEmpty() ? "" : "文件名：" + name; }
-
     private void updateColumns() {
         int columns = Math.max(1, Math.min(4, grid.getWidth() / dp(155)));
         if (visible.size() == 1 && grid.getWidth() < dp(530)) columns = 1;
@@ -829,23 +636,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         }
     }
 
-    private void editKeywords(Photo p) {
-        EditText input = new EditText(this);
-        new AlbumUi(this).styleInput(input);
-        input.setSingleLine(true);
-        input.setHint("例如：毕业展、街头纪实");
-        input.setText(p.annotation);
-        LinearLayout box = column();
-        pad(box, 22, 6);
-        box.addView(input);
-        new AlertDialog.Builder(this).setTitle("照片搜索词").setView(box)
-                .setNegativeButton("取消", null).setPositiveButton("保存", (dialog, button) -> {
-                    source.annotate(p, input.getText().toString().trim());
-                    render();
-                    toast("已保存搜索词");
-                }).show();
-    }
-
     private class PhotoCard extends RecyclerView.ViewHolder {
         final ImageView image;
         final TextView date, detail;
@@ -881,7 +671,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             });
             card.setOnLongClickListener(v -> {
                 if (bound == null) return false;
-                photoOptions(bound);
+                photoOptions(v, bound);
                 return true;
             });
         }
@@ -891,7 +681,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             bound = p;
             LocalDate day = Instant.ofEpochMilli(p.time).atZone(ZoneId.systemDefault()).toLocalDate();
             String caption = day.getYear() == LocalDate.now().getYear() ? CARD_DATE.format(day) : day.toString();
-            String match = reasons.getOrDefault(p, p.screenshot ? "截图" : "照片");
+            String match = "";
             if (section == GallerySection.RECENT) {
                 caption = visitCaption(p.shelfTime);
                 match = "已访问";
@@ -909,7 +699,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             detail.setMinHeight(restore ? dp(44) : 0);
             detail.setMinWidth(restore ? dp(48) : 0);
             detail.setTextColor(restore ? MOSS : MUTED);
-            itemView.setContentDescription(p.name + "，" + caption + "，" + match);
+            itemView.setContentDescription(p.name + "，" + caption + (match.isEmpty() ? "" : "，" + match));
             int width = Math.max(dp(100), grid.getWidth() / layout.getSpanCount() - dp(16));
             float aspect = p.width > 0 && p.height > 0 ? (float)p.height / p.width : 1;
             int height = Math.round(width * Math.max(.52f, Math.min(1.5f, aspect)));

@@ -28,7 +28,7 @@ final class PhotoFolder {
         List<Photo> photos = new ArrayList<>();
         directories.add(DocumentsContract.getTreeDocumentId(tree));
         String[] columns = {Document.COLUMN_DOCUMENT_ID, Document.COLUMN_MIME_TYPE, Document.COLUMN_DISPLAY_NAME,
-                Document.COLUMN_LAST_MODIFIED, Document.COLUMN_SIZE};
+                Document.COLUMN_LAST_MODIFIED};
         while (!directories.isEmpty() && !cancelled.getAsBoolean()) {
             String parent = directories.remove();
             if (!seen.add(parent)) continue;
@@ -42,12 +42,9 @@ final class PhotoFolder {
                     Photo p = new Photo();
                     p.document = true;
                     p.uri = DocumentsContract.buildDocumentUriUsingTree(tree, id);
-                    p.annotationKey = "tree:" + p.uri;
+                    p.identity = "tree:" + p.uri;
                     p.name = rows.isNull(2) ? "照片" : rows.getString(2);
-                    p.searchName = PhotoQuery.normalize(p.name);
-                    p.screenshot = p.searchName.contains("screenshot") || p.name.contains("截图") || p.name.contains("截屏");
                     p.time = rows.getLong(3);
-                    p.stamp = PhotoAnalyzer.MODEL_REVISION + "/" + p.time + "/" + rows.getLong(4);
                     photos.add(p);
                 }
             }

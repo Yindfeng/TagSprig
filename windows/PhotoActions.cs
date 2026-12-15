@@ -79,14 +79,6 @@ internal sealed partial class MainWindow
                 }
                 menu.Items.Add(move);
             }
-            Option(menu, "编辑搜索词", () =>
-            {
-                var tags = Prompt("编辑搜索词", Path.GetFileName(path), state.Tags.GetValueOrDefault(path, ""));
-                if (tags == null) return;
-                if (tags == "") state.Tags.Remove(path);
-                else state.Tags[path] = tags;
-                Save(); RefreshGallery(false);
-            });
             Option(menu, "在文件夹中显示", () =>
             {
                 try { Process.Start("explorer.exe", "/select,\"" + path + "\""); }
@@ -124,7 +116,6 @@ internal sealed partial class MainWindow
             {
                 var dir = Path.GetDirectoryName(restored)!;
                 if (!state.Folders.Contains(dir, StringComparer.OrdinalIgnoreCase)) state.Folders.Add(dir);
-                if (state.Tags.TryGetValue(item.Original, out var tags)) state.Tags[restored] = tags;
                 Warn("已另存恢复副本，原位置的文件未改动。\n" + restored);
             }
             if (Save()) LibraryState.DiscardCopy(item, data);
@@ -134,82 +125,5 @@ internal sealed partial class MainWindow
         }
         catch (Exception ex) { Warn("还原时遇到问题。\n" + ex.Message); }
         finally { changingTrash = false; }
-    }
-
-    private string? Prompt(string title, string description, string initial)
-    {
-        var dialog = new Window
-        {
-            Owner = this, Title = title, Width = 410, SizeToContent = SizeToContent.Height,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner, ResizeMode = ResizeMode.NoResize,
-            Background = Brushes.White, FontFamily = FontFamily, FontSize = 14, ShowInTaskbar = false
-        };
-        var panel = new StackPanel { Margin = new Thickness(24) };
-        panel.Children.Add(new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) });
-        var box = new TextBox { Text = initial, Padding = new Thickness(10, 8, 10, 8), MaxLength = 250 };
-        panel.Children.Add(box);
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 18, 0, 0) };
-        var cancel = ActionButton("取消", dialog.Close);
-        cancel.IsCancel = true;
-        var save = ActionButton("保存", () => dialog.DialogResult = true, "", "Primary");
-        save.IsDefault = true;
-        actions.Children.Add(cancel);
-        actions.Children.Add(save);
-        panel.Children.Add(actions);
-        dialog.Content = panel;
-        dialog.Loaded += (_, _) => { box.Focus(); box.SelectAll(); };
-        return dialog.ShowDialog() == true ? box.Text.Trim() : null;
-    }
-
-    private void SaveGroup()
-    {
-        Filter preset = filter;
-        if (preset.Full == "" && preset.Scope == "")
-        {
-            string? query = Prompt("新建筛选组", "输入搜索条件，例如「近7天的甜美系照片」", "");
-            if (string.IsNullOrEmpty(query)) return;
-            preset = new Filter(query);
-        }
-        var prefix = Category(preset.Scope) is { } source ? CollectionName(source) :
-            preset.Scope == "" ? "" : new DirectoryInfo(preset.Scope).Name;
-        if (preset.Location != "") prefix += " " + new DirectoryInfo(preset.Location).Name;
-        string description = (prefix + " " + preset.Full).Trim();
-        string? name = Prompt("保存筛选组", description, description);
-        if (string.IsNullOrEmpty(name)) return;
-        if (state.Groups.ContainsKey(name) && MessageBox.Show(this, $"更新已有筛选组「{name}」？", "保存筛选组",
-            MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
-        state.Groups[name] = preset;
-        Save(); Navigate(Page.Groups);
-    }
-
-    private void ShowGroups()
-    {
-        Counter.Text = $"{state.Groups.Count} 组";
-        Tools.Children.Add(ActionButton("新建筛选组", SaveGroup, "\uE710", "Primary"));
-        if (state.Groups.Count == 0)
-        {
-            Empty.Visibility = Visibility.Visible;
-            EmptyTitle.Text = "保存常用的搜索条件";
-            EmptyDetail.Text = "选好时间、颜色或关键词后，点击「保存筛选」即可在这里复用。";
-        }
-        foreach (var (name, saved) in state.Groups)
-        {
-            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
-            var remove = ActionButton("", () =>
-            {
-                if (MessageBox.Show(this, $"移除筛选组「{name}」？", "筛选组", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
-                state.Groups.Remove(name); Save(); Navigate(Page.Groups);
-            }, "\uE74D");
-            remove.ToolTip = "移除筛选组";
-            DockPanel.SetDock(remove, Dock.Right);
-            row.Children.Add(remove);
-            var open = ActionButton(name, () => Navigate(Page.Photos, saved.Scope, saved), "\uE8B7", "Chip");
-            open.HorizontalContentAlignment = HorizontalAlignment.Left;
-            open.Padding = new Thickness(18, 16, 18, 16);
-            open.FontSize = 16;
-            open.ToolTip = saved.Full;
-            row.Children.Add(open);
-            Panel.Children.Add(row);
-        }
     }
 }

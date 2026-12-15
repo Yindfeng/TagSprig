@@ -84,7 +84,7 @@ final class LocalPhotos extends SQLiteOpenHelper {
             v.put("id", id);
             v.put("source", uri.toString());
             v.put("shelf", original == null ? ALBUM : PENDING);
-            v.put("originKey", original == null ? null : original.annotationKey);
+            v.put("originKey", original == null ? null : original.identity);
             v.put("name", original == null ? RetouchImages.name(resolver, uri, "导入的照片") : original.name);
             v.put("taken", original == null ? documentTime(resolver, uri, now) : original.time);
             v.put("changed", now);
@@ -161,15 +161,12 @@ final class LocalPhotos extends SQLiteOpenHelper {
                 p.uri = Uri.fromFile(new File(files, p.localId));
                 p.original = c.isNull(2) ? null : Uri.parse(c.getString(1));
                 p.originalKey = c.getString(2);
-                p.annotationKey = "local/" + p.localId;
+                p.identity = "local/" + p.localId;
                 p.name = c.getString(3);
-                p.searchName = PhotoQuery.normalize(p.name);
-                p.screenshot = p.searchName.contains("screenshot") || p.name.contains("截图") || p.name.contains("截屏");
                 p.time = c.getLong(4);
                 p.width = c.getInt(5);
                 p.height = c.getInt(6);
                 p.shelfTime = c.getLong(7);
-                p.stamp = PhotoAnalyzer.MODEL_REVISION + "/" + p.localId;
                 photos.add(p);
             }
         }

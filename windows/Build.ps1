@@ -24,14 +24,19 @@ try {
         [Environment]::SetEnvironmentVariable($key, $settings[$key])
     }
 
-    # Reuse the Android task's pinned revision, checksums and up-to-date checks.
-    & .\gradlew.bat :app:prepareVisualModel
-    if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the local search model.' }
-
     $output = Join-Path $PSScriptRoot 'build\TagSprig-Windows'
+    # Older publish folders can still contain the removed runtime and models.
+    foreach ($relative in 'Models\clip.onnx', 'Models\clip-vocab.txt', 'Models\Chinese-CLIP-LICENSE.txt',
+            'Notices\ONNX-Runtime-LICENSE.txt', 'Notices\ONNX-Runtime-ThirdPartyNotices.txt',
+            'Microsoft.Data.Sqlite.dll', 'SQLitePCLRaw.core.dll', 'SQLitePCLRaw.provider.winsqlite3.dll',
+            'Microsoft.ML.OnnxRuntime.dll', 'onnxruntime.dll', 'onnxruntime.lib',
+            'onnxruntime_providers_shared.dll', 'onnxruntime_providers_shared.lib') {
+        $path = Join-Path $output $relative
+        if (Test-Path -LiteralPath $path -PathType Leaf) { Remove-Item -LiteralPath $path }
+    }
     & dotnet publish .\windows\TagSprig.csproj -c Release -r win-x64 --self-contained true -o $output
     if ($LASTEXITCODE -ne 0) { throw 'TagSprig for Windows failed to build.' }
-    foreach ($file in 'TagSprig.exe', 'Models\clip.onnx', 'Models\clip-vocab.txt') {
+    foreach ($file in 'TagSprig.exe', 'Notices\LICENSE') {
         if (-not (Test-Path -LiteralPath (Join-Path $output $file) -PathType Leaf)) {
             throw "Missing required output: $file"
         }

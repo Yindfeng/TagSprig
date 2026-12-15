@@ -16,17 +16,15 @@ namespace TagSprig;
 
 internal sealed partial class MainWindow : Window
 {
-    private enum Page { Photos, Groups, Retouch, Recent, Trash }
+    private enum Page { Photos, Retouch, Recent, Trash }
     private Page page;
     private readonly bool samples;
     private readonly LibraryState state;
-    private readonly Recognition engine = new();
     private readonly DispatcherTimer pulse = new() { Interval = TimeSpan.FromMilliseconds(1250) };
     private PhotoIndex index = null!;
     private string folder = "";
     private bool compact;
     private int order;
-    private Filter filter = new();
     private readonly string data;
     private bool closed;
     private static readonly (string Name, string Accent, string Tint)[] Themes =
@@ -58,9 +56,8 @@ internal sealed partial class MainWindow : Window
             closed = true;
             pulse.Stop();
             index?.Stop.Cancel();
-            searchStop?.Cancel();
+            refreshStop?.Cancel();
             floating?.Close();
-            engine.Dispose();
         };
     }
 
@@ -129,8 +126,8 @@ internal sealed partial class MainWindow : Window
     {
         Sections.Children.Clear();
         Sources.Children.Clear();
-        string[] names = ["照片", "筛选组", "修图助手", "最近访问", "最近回收"];
-        string[] icons = ["\uEB9F", "\uE8B7", "\uE790", "\uE823", "\uE74D"];
+        string[] names = ["照片", "修图助手", "最近访问", "最近回收"];
+        string[] icons = ["\uEB9F", "\uE790", "\uE823", "\uE74D"];
         foreach (Page p in Enum.GetValues<Page>())
             Sections.Children.Add(NavButton(names[(int)p], icons[(int)p],
                 page == p && (p != Page.Photos || folder == ""), () => Navigate(p)));
@@ -166,33 +163,30 @@ internal sealed partial class MainWindow : Window
         }
     }
 
-    private void Navigate(Page next, string dir = "", Filter? preset = null)
+    private void Navigate(Page next, string dir = "")
     {
         page = next;
         folder = dir;
-        filter = (preset ?? new Filter()) with { Scope = dir };
-        Search.Text = filter.Query;
         Sidebar();
         Tools.Children.Clear();
         Panel.Children.Clear();
         bool grid = page is Page.Photos or Page.Recent or Page.Trash;
-        Filters.Visibility = page == Page.Photos ? Visibility.Visible : Visibility.Collapsed;
+        LayoutTools.Visibility = page == Page.Photos ? Visibility.Visible : Visibility.Collapsed;
         Gallery.Visibility = grid ? Visibility.Visible : Visibility.Collapsed;
         PanelScroll.Visibility = grid ? Visibility.Collapsed : Visibility.Visible;
         Empty.Visibility = Visibility.Collapsed;
         Counter.Text = "";
         Heading.Text = page switch
         {
-            Page.Groups => "筛选组", Page.Retouch => "修图助手", Page.Recent => "最近访问", Page.Trash => "最近回收",
+            Page.Retouch => "修图助手", Page.Recent => "最近访问", Page.Trash => "最近回收",
             _ => dir == "" ? "照片" : Category(dir) is { } kind ?
                 (samples && kind == PhotoSource.Camera ? "示例相册" : CollectionName(kind)) : new DirectoryInfo(dir).Name
         };
-        if (page == Page.Groups) ShowGroups();
         if (page == Page.Retouch) ShowRetouch();
         if (grid)
         {
             Gallery.ItemsSource = null;
-            BuildChips();
+            UpdateSortLabel();
             RefreshGallery();
         }
         PanelScroll.ScrollToTop();
@@ -201,7 +195,7 @@ internal sealed partial class MainWindow : Window
     private void StartScan()
     {
         index?.Stop.Cancel();
-        index = new PhotoIndex(engine, data);
+        index = new PhotoIndex(data);
         var current = index;
         var configured = state.Folders.ToDictionary(p => p, FolderKind, StringComparer.OrdinalIgnoreCase);
         if (samples) configured[LibraryState.Samples] = PhotoSource.Camera;
@@ -231,17 +225,13 @@ internal sealed partial class MainWindow : Window
         if (closed) return;
         int total = index.Items.Count;
         bool finished = index.Finished;
-        ProgressText.Text = index.Paused ? "已暂停扫描" : finished ? index.Status :
-            index.Enumerating ? $"已找到 {total:N0} 张" : $"识别 {index.Done:N0} / {total:N0}";
+        ProgressText.Text = index.Paused ? "已暂停" : finished ? index.Status : $"已找到 {total:N0} 张";
         StatusIcon.Text = index.Paused ? "\uE769" : finished ? "\uE73E" : "\uE895";
-        ScanStatus.ToolTip = index.Status + $"\n画面识别{(engine.HasModel ? "可用" : "不可用")} · 文字识别{(engine.HasOcr ? "可用" : "不可用")}";
+        ScanStatus.ToolTip = index.Status;
         Progress.Visibility = finished ? Visibility.Collapsed : Visibility.Visible;
-        Progress.IsIndeterminate = !index.Paused && index.Enumerating;
-        Progress.Maximum = Math.Max(1, total);
-        Progress.Value = index.Done;
+        Progress.IsIndeterminate = !index.Paused && !finished;
         if (finished) pulse.Stop();
-        if (!index.Paused && page == Page.Photos && !searchRunning &&
-            (total != lastCount || finished || (filter.Full != "" && index.Done != lastDone) || index.Done - lastDone >= 50))
+        if (!index.Paused && page == Page.Photos && !refreshing && (total != lastCount || finished))
             RefreshGallery(false);
     }
 
@@ -264,8 +254,6 @@ internal sealed partial class MainWindow : Window
         var menu = MenuFor((Button)sender);
         if (!index.Finished) Option(menu, index.Paused ? "继续扫描" : "暂停扫描", () => { index.Paused = !index.Paused; Report(); });
         Option(menu, "重新扫描", () => StartScan());
-        Option(menu, "本机识别详情", () => Warn($"{index.Status}\n已识别 {index.Done:N0} / {index.Items.Count:N0} 张\n" +
-            $"画面识别  {(engine.HasModel ? "可用" : "未加载模型")}\n文字识别  {(engine.HasOcr ? "可用" : "未安装识别语言")}\n\n照片和索引仅在本机使用。\n{data}"));
         menu.IsOpen = true;
     }
 
@@ -316,9 +304,7 @@ internal sealed partial class MainWindow : Window
 
     private void Shortcut(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control) { Search.Focus(); Search.SelectAll(); e.Handled = true; }
-        if (e.Key == Key.Escape && page == Page.Photos) Navigate(Page.Photos, folder);
-        if (e.Key == Key.F5) { StartScan(); Navigate(Page.Photos, folder, filter); }
+        if (e.Key == Key.F5) { StartScan(); Navigate(Page.Photos, folder); }
     }
 
     private void Exit(object sender, RoutedEventArgs e) => Close();

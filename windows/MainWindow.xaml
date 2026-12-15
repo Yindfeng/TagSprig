@@ -26,7 +26,7 @@
         </StackPanel>
         <StackPanel DockPanel.Dock="Bottom">
           <Border Height="1" Background="{StaticResource Line}" Margin="8,10"/>
-          <Button x:Name="ScanStatus" Click="StatusMenu" HorizontalContentAlignment="Stretch" Padding="9,7" ToolTip="查看识别状态、暂停或重新扫描">
+          <Button x:Name="ScanStatus" Click="StatusMenu" HorizontalContentAlignment="Stretch" Padding="9,7" ToolTip="暂停或重新读取照片列表">
             <StackPanel>
               <DockPanel>
                 <TextBlock x:Name="StatusIcon" Style="{StaticResource Icon}" Foreground="{DynamicResource Accent}" Text="&#xE895;" Margin="0,0,8,0"/>
@@ -71,35 +71,19 @@
             <TextBlock Text="添加文件夹"/>
           </StackPanel>
         </Button>
-        <Grid Margin="0,0,20,0" x:Name="SearchSpace">
-        <Border Height="41" CornerRadius="11" Background="#F4F5F9" MaxWidth="525"
-                WindowChrome.IsHitTestVisibleInChrome="True" HorizontalAlignment="Left" Width="{Binding ActualWidth, ElementName=SearchSpace}">
-          <DockPanel Margin="14,0,9,0">
-            <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" Foreground="#62667D" Margin="0,0,12,0"/>
-            <Button DockPanel.Dock="Right" x:Name="ClearText" Content="&#xE894;" FontFamily="Segoe MDL2 Assets" Padding="6,5" Visibility="Collapsed" Click="ClearQuery" ToolTip="清除搜索文字"/>
-            <TextBlock DockPanel.Dock="Right" x:Name="HintKey" Text="Ctrl + F" Style="{StaticResource Caption}" Margin="6,0,5,0"/>
-            <Grid>
-              <TextBlock x:Name="Placeholder" Foreground="#73778F" VerticalAlignment="Center" Text="搜索截图、相机照片、游戏拍照或图中文字" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
-              <TextBox x:Name="Search" Background="Transparent" BorderThickness="0" Padding="0" FontSize="14" VerticalContentAlignment="Center" TextChanged="QueryChanged" AutomationProperties.Name="搜索照片"/>
-            </Grid>
-          </DockPanel>
-        </Border>
-        </Grid>
+        <Grid/>
       </DockPanel>
       <StackPanel Grid.Row="1" Margin="31,11,31,20">
         <DockPanel>
+          <StackPanel x:Name="LayoutTools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="SortButton" Padding="10,7" Click="SortMenu" ToolTip="排序方式"/>
+            <Button x:Name="Density" Click="ToggleDensity" Padding="9,7" ToolTip="切换缩略图大小"><TextBlock Style="{StaticResource Icon}" Text="&#xE80A;"/></Button>
+          </StackPanel>
           <StackPanel x:Name="Tools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"/>
           <StackPanel Orientation="Horizontal">
             <TextBlock x:Name="Heading" Text="全部照片" FontSize="29" FontWeight="Bold" MaxWidth="354" TextTrimming="CharacterEllipsis"/>
             <TextBlock x:Name="Counter" Margin="14,9,0,0" FontSize="14" Style="{StaticResource Caption}"/>
           </StackPanel>
-        </DockPanel>
-        <DockPanel x:Name="Filters" Margin="0,19,0,0">
-          <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-            <Button x:Name="SortButton" Padding="10,7" Click="SortMenu" ToolTip="排序方式"/>
-            <Button x:Name="Density" Click="ToggleDensity" Padding="9,7" ToolTip="切换缩略图大小"><TextBlock Style="{StaticResource Icon}" Text="&#xE80A;"/></Button>
-          </StackPanel>
-          <StackPanel x:Name="Chips" Orientation="Horizontal"/>
         </DockPanel>
       </StackPanel>
       <Grid Grid.Row="2" x:Name="Body" Margin="22,0,13,0" SizeChanged="ResizeGallery">

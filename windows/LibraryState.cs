@@ -8,12 +8,6 @@ using System.Threading.Tasks;
 
 namespace TagSprig;
 
-internal sealed record Filter(string Query = "", string Date = "", string Type = "", string Color = "",
-    string Scope = "", string Location = "")
-{
-    public string Full => string.Join(" ", new[] { Date, Type, Color, Query }.Where(s => s.Length > 0));
-}
-
 internal sealed record Recycled(string Original, string Backup, DateTime Removed);
 internal sealed class LibraryState
 {
@@ -22,8 +16,6 @@ internal sealed class LibraryState
     public List<string> Folders { get; set; } = [];
     public Dictionary<string, string> FolderTypes { get; set; } = [];
     public Dictionary<string, string> SourceEdits { get; set; } = [];
-    public Dictionary<string, string> Tags { get; set; } = [];
-    public Dictionary<string, Filter> Groups { get; set; } = [];
     public List<string> Recent { get; set; } = [];
     public List<Recycled> Trash { get; set; } = [];
     public string Reference { get; set; } = "";

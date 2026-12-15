@@ -14,24 +14,7 @@ static void Check(bool condition, string description)
 }
 
 var today = DateTime.Today;
-var item = new Photo(@"D:\示例\昨天红色冰川.jpeg", today.AddDays(-6), ["蓝色", "白色"]);
-Check(Matches(item, "我想看最近一周拍的蓝色冰川照片", ""), "spoken date, color and file name");
-Check(!Matches(item, "最近六天", "") && !Matches(item, "近0天", ""), "rolling date boundary");
-Check(Matches(item, "蓝色 白色 海边 .JPG", "海边") && !Matches(item, "海边 PNG", "海边"), "tag and extension");
-Check(!Matches(item, "昨天红色", "") && Matches(item, "文件名：昨天 红色", ""), "explicit filename overrides filters");
-Check(!Matches(item, "文字: 冰川", "") && Matches(item, "文字: 冰川", "冰 川"), "text-only search");
-Check(Subject("请帮我找近 7 天的蓝色 山峰 JPG") == "山峰" && Subject("近7天的照片") == "" &&
-    Subject("文字：冰川") == "" && Subject("文件名：冰川") == "", "semantic text excludes filters and literals");
-Check(MatchesFilters(item, "近7天 蓝色 山峰 JPG") && !MatchesFilters(item, "红色 山峰"), "structured constraints");
-Check(Matches(item with { Date = new(2024, 2, 29) }, "2024年2月29日", "") &&
-    !Matches(item, "2025-02-29", ""), "calendar validation");
-var screen = item with { Path = @"D:\Pictures\Screenshots\ABC.png" };
-Check(Matches(screen, "近7天的截图", "") && !Matches(item, "截屏", "") &&
-    Matches(item, "其他图片", "") && !Matches(screen, "其他图片", "") &&
-    !Matches(screen, "其他图片 截图", ""), "screenshot and non-screenshot constraints");
-Check(Subject("近7天的有文字的截图") == "" && Subject("含文字的冰川照片") == "冰川", "OCR presence excluded from subject");
-Check(IsPhoto("sample.JFIF") && IsPhoto("sample.jpe") && Matches(item with { Path = "山.JFIF" }, "JPEG", ""),
-    "JPEG extension aliases");
+Check(IsPhoto("sample.JFIF") && IsPhoto("sample.jpe"), "JPEG extension aliases");
 
 static bool Origin(PhotoSource expected, params string[] paths) =>
     paths.All(path => PhotoOrigins.Classify(path, 100) == expected);
@@ -57,9 +40,6 @@ Check(Origin(PhotoSource.Unknown, @"D:\Project\Docs\Screenshots\app.png", @"D:\A
     PhotoOrigins.Classify(@"D:\图片\unrelated.png", 20_000_000) == PhotoSource.Unknown &&
     PhotoOrigins.Classify(@"D:\图片\IMG_1000.jpg", 0) == PhotoSource.Unknown,
     "software, caches and ambiguous files stay out of automatic groups");
-Check(!MatchesFilters(item with { Path = @"D:\游戏\Example\Screenshots\1.png" }, "截图") &&
-    MatchesFilters(item with { Path = @"D:\图片\PixPin_001.png" }, "截图"), "screenshot filter respects capture source");
-
 var temp = Directory.CreateTempSubdirectory("TagSprigTests-");
 try
 {
@@ -90,18 +70,26 @@ try
     Check(files.Length == 3 && files.Contains(jpg) && files.Contains(png), "recursive discovery skips hidden, cache and non-photos");
     Check(IsPhoto("image.AVIF") && EnumerateFiles(temp.FullName, default, dir => dir != folder.FullName)
         .SequenceEqual([jpg]), "AVIF detection and excluded subtree");
-    Check(Read(corrupt, out var bad) == null && bad == null, "corrupt image");
-    Check(PhotoOrigins.Classify(jpg, new FileInfo(jpg).Length) == PhotoSource.Camera &&
-        PhotoOrigins.Classify(corrupt, new FileInfo(corrupt).Length) == PhotoSource.Unknown,
-        "renamed JPEG camera EXIF and malformed JPEG fallback");
-    var photo = Read(png, out var thumb);
-    Check(photo?.Date.Date == today.AddDays(-1) && photo.Colors.SequenceEqual(["蓝色"]) &&
-        thumb is { IsFrozen: true, PixelWidth: 360, PixelHeight: 180 }, "WIC thumbnail, colors and last-write fallback");
-    Check(Read(jpg, out var rotated)?.Date == new DateTime(2024, 2, 29, 9, 36, 23) &&
-        rotated is { IsFrozen: true, PixelWidth: 180, PixelHeight: 360 }, "EXIF date and orientation");
+    bool rejected = false;
+    try { LoadPreview(corrupt); }
+    catch (Exception ex) when (ex is FileFormatException or NotSupportedException or IOException) { rejected = true; }
+    Check(rejected, "corrupt image");
+    Check(PhotoOrigins.Classify(jpg, new FileInfo(jpg).Length) == PhotoSource.Unknown,
+        "unknown JPEG is not opened for EXIF classification");
+    Check(LoadPreview(png, 360) is { IsFrozen: true, PixelWidth: 360, PixelHeight: 180 }, "WIC thumbnail");
+    Check(LoadPreview(jpg, 360) is { IsFrozen: true, PixelWidth: 180, PixelHeight: 360 }, "EXIF orientation");
     var preview = LoadPreview(jpg, 600);
     File.Delete(jpg);
     Check(preview.PixelHeight == 600 && preview.IsFrozen && !File.Exists(jpg), "preview size and unlocked file");
+    // A file held with FileShare.None must still be listed without decoding its pixels.
+    using (var locked = File.Open(png, FileMode.Open, FileAccess.Read, FileShare.None))
+    {
+        var catalog = new PhotoIndex(Path.Combine(temp.FullName, "private"));
+        var sources = new System.Collections.Generic.Dictionary<string, PhotoSource> { [folder.FullName] = PhotoSource.Folder };
+        catalog.ScanAsync([folder.FullName], assignments: sources).GetAwaiter().GetResult();
+        Check(catalog.Items.ContainsKey(png) && !Directory.Exists(Path.Combine(temp.FullName, "private")),
+            "folder browsing needs no image reads or recognition cache");
+    }
     using var cts = new CancellationTokenSource();
     using var scan = EnumerateFiles(temp.FullName, cts.Token).GetEnumerator();
     cts.Cancel();
@@ -115,7 +103,8 @@ try
         encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(width, height, 96, 96,
             PixelFormats.Bgra32, null, pixels, width * 4)));
         using (var file = File.Create(path)) encoder.Save(file);
-        Check(Read(path, out var tiny) != null && tiny?.PixelWidth == Math.Min(360, width) &&
+        var tiny = LoadPreview(path, 360);
+        Check(tiny.PixelWidth == Math.Min(360, width) &&
             tiny.PixelHeight == Math.Min(360, height), $"edge dimensions {width} x {height}");
     }
 }
