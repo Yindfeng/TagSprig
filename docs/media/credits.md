@@ -16,6 +16,8 @@
 
 影片、封面及网页中的[湖景](../showcase/lake.webp)和[樱花](../showcase/cherry.webp)取自下列 Wikimedia Commons 照片，按展示区域对原图裁切、缩放和转码。各来源页均标注 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。
 
+[网页体验](https://yindfeng.github.io/TagSprig/)将[湖面倒影](../showcase/dawn.webp)和[河口湖云景](../showcase/day.webp)按山顶对齐，分别充当旧照和新照。[桂川与富士山](../showcase/river.webp)、[樱花步道](../showcase/path.webp)和[公园樱花](../showcase/garden.webp)用于日历与修图队列。日期和新旧顺序均为演示设定。网页以交互控件模拟操作，不记录访客的照片或拍摄时间。
+
 | 画面 | 摄影署名 | 原始记录 |
 | --- | --- | --- |
 | 湖面倒影 | Marion & Christoph Aistleitner | [查看原图与许可](https://commons.wikimedia.org/wiki/File:Fuji_Kawaguchi_457.JPG) |
