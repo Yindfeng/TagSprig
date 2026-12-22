@@ -2,7 +2,6 @@ package app.tagsprig.ui;
 
 import android.app.Activity;
 import android.app.Dialog;
-import android.graphics.Color;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
@@ -42,7 +41,7 @@ public final class AlbumSheet {
     public void group() {
         ui.gap(page, 14);
         group = ui.column();
-        group.setBackground(ui.bg(Color.WHITE, 18));
+        group.setBackground(ui.bg(ui.surface, 18));
         group.setClipToOutline(true);
         page.addView(group);
     }

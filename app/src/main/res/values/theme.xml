@@ -1,12 +1,17 @@
 <resources>
+    <string name="pick_progress">正在本机分组   %1$d / %2$d</string>
     <color name="bird_background">#334565</color>
     <color name="iris">#514BB6</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="danger">#BA3037</color>
+    <color name="danger_tint">#FFE9E9</color>
     <color name="canvas">#F8F8FC</color>
     <color name="ink">#1B1B25</color>
     <color name="muted">#646577</color>
     <color name="tint">#EEEDFC</color>
     <color name="divider">#E0E1EC</color>
     <style name="TagSprigTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:forceDarkAllowed">false</item>
         <item name="android:colorAccent">@color/iris</item>
         <item name="android:alertDialogTheme">@style/TagSprigDialog</item>
         <item name="android:popupMenuStyle">@style/TagSprigPopup</item>

@@ -26,6 +26,7 @@
         <provider android:name=".PhotoViewProvider" android:authorities="${applicationId}.photos" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/viewable_photos"/>
         </provider>
+        <activity android:name=".PickActivity" android:exported="false"/>
         <activity android:name=".retouch.RetouchActivity" android:exported="false"/>
         <activity android:name=".retouch.ReferencePickerActivity" android:exported="false"
             android:taskAffinity="${applicationId}.referencepicker" android:excludeFromRecents="true"

@@ -37,7 +37,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     private GallerySection section = GallerySection.PHOTOS;
     private LinearLayout photoPage, navigation;
     private TextView pageTitle;
-    private Button today;
+    private Button today, pick;
     private PhotoCalendar calendar;
     private ImageButton more;
     private final ExecutorService previews = Executors.newFixedThreadPool(3);
@@ -104,6 +104,10 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         return image;
     }
+    @Override protected void attachBaseContext(Context base) {
+        super.attachBaseContext(AlbumPalette.appearance(base));
+    }
+
     public void onCreate(Bundle saved) {
         AlbumPalette palette = AlbumPalette.current(this);
         setTheme(palette.theme);
@@ -128,7 +132,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         getWindow().setDecorFitsSystemWindows(false);
         getWindow().setStatusBarColor(0);
         getWindow().setNavigationBarColor(0);
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         setContentView(root);
         calendar = new PhotoCalendar(this, saved);
         LocalDate requested = saved == null ? CalendarReminders.openedDay(getIntent()) : null;
@@ -171,6 +174,12 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         LinearLayout.LayoutParams bell = new LinearLayout.LayoutParams(-2, dp(44));
         bell.setMarginStart(dp(7));
         masthead.addView(calendar.reminder, bell);
+        pick = new AlbumUi(this).button("挑片", true,
+                () -> startActivity(new Intent(this, PickActivity.class)));
+        pick.setTextSize(16);
+        LinearLayout.LayoutParams pickParams = new LinearLayout.LayoutParams(dp(78), dp(46));
+        pickParams.setMarginEnd(dp(10));
+        masthead.addView(pick, pickParams);
         more = new ImageButton(this);
         more.setImageResource(R.drawable.ic_more);
         more.setColorFilter(MOSS);
@@ -193,7 +202,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             if (prefs.getBoolean("pin_" + extra.name(), false)) sections.add(extra);
         }
         navigation = column();
-        navigation.setBackground(shape(0xffffffff, 36, 0));
+        navigation.setBackground(shape(getColor(R.color.surface), 36, 0));
         navigation.setClipToOutline(true);
         navigation.setElevation(dp(5));
         pad(navigation, 6, 6);
@@ -241,6 +250,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         calendar.reminder.setVisibility(diary ? View.VISIBLE : View.GONE);
         photoPage.setVisibility(diary ? View.GONE : View.VISIBLE);
         count.setVisibility(diary ? View.GONE : View.VISIBLE);
+        pick.setVisibility(section == GallerySection.PHOTOS ? View.VISIBLE : View.GONE);
         today.setVisibility(diary ? View.VISIBLE : View.GONE);
         masthead.getLayoutParams().height = dp(diary ? 78 : 94);
         more.setVisibility(diary ? View.GONE : View.VISIBLE);
@@ -578,6 +588,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
                 if (!sections.contains(extra)) menu.action(extra.title, extra.icon, () -> switchSection(extra));
             }
             if (!sections.containsAll(Arrays.asList(OPTIONAL))) menu.group();
+            menu.action("外观模式", R.drawable.ic_appearance, this::chooseAppearance);
             menu.action("主题颜色", R.drawable.tab_retouch, this::choosePalette);
         } else {
             menu.action("返回照片", R.drawable.tab_photos, () -> switchSection(GallerySection.PHOTOS));
@@ -609,6 +620,21 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
                 showSection();
             });
             sheet.add(toggle);
+        }
+        sheet.show("关闭", null);
+    }
+
+    private void chooseAppearance() {
+        SharedPreferences appearance = AlbumPalette.preferences(this);
+        boolean dark = appearance.getBoolean(AlbumPalette.DARK, false);
+        AlbumSheet sheet = new AlbumSheet(this, "外观模式");
+        for (boolean night : new boolean[]{false, true}) {
+            String name = night ? "深色" : "浅色";
+            sheet.action(name + (night == dark ? "   ✓" : ""), R.drawable.ic_appearance, () -> {
+                if (night == dark) return;
+                appearance.edit().putBoolean(AlbumPalette.DARK, night).apply();
+                recreate();
+            });
         }
         sheet.show("关闭", null);
     }
@@ -756,7 +782,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             StaggeredGridLayoutManager.LayoutParams lp = new StaggeredGridLayoutManager.LayoutParams(-1, -2);
             lp.setMargins(dp(5), dp(5), dp(5), dp(5));
             card.setLayoutParams(lp);
-            card.setBackground(shape(0xffffffff, 19, 0));
+            card.setBackground(shape(getColor(R.color.surface), 19, 0));
             image = new ImageView(GalleryActivity.this);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             image.setBackground(shape(LIGHT, 19, 0));

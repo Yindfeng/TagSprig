@@ -28,6 +28,18 @@ public class RetouchActivity extends Activity {
         @Override public void onReceive(Context c, Intent i) { render(); }
     };
 
+    @Override protected void attachBaseContext(Context base) {
+        super.attachBaseContext(AlbumPalette.appearance(base));
+    }
+
+    public static void fromPicks(Activity host, ArrayList<Uri> photos) {
+        if (RetouchService.active) {
+            Toast.makeText(host, "请先结束正在进行的修图会话", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        host.startActivity(new Intent(host, RetouchActivity.class).putParcelableArrayListExtra("picks", photos));
+    }
+
     @Override public void onCreate(Bundle state) {
         setTheme(AlbumPalette.current(this).theme);
         super.onCreate(state);
@@ -35,6 +47,8 @@ public class RetouchActivity extends Activity {
         if (state != null) {
             reference = state.getParcelable("reference");
             batch = state.getParcelableArrayList("batch");
+        } else if (getIntent().hasExtra("picks")) {
+            batch = getIntent().getParcelableArrayListExtra("picks");
         } else {
             ArrayList<Uri> saved = RetouchSelection.lastSelection(this);
             if (!saved.isEmpty()) { reference = saved.remove(0); batch = saved; }
@@ -64,7 +78,6 @@ public class RetouchActivity extends Activity {
             return i;
         });
         getWindow().setDecorFitsSystemWindows(false);
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         body = ui.column();
         int pad = ui.dp(22);
         body.setPadding(pad, pad, pad, pad);
@@ -80,7 +93,7 @@ public class RetouchActivity extends Activity {
         ImageButton back = new ImageButton(this);
         back.setImageResource(R.drawable.ic_back);
         back.setContentDescription("返回");
-        back.setBackground(ui.bg(0xffffffff, 24));
+        back.setBackground(ui.bg(ui.surface, 24));
         back.setOnClickListener(v -> finish());
         header.addView(back, ui.dp(48), ui.dp(48));
         ui.gap(header, 12);
@@ -122,9 +135,9 @@ public class RetouchActivity extends Activity {
             body.addView(cover, -1, ui.dp(coverHeight));
         }
         ui.gap(body, 22);
-        if (reference != null) {
+        if (reference != null || !batch.isEmpty()) {
             section(batch.isEmpty() ? "待修照片" : "待修照片  ·  " + batch.size(),
-                    active || batch.isEmpty() ? null : () -> pick(BATCH));
+                    active || reference == null || batch.isEmpty() ? null : () -> pick(BATCH));
             if (batch.isEmpty()) {
                 placeholder("选择 1～10 张照片", R.drawable.tab_retouch, 116, () -> pick(BATCH));
             } else {
@@ -186,7 +199,7 @@ public class RetouchActivity extends Activity {
     private void placeholder(String title, int icon, int height, Runnable click) {
         LinearLayout well = ui.column();
         well.setGravity(Gravity.CENTER);
-        well.setBackground(ui.bg(0xffffffff, 24));
+        well.setBackground(ui.bg(ui.surface, 24));
         ImageView glyph = new ImageView(this);
         glyph.setImageResource(icon);
         glyph.setColorFilter(ui.accent);

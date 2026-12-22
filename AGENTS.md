@@ -21,6 +21,7 @@ TagSprig 有两个独立客户端和一个静态网站。Android 负责照片浏
 | 修改内容 | 找哪些文件 | 依赖与边界 |
 | --- | --- | --- |
 | 页面入口、导航、照片列表 | `GalleryActivity`、`GallerySection`、`GalleryLibrary` | Activity 处理页面切换与系统回调。Library 在后台读取列表，视图按需加载缩略图。 |
+| 挑片 | `PickActivity`、`PickGroups`、`PickDetails`、`SwipePhoto`、`PickTrash` | 仅在主动进入时按批次分组，每批最多 200 张。单张人脸提示在设备上完成，不建立全库索引。左滑保留，右滑待删除，结果页确认后才回收。 |
 | 文件夹、导入与回收 | `PhotoFolder`、`LocalPhotos`、`PhotoViewProvider` | 分别负责已授权文件夹、本机副本与状态、向外部查看器共享文件。权限丢失与已确认删除要分开处理。 |
 | 日历和日记 | `calendar/PhotoCalendar`、`CalendarDay`、`CalendarPhotos`、`JournalEditor` | 页面处理周月手势，日期计算与存储分离。包根的 `CalendarReminders` 是系统广播入口，通知回到选中日。 |
 | 修图会话 | `retouch/RetouchActivity`、`RetouchSelection`、`RetouchService` | 依次负责选图页面、队列与授权、小窗和抽屉。`ReferencePickerActivity` 更换参考图，`PhotoEditor` 选择公开的编辑器入口。 |
@@ -51,7 +52,7 @@ TagSprig 有两个独立客户端和一个静态网站。Android 负责照片浏
 
 - 一次改动按功能归档，优先复用已有目录。新增约定要说明原因。长期架构变化更新本文件，操作和设备验证记录维护在[使用指南](docs/getting-started.md)，公开介绍维护在 [README](README.md)。
 - 保留原图，照片、日记和会话留在本机。列表按需读取已授权内容，避免后台逐张分析全库。向编辑器交图时只给选中图片临时读取权，由用户选择下一张。发起交接、进入编辑页和导出分别验证。
-- 界面优先展示照片，保持清晰层级、圆角和主题色一致。次要操作按需收进菜单。
+- 界面优先展示照片，保持清晰层级、圆角和主题色一致。次要操作按需收进菜单。浅色和深色由用户单独选择，保留已有主题色偏好。新页面和悬浮窗通过 AlbumPalette.appearance 和 AlbumUi 读取外观。
 - 按影响范围选择检查。Android 运行 `.\gradlew.bat :app:assembleDebug :app:lintDebug`，仅连接测试设备时运行 `.\gradlew.bat :app:connectedDebugAndroidTest`。多设备时明确目标。桌面执行[构建与两组测试](docs/getting-started.md#从源码构建桌面版)。
 - 界面改动从正常入口验证，日历关注选中日、图文独立和提醒，修图关注换图与结束会话，回收用样例核对取消、恢复与哈希。分别记录模拟器、真机及待验证项。网页检查窄屏、图片、交互和视频链接。
 

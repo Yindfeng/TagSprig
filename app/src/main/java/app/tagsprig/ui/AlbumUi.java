@@ -8,10 +8,13 @@ import android.widget.*;
 import app.tagsprig.R;
 
 public final class AlbumUi {
-    public final int paper, ink, accent, pale;
+    public final int paper, surface, ink, accent, pale, muted, divider;
     final Context context;
     public AlbumUi(Context context) {
         this.context = context;
+        surface = context.getColor(R.color.surface);
+        divider = context.getColor(R.color.divider);
+        muted = context.getColor(R.color.muted);
         paper = context.getColor(R.color.canvas);
         ink = context.getColor(R.color.ink);
         AlbumPalette palette = AlbumPalette.current(context);

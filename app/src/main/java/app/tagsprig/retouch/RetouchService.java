@@ -29,7 +29,7 @@ public class RetouchService extends Service {
     private WindowManager windows;
     private AlbumUi ui;
     private final SharedPreferences.OnSharedPreferenceChangeListener paletteListener = (prefs, key) -> {
-        if (AlbumPalette.KEY.equals(key)) refreshPalette();
+        if (AlbumPalette.KEY.equals(key) || AlbumPalette.DARK.equals(key)) refreshPalette();
     };
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService load = Executors.newSingleThreadExecutor();
@@ -61,7 +61,7 @@ public class RetouchService extends Service {
         Display display = getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
         windowContext = createDisplayContext(display).createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
         windows = windowContext.getSystemService(WindowManager.class);
-        ui = new AlbumUi(windowContext);
+        ui = new AlbumUi(AlbumPalette.appearance(windowContext));
         AlbumPalette.preferences(this).registerOnSharedPreferenceChangeListener(paletteListener);
         SharedPreferences dock = getSharedPreferences("queue-dock", MODE_PRIVATE);
         dockLeft = dock.getBoolean("left", false);
@@ -147,8 +147,8 @@ public class RetouchService extends Service {
         drawerBox = box(Math.min(ui.dp(330), area().width()), -2);
 
         drawer = ui.column();
-        GradientDrawable panel = ui.bg(0xffffffff, 25);
-        panel.setStroke(ui.dp(1), getColor(R.color.divider));
+        GradientDrawable panel = ui.bg(ui.surface, 25);
+        panel.setStroke(ui.dp(1), ui.divider);
         drawer.setBackground(panel);
         int pad = ui.dp(14);
         drawer.setPadding(pad, pad, pad, pad);
@@ -291,7 +291,7 @@ public class RetouchService extends Service {
         for (int n = 0; n < tiles.getChildCount(); n++) {
             View v = tiles.getChildAt(n);
             v.setSelected(n == selected);
-            v.setBackground(ui.bg(n == selected ? ui.accent : 0xffffffff, 16));
+            v.setBackground(ui.bg(n == selected ? ui.accent : ui.surface, 16));
         }
         showEditors(index, true);
     }
@@ -386,7 +386,8 @@ public class RetouchService extends Service {
 
     private void refreshPalette() {
         AlbumUi previous = ui;
-        ui = new AlbumUi(windowContext);
+        ui = new AlbumUi(AlbumPalette.appearance(windowContext));
+        recolorOverlay(sample, previous);
         recolorOverlay(handle, previous);
         recolorOverlay(drawer, previous);
     }
@@ -399,17 +400,31 @@ public class RetouchService extends Service {
                     (android.graphics.drawable.GradientDrawable) view.getBackground();
             if (background.getColor() != null) {
                 int color = background.getColor().getDefaultColor();
-                if (color == previous.accent) background.setColor(ui.accent);
-                else if (color == previous.pale) background.setColor(ui.pale);
+                background.setColor(updatedColor(color, previous));
+                if (view == drawer) background.setStroke(ui.dp(1), ui.divider);
             }
         }
-        if (view instanceof TextView && ((TextView) view).getCurrentTextColor() == previous.accent) {
-            ((TextView) view).setTextColor(ui.accent);
+        if (view instanceof TextView) {
+            TextView label = (TextView) view;
+            label.setTextColor(updatedColor(label.getCurrentTextColor(), previous));
+            for (android.graphics.drawable.Drawable icon : label.getCompoundDrawables()) {
+                if (icon != null) icon.mutate().setTint(ui.muted);
+            }
         }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) recolorOverlay(group.getChildAt(i), previous);
         }
+    }
+
+    private int updatedColor(int old, AlbumUi previous) {
+        if (old == previous.accent) return ui.accent;
+        if (old == previous.pale) return ui.pale;
+        if (old == previous.muted) return ui.muted;
+        if (old == previous.ink) return ui.ink;
+        if (old == previous.paper) return ui.paper;
+        if (old == previous.surface) return ui.surface;
+        return old;
     }
 
     private void toggleSample() {

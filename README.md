@@ -13,6 +13,19 @@
   <a href="https://yindfeng.github.io/TagSprig/#en">English</a>
 </p>
 
+## 挑片
+
+在「照片」右上角点 **挑片**，打开一组相似照片。**左滑保留，右滑标记待删除**，双击可放大看细节。挑完再确认回收，也可以把保留的照片送去修图。
+
+<p align="center">
+  <img src="docs/media/pick-groups.png" width="40%" alt="浅色模式下按画面相似度分组的照片">
+  <img src="docs/media/pick-photo.png" width="40%" alt="深色模式下单张挑片，左滑保留，右滑删除">
+</p>
+
+分组在手机上完成，每批最多 200 张。打开单张时，应用可提示可能闭眼或面部细节偏少。点「照片 → ⋯ → 外观模式」切换浅色或深色，主题色可单独选择。
+
+挑片和外观模式仅在 [Android 源码构建](docs/getting-started.md#在手机上试用)中提供，已发布的 0.8.1 不含这两项功能。[挑片操作指南](docs/getting-started.md#挑片) · [截图与样例来源](docs/media/credits.md#挑片)
+
 ## 照片日历
 
 在 Android 版点 **日历**，选一天看大图。**向下滑展开整月，在日期区向上滑收回一周**，刚才选的日期会一直保留。想看看去年这一天的风景，点「往年今天」里的年份。

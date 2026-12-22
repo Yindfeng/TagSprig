@@ -118,7 +118,7 @@ public final class PhotoCalendar {
         heading.setAutoSizeTextTypeUniformWithConfiguration(15, 22, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         bar.addView(heading, new LinearLayout.LayoutParams(0, dp(48), 1));
         LinearLayout arrows = row();
-        arrows.setBackground(ui.bg(Color.WHITE, 24));
+        arrows.setBackground(ui.bg(ui.surface, 24));
         previous = arrow(-1);
         next = arrow(1);
         arrows.addView(previous, dp(46), dp(44));
@@ -172,7 +172,7 @@ public final class PhotoCalendar {
         LinearLayout journal = link(excerpt);
         journal.setPadding(dp(16), dp(14), dp(12), dp(14));
         journal.setMinimumHeight(dp(56));
-        journal.setBackground(ui.bg(Color.WHITE, 19));
+        journal.setBackground(ui.bg(ui.surface, 19));
         journal.setOnClickListener(v -> {
             if (!ready) return;
             String text = entries.getOrDefault(selected, "");
@@ -485,7 +485,7 @@ public final class PhotoCalendar {
         cell.setContentDescription(day + "，" + labels.get(day).caption(day) + (posted ? "，已贴照片" : "")
                 + (written ? "，有日记" : "") + (heart ? "，爱心" : "") + (alarm == null ? "" : "，拍摄提醒 " + alarm));
         FrameLayout tile = new FrameLayout(host);
-        GradientDrawable bg = ui.bg(chosen ? ui.pale : Color.WHITE, 14);
+        GradientDrawable bg = ui.bg(chosen ? ui.pale : ui.surface, 14);
         tile.setBackground(bg);
         tile.setClipToOutline(true);
         FrameLayout.LayoutParams inset = new FrameLayout.LayoutParams(-1, -1);
@@ -585,7 +585,7 @@ public final class PhotoCalendar {
             TextView add = ui.text(lost ? "重新选图" : "＋ 贴照片", 17, true);
             add.setTextColor(ui.accent);
             add.setGravity(Gravity.CENTER);
-            add.setBackground(ui.bg(Color.WHITE, 24));
+            add.setBackground(ui.bg(ui.surface, 24));
             FrameLayout.LayoutParams left = new FrameLayout.LayoutParams(dp(116), dp(46), Gravity.CENTER_VERTICAL);
             left.leftMargin = dp(20);
             cover.addView(add, left);
@@ -651,7 +651,7 @@ public final class PhotoCalendar {
                 for (LocalDate past : earlier) {
                     ui.gap(strip, 12);
                     LinearLayout link = row();
-                    link.setBackground(ui.bg(Color.WHITE, 18));
+                    link.setBackground(ui.bg(ui.surface, 18));
                     link.setPadding(dp(4), dp(4), dp(13), dp(4));
                     ImageView thumb = photo(thumbs.get(past));
                     if (thumbs.get(past) == null) {
