@@ -1,0 +1,4 @@
+<resources>
+    <string name="calendar_date_parts">%1$s\u2002·\u2002%2$s</string>
+    <string name="calendar_lunar_distance">农历%1$s\u2002·\u2002%2$s</string>
+</resources>

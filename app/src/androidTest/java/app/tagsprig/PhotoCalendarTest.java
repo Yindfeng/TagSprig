@@ -34,6 +34,42 @@ public class PhotoCalendarTest {
         assertEquals("母亲节", new CalendarDay(LocalDate.of(2026,5,10)).holiday);
     }
 
+    @Test public void lunarLabelsRemainVisibleOnHolidaysAndLeapMonths() {
+        CalendarDay spring = new CalendarDay(LocalDate.of(2026, 2, 17));
+        assertEquals("正月初一", spring.lunar);
+        assertEquals("正月", spring.shortLunar);
+        assertTrue(spring.caption(LocalDate.of(2026, 2, 17)).contains("农历正月初一"));
+        assertEquals("闰六月", new CalendarDay(LocalDate.of(2025, 7, 25)).shortLunar);
+        assertEquals("十五", new CalendarDay(LocalDate.of(2020, 10, 1)).shortLunar);
+    }
+
+    @Test public void journalIsOptionalAndIndependentOfPhotos() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File dir = Files.createTempDirectory(context.getCacheDir().toPath(), "journal").toFile();
+        LocalDate date = LocalDate.of(2024, 2, 29);
+        try {
+            CalendarPhotos store = new CalendarPhotos(context, dir);
+            String text = "湖边\n等日落 🌇";
+            assertEquals("", store.entry(date));
+            store.saveEntry(date, text);
+            assertFalse(store.contains(date));
+            CalendarPhotos reopened = new CalendarPhotos(context, dir);
+            assertEquals(text, reopened.entry(date));
+            assertEquals("", reopened.entry(date.plusDays(1)));
+            assertEquals(Collections.singletonList(date), reopened.anniversaries(LocalDate.of(2028, 2, 29)));
+            assertTrue(reopened.anniversaries(LocalDate.of(2025, 2, 28)).isEmpty());
+            reopened.saveEntry(date, "晚霞");
+            assertEquals("晚霞", reopened.entry(date));
+            reopened.saveEntry(date, "");
+            assertEquals("", reopened.entry(date));
+            assertTrue(reopened.anniversaries(LocalDate.of(2028, 2, 29)).isEmpty());
+        } finally {
+            File[] files = dir.listFiles();
+            if (files != null) for (File file : files) file.delete();
+            dir.delete();
+        }
+    }
+
     @Test public void postedDaysSurviveRestartReplacementAndRemoval() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         File dir = Files.createTempDirectory(context.getCacheDir().toPath(), "calendar").toFile();
@@ -50,7 +86,12 @@ public class PhotoCalendarTest {
                     christmas.minusDays(1), christmas, christmas.plusYears(1), LocalDate.of(2024,2,29))) {
                 store.put(date, Uri.fromFile(original));
             }
+            store.saveEntry(christmas, "雪");
             store.put(christmas, Uri.fromFile(original));
+            assertEquals("雪", store.entry(christmas));
+            store.saveEntry(christmas, "");
+            assertTrue(store.contains(christmas));
+            store.saveEntry(christmas, "日记");
             assertArrayEquals(before, Files.readAllBytes(original.toPath()));
             assertTrue(original.delete());
             CalendarPhotos reopened = new CalendarPhotos(context, dir);
@@ -64,6 +105,7 @@ public class PhotoCalendarTest {
             assertEquals(Collections.singletonList(LocalDate.of(2024,2,29)), reopened.anniversaries(LocalDate.of(2028,2,29)));
             reopened.remove(christmas);
             assertFalse(reopened.contains(christmas));
+            assertEquals("日记", reopened.entry(christmas));
             assertTrue(reopened.contains(christmas.minusYears(1)));
         } finally {
             File[] files = dir.listFiles();

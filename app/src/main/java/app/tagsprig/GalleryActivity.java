@@ -273,6 +273,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     }
 
     @Override public void onBackPressed() {
+        if (section == GallerySection.CALENDAR && calendar.expandMonth()) return;
         if (section != GallerySection.PHOTOS) switchSection(GallerySection.PHOTOS);
         else super.onBackPressed();
     }

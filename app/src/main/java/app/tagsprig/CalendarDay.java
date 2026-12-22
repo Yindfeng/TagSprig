@@ -58,7 +58,7 @@ final class CalendarDay {
         }
     }
 
-    final String holiday, lunar;
+    final String holiday, lunar, shortLunar;
 
     CalendarDay(LocalDate day) {
         ChineseCalendar calendar = new ChineseCalendar();
@@ -66,12 +66,14 @@ final class CalendarDay {
         int month = calendar.get(Calendar.MONTH) + 1;
         int number = calendar.get(Calendar.DAY_OF_MONTH);
         boolean leap = calendar.get(Calendar.IS_LEAP_MONTH) != 0;
-        lunar = (leap ? "闰" : "") + MONTHS[month - 1] + "月" + DAYS[number - 1];
+        String monthName = (leap ? "闰" : "") + MONTHS[month - 1] + "月";
+        lunar = monthName + DAYS[number - 1];
+        shortLunar = number == 1 ? monthName : DAYS[number - 1];
         String first = solar(day), second = leap ? "" : festival(month, number, calendar);
         holiday = first.isEmpty() ? second : second.isEmpty() ? first : first + " · " + second;
     }
 
     String caption(LocalDate day) {
-        return (holiday.isEmpty() ? lunar : holiday) + "  ·  " + distance(day, LocalDate.now());
+        return "农历" + lunar + "，" + (holiday.isEmpty() ? "" : holiday + "，") + distance(day, LocalDate.now());
     }
 }

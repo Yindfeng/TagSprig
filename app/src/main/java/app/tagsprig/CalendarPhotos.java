@@ -8,6 +8,7 @@ import android.util.AtomicFile;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.MonthDay;
 import java.util.ArrayList;
@@ -35,6 +36,35 @@ final class CalendarPhotos {
         return file(day).isFile();
     }
 
+    // Text and photos have independent lifetimes. Access both only on the calendar worker.
+    private AtomicFile journal(LocalDate date) {
+        return new AtomicFile(new File(directory, date + ".txt"));
+    }
+
+    String entry(LocalDate date) throws IOException {
+        AtomicFile file = journal(date);
+        if (!file.getBaseFile().isFile()) return "";
+        return new String(file.readFully(), StandardCharsets.UTF_8);
+    }
+
+    void saveEntry(LocalDate date, String text) throws IOException {
+        AtomicFile file = journal(date);
+        if (text.isEmpty()) {
+            file.delete();
+            if (file.getBaseFile().exists()) throw new IOException("Journal entry still exists");
+            return;
+        }
+        FileOutputStream stream = file.startWrite();
+        try {
+            stream.write(text.getBytes(StandardCharsets.UTF_8));
+            stream.getFD().sync();
+            file.finishWrite(stream);
+        } catch (IOException | RuntimeException e) {
+            file.failWrite(stream);
+            throw e;
+        }
+    }
+
     // Match month and day exactly, including Feb 29. Never inspect MediaStore here.
     List<LocalDate> anniversaries(LocalDate day) {
         List<LocalDate> result = new ArrayList<>();
@@ -42,7 +72,7 @@ final class CalendarPhotos {
         for (int year = day.getYear() - 1; year >= 1900; year--) {
             if (!date.isValidYear(year)) continue;
             LocalDate prior = date.atYear(year);
-            if (contains(prior)) result.add(prior);
+            if (contains(prior) || journal(prior).getBaseFile().isFile()) result.add(prior);
         }
         return result;
     }
