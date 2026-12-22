@@ -2,9 +2,11 @@
 
 ## 当前源码和已发布版本
 
+打开[互动演示](https://yindfeng.github.io/TagSprig/)，拖动分界线比较新旧照片。底部可以切换到[取景叠图](https://yindfeng.github.io/TagSprig/#zh/overlay)调节透明度、按下模拟快门。在[照片日历](https://yindfeng.github.io/TagSprig/#zh/journal)点日期再选照片，重复点选可取下。点 25 日的「往年今天」可回看上一年。在[悬浮修图](https://yindfeng.github.io/TagSprig/#zh/edit)拖动参考图，再从队列换图。网页只用公开示例，不调用相机或相册，刷新后恢复初始状态。
+
 当前源码的 Android 正式构建、实验构建和 Windows 预览版都直接浏览照片。应用读取照片列表，随滚动加载缩略图，不进行全库画面分析或文字识别。
 
-[40 秒短片《再拍一次》](https://yindfeng.github.io/TagSprig/#demo) 展示开发版的照片日历、往年今天、取景叠图、滑动对比和悬浮修图。官网的 0.8.1 下载包仍保留旧界面和搜索功能。要体验新版，请按下方步骤从源码构建。
+[40 秒短片《再拍一次》](https://yindfeng.github.io/TagSprig/#demo) 展示开发版界面。点「观看短片」后可以直接切换章节。官网「获取应用」中的 0.8.1 下载包仍保留旧界面和搜索功能，尚未包含日历和重拍。要体验新版，请按下方步骤从源码构建。
 
 ## 复用代码与素材
 

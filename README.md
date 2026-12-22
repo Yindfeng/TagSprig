@@ -7,11 +7,15 @@
 <p align="center">把照片贴进日历，叠着旧照重拍，修图时让参考图留在手边。</p>
 
 <p align="center">
-  <a href="https://yindfeng.github.io/TagSprig/"><strong>访问官网</strong></a> ·
+  <a href="https://yindfeng.github.io/TagSprig/"><strong>在线体验</strong></a> ·
   <a href="https://yindfeng.github.io/TagSprig/#zh">中文</a> ·
   <a href="https://yindfeng.github.io/TagSprig/#ja">日本語</a> ·
   <a href="https://yindfeng.github.io/TagSprig/#en">English</a>
 </p>
+
+## 同一座山，两种天色。
+
+在[河口湖畔拖动分界线](https://yindfeng.github.io/TagSprig/#zh)，看看云影怎样掠过山顶。也可以[叠上旧照按快门](https://yindfeng.github.io/TagSprig/#zh/overlay)、[给日历贴照片](https://yindfeng.github.io/TagSprig/#zh/journal)，或[拖着参考图换下一张](https://yindfeng.github.io/TagSprig/#zh/edit)。网页用示例照片模拟开发版操作，无需安装。
 
 ## 再拍一次 · 40 秒看 TagSprig
 
