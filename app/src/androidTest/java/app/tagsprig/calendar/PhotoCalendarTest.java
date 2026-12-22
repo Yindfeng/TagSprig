@@ -1,9 +1,10 @@
-package app.tagsprig;
+package app.tagsprig.calendar;
 
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import androidx.test.platform.app.InstrumentationRegistry;
+import app.tagsprig.CalendarReminders;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;

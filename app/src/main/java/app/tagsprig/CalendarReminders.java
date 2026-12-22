@@ -15,22 +15,22 @@ public final class CalendarReminders extends BroadcastReceiver {
     private static final String OPEN = "app.tagsprig.CALENDAR_DAY";
     private static final String DAY = "day";
 
-    static SharedPreferences times(Context context) {
+    public static SharedPreferences times(Context context) {
         return context.getSharedPreferences(CHANNEL, Context.MODE_PRIVATE);
     }
 
-    static String time(Context context, LocalDate day) {
+    public static String time(Context context, LocalDate day) {
         return times(context).getString(day.toString(), null);
     }
 
-    static boolean enabled(Context context) {
+    public static boolean enabled(Context context) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         manager.createNotificationChannel(new NotificationChannel(CHANNEL, "拍摄提醒", NotificationManager.IMPORTANCE_DEFAULT));
         return manager.areNotificationsEnabled() &&
                 manager.getNotificationChannel(CHANNEL).getImportance() != NotificationManager.IMPORTANCE_NONE;
     }
 
-    static void set(Context context, LocalDate day, LocalTime time) {
+    public static void set(Context context, LocalDate day, LocalTime time) {
         SharedPreferences.Editor edit = times(context).edit();
         if (time == null) edit.remove(day.toString());
         else edit.putString(day.toString(), time.toString());
@@ -38,11 +38,11 @@ public final class CalendarReminders extends BroadcastReceiver {
         schedule(context);
     }
 
-    static long trigger(LocalDate day, LocalTime time) {
+    public static long trigger(LocalDate day, LocalTime time) {
         return day.atTime(time).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
     }
 
-    static LocalDate openedDay(Intent intent) {
+    public static LocalDate openedDay(Intent intent) {
         if (intent == null || !OPEN.equals(intent.getAction())) return null;
         long day = intent.getLongExtra(DAY, Long.MIN_VALUE);
         if (day < 0 || day > LocalDate.of(2100, 12, 31).toEpochDay()) return null;

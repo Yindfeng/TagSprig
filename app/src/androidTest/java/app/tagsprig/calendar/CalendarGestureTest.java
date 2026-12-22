@@ -1,4 +1,4 @@
-package app.tagsprig;
+package app.tagsprig.calendar;
 
 import android.app.Activity;
 import android.app.Instrumentation;
@@ -10,6 +10,7 @@ import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.View;
 import androidx.test.platform.app.InstrumentationRegistry;
+import app.tagsprig.GalleryActivity;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

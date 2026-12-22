@@ -1,10 +1,29 @@
-.gradle/
-**/build/
-local.properties
+# Android Studio and local SDK configuration
 .idea/
 *.iml
+/local.properties
+.gradle/
+.kotlin/
+**/build/
+**/.cxx/
+**/.externalNativeBuild/
 
+# Visual Studio and .NET (including standalone test projects)
+.vs/
+/windows/**/bin/
+/windows/**/obj/
+*.csproj.user
+*.suo
+
+# Packaging and private signing files
 *.jks
 *.keystore
 *.idsig
 *.apk
+*.aab
+/keystore.properties
+/signing.properties
+
+# OS metadata
+.DS_Store
+Thumbs.db

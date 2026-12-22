@@ -23,6 +23,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.*;
 import app.tagsprig.GalleryLibrary.Photo;
+import app.tagsprig.calendar.PhotoCalendar;
+import app.tagsprig.media.PhotoUris;
+import app.tagsprig.retouch.RetouchActivity;
+import app.tagsprig.ui.AlbumPalette;
+import app.tagsprig.ui.AlbumSheet;
+import app.tagsprig.ui.AlbumUi;
 
 public class GalleryActivity extends Activity implements GalleryLibrary.Listener {
     private int PAPER, INK, MOSS, MUTED, LIGHT;
@@ -363,7 +369,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             try { PhotoFolder.connect(this, data.getData()); toast("已连接文件夹"); reload(); }
             catch (RuntimeException ex) { toast("此提供方未授予长期读取权限，可改用其他文件夹或从文件导入"); }
         }
-        if (request == 43 && result == RESULT_OK) importPhotos(RetouchImages.selection(data));
+        if (request == 43 && result == RESULT_OK) importPhotos(PhotoUris.selection(data));
         if (request == 41 || request == 42) finishTrashRequest(request == 41, result == RESULT_OK);
     }
 
@@ -813,12 +819,12 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             int ticket = revision;
             pending = previews.submit(() -> {
                 try {
-                    Bitmap preview = p.localId != null || p.document ? RetouchImages.preview(GalleryActivity.this, p.uri, Math.max(width, height))
+                    Bitmap preview = p.localId != null || p.document ? PhotoUris.preview(GalleryActivity.this, p.uri, Math.max(width, height))
                             : getContentResolver().loadThumbnail(p.uri, new Size(width, height), null);
                     // Some providers return tiny cached thumbnails even for large portrait tiles.
                     if (!p.document && p.localId == null && preview != null &&
                             Math.max(preview.getWidth(), preview.getHeight()) < Math.max(width, height) * .65f) {
-                        try { preview = RetouchImages.preview(GalleryActivity.this, p.uri, Math.max(width, height)); }
+                        try { preview = PhotoUris.preview(GalleryActivity.this, p.uri, Math.max(width, height)); }
                         catch (java.io.IOException | RuntimeException ignored) { /* Keep the available thumbnail. */ }
                     }
                     Bitmap bitmap = preview;

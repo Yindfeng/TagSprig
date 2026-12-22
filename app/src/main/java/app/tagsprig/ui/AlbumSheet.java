@@ -1,4 +1,4 @@
-package app.tagsprig;
+package app.tagsprig.ui;
 
 import android.app.Activity;
 import android.app.Dialog;
@@ -12,15 +12,16 @@ import java.time.LocalTime;
 import java.time.YearMonth;
 import java.util.Locale;
 import java.util.function.Consumer;
+import app.tagsprig.R;
 
 /** A rounded, scrollable action sheet that also fits short landscape windows. */
-final class AlbumSheet {
+public final class AlbumSheet {
     private final AlbumUi ui;
     private final Dialog dialog;
     private final LinearLayout page;
     private LinearLayout group;
 
-    AlbumSheet(Activity host, String title) {
+    public AlbumSheet(Activity host, String title) {
         ui = new AlbumUi(host);
         dialog = new Dialog(host);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -38,7 +39,7 @@ final class AlbumSheet {
         group();
     }
 
-    void group() {
+    public void group() {
         ui.gap(page, 14);
         group = ui.column();
         group.setBackground(ui.bg(Color.WHITE, 18));
@@ -46,7 +47,7 @@ final class AlbumSheet {
         page.addView(group);
     }
 
-    void add(View view) {
+    public void add(View view) {
         if (group.getChildCount() > 0) {
             View divider = new View(ui.context);
             divider.setBackgroundColor(ui.context.getColor(R.color.divider));
@@ -57,7 +58,7 @@ final class AlbumSheet {
         group.addView(view, -1, -2);
     }
 
-    void action(String text, int icon, Runnable callback) {
+    public void action(String text, int icon, Runnable callback) {
         TextView item = ui.text(text, 16, false);
         item.setGravity(Gravity.CENTER_VERTICAL);
         item.setMinHeight(ui.dp(51));
@@ -72,7 +73,7 @@ final class AlbumSheet {
         add(item);
     }
 
-    void show(String done, Runnable callback) {
+    public void show(String done, Runnable callback) {
         ui.gap(page, 14);
         page.addView(ui.button(done, callback != null, () -> {
             dialog.dismiss();
@@ -105,7 +106,7 @@ final class AlbumSheet {
         return picker;
     }
 
-    void pickDate(LocalDate date, Consumer<LocalDate> accept) {
+    public void pickDate(LocalDate date, Consumer<LocalDate> accept) {
         LinearLayout row = new LinearLayout(ui.context);
         NumberPicker year = wheel(row, 1900, 2100, date.getYear(), "年");
         NumberPicker month = wheel(row, 1, 12, date.getMonthValue(), "月");
@@ -118,7 +119,7 @@ final class AlbumSheet {
         show("完成", () -> accept.accept(LocalDate.of(year.getValue(), month.getValue(), day.getValue())));
     }
 
-    void pickTime(LocalTime time, Consumer<LocalTime> save, Runnable remove) {
+    public void pickTime(LocalTime time, Consumer<LocalTime> save, Runnable remove) {
         LinearLayout row = new LinearLayout(ui.context);
         NumberPicker hour = wheel(row, 0, 23, time.getHour(), " 时");
         NumberPicker minute = wheel(row, 0, 59, time.getMinute(), " 分");

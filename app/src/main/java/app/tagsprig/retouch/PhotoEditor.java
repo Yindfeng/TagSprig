@@ -1,10 +1,11 @@
-package app.tagsprig;
+package app.tagsprig.retouch;
 
 import android.content.*;
 import android.content.pm.*;
 import android.net.Uri;
 import android.webkit.MimeTypeMap;
 import java.util.*;
+import app.tagsprig.media.PhotoUris;
 
 final class PhotoEditor {
     static final String[] ACTIONS = {Intent.ACTION_EDIT, Intent.ACTION_SEND, Intent.ACTION_VIEW};
@@ -80,7 +81,7 @@ final class PhotoEditor {
     static String imageType(Context c, Uri uri) {
         String mime = c.getContentResolver().getType(uri);
         if (mime != null && mime.startsWith("image/") && !mime.equals("image/*")) return mime.toLowerCase(Locale.ROOT);
-        String name = RetouchImages.name(c.getContentResolver(), uri, "");
+        String name = PhotoUris.name(c.getContentResolver(), uri, "");
         int dot = name.lastIndexOf('.');
         return dot < 0 ? null : MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substring(dot + 1).toLowerCase(Locale.ROOT));
     }

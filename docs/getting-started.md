@@ -36,7 +36,7 @@ Windows x64 桌面预览版和 Android 版分别保存数据。已有便携包�
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\windows\Build.ps1 -Zip
-dotnet run --project windows/tests/PhotoLibrary.Tests.csproj -c Release
+dotnet run --project windows/tests/Library/PhotoLibrary.Tests.csproj -c Release
 dotnet run --project windows/tests/State/LibraryState.Tests.csproj -c Release
 ```
 
@@ -100,6 +100,8 @@ dotnet run --project windows/tests/State/LibraryState.Tests.csproj -c Release
 
 ## 在 Windows 上继续开发
 
+[目录与架构](../AGENTS.md#目录与架构)列出各功能对应的代码、测试和构建产物。改动文件位置时，一起核对项目文件、测试引用和网页链接。
+
 将仓库放在 D 盘。首次切换到项目环境时，保存工作并退出已打开的 Android Studio，再双击仓库根目录的 `TagSprig.cmd`。之后从这里打开项目即可。若 IDE 安装在自定义位置，可用 `TAGSPRIG_STUDIO_EXE` 指定 `studio64.exe` 的完整路径。
 
 命令行构建可直接运行下方的 Gradle 命令。使用模拟器、ADB 或测试脚本时，先运行 `.\TagSprig.cmd shell`。在打开的 PowerShell 里，`$env:GRADLE_USER_HOME`、`$env:ANDROID_AVD_HOME` 和 `$env:TEMP` 分别指向 `D:\Android\TagSprig` 下的 `Gradle`、`AVD` 和 `Temp`。用 `emulator -list-avds` 查看可用设备。首次使用的机器可在此项目启动的 Device Manager 中创建模拟器。没有 D 盘的电脑沿用本机开发环境。
@@ -112,4 +114,3 @@ Gradle JDK 选 17，通过 SDK Manager 安装 Android SDK Platform 35 和 Androi
 ```
 
 调试 APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。在 Android Studio 的 **Git → Log** 中选择功能分支，即可查看对应提交与文件改动。
-

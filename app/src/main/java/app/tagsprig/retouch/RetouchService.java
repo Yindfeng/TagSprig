@@ -1,4 +1,4 @@
-package app.tagsprig;
+package app.tagsprig.retouch;
 
 import android.app.*;
 import android.content.*;
@@ -16,6 +16,10 @@ import android.view.*;
 import android.widget.*;
 import java.util.*;
 import java.util.concurrent.*;
+import app.tagsprig.R;
+import app.tagsprig.media.PhotoUris;
+import app.tagsprig.ui.AlbumPalette;
+import app.tagsprig.ui.AlbumUi;
 
 public class RetouchService extends Service {
     static final String CHANGED = "app.tagsprig.edit.SESSION_CHANGED";
@@ -77,7 +81,7 @@ public class RetouchService extends Service {
             foreground();
             reference = i.getData();
             batch = i.getParcelableArrayListExtra("batch");
-            if (!Settings.canDrawOverlays(this) || !RetouchImages.validBatch(batch, reference)) {
+            if (!Settings.canDrawOverlays(this) || !RetouchSelection.validBatch(batch, reference)) {
                 stopSelf(); return START_NOT_STICKY;
             }
             buildWindows();
@@ -229,13 +233,13 @@ public class RetouchService extends Service {
         if (next.equals(reference)) return;
         load.execute(() -> {
             try {
-                Bitmap image = RetouchImages.preview(this, next, 900);
+                Bitmap image = PhotoUris.preview(this, next, 900);
                 main.post(() -> {
                     if (destroyed || request != referenceRequest) return;
                     reference = next;
                     currentReference = next;
                     displayReference(image);
-                    RetouchImages.remember(this, reference, batch);
+                    RetouchSelection.remember(this, reference, batch);
                     notifyActivity();
                 });
             } catch (Exception e) {
@@ -249,7 +253,7 @@ public class RetouchService extends Service {
     private void loadImages() {
         load.execute(() -> {
             try {
-                Bitmap image = RetouchImages.preview(this, reference, 900);
+                Bitmap image = PhotoUris.preview(this, reference, 900);
                 main.post(() -> {
                     if (!destroyed) displayReference(image);
                 });
@@ -260,9 +264,9 @@ public class RetouchService extends Service {
             for (int n = 0; n < batch.size() && !Thread.currentThread().isInterrupted(); n++) {
                 final int index = n;
                 Uri uri = batch.get(n);
-                String name = RetouchImages.name(getContentResolver(), uri, "待修图 " + (n + 1));
+                String name = PhotoUris.name(getContentResolver(), uri, "待修图 " + (n + 1));
                 Bitmap bmp = null;
-                try { bmp = RetouchImages.preview(this, uri, 240); }
+                try { bmp = PhotoUris.preview(this, uri, 240); }
                 catch (Exception ignored) { }
                 final Bitmap thumb = bmp;
                 main.post(() -> {

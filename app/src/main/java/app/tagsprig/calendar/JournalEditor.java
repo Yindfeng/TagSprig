@@ -1,4 +1,4 @@
-package app.tagsprig;
+package app.tagsprig.calendar;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -13,6 +13,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.concurrent.Executor;
+import app.tagsprig.R;
+import app.tagsprig.ui.AlbumUi;
 
 /** The editor always keeps the date it opened on, even across a midnight refresh. */
 final class JournalEditor {

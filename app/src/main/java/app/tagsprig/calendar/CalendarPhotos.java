@@ -1,4 +1,4 @@
-package app.tagsprig;
+package app.tagsprig.calendar;
 
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.time.MonthDay;
 import java.util.ArrayList;
 import java.util.List;
+import app.tagsprig.media.PhotoUris;
 
 /** A date is a local calendar day, independent of the image's EXIF time and timezone. */
 final class CalendarPhotos {
@@ -80,7 +81,7 @@ final class CalendarPhotos {
     // All reads and writes are serialized on the calendar worker. A failed replacement
     // must leave the previous day's image intact, even when storage runs out.
     void put(LocalDate day, Uri source) throws IOException {
-        Bitmap image = RetouchImages.preview(context, source, 1440);
+        Bitmap image = PhotoUris.preview(context, source, 1440);
         AtomicFile destination = new AtomicFile(file(day));
         FileOutputStream stream = destination.startWrite();
         try {

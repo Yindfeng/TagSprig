@@ -36,7 +36,8 @@ try {
     }
     & dotnet publish .\windows\TagSprig.csproj -c Release -r win-x64 --self-contained true -o $output
     if ($LASTEXITCODE -ne 0) { throw 'TagSprig for Windows failed to build.' }
-    foreach ($file in 'TagSprig.exe', 'Notices\LICENSE') {
+    foreach ($file in 'TagSprig.exe', 'Notices\LICENSE', 'Notices\Apache-2.0.txt',
+            'Notices\THIRD_PARTY.md', 'Samples\credits.md') {
         if (-not (Test-Path -LiteralPath (Join-Path $output $file) -PathType Leaf)) {
             throw "Missing required output: $file"
         }

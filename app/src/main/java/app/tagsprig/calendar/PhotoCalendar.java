@@ -1,4 +1,4 @@
-package app.tagsprig;
+package app.tagsprig.calendar;
 
 import android.animation.ValueAnimator;
 import android.app.Activity;
@@ -33,19 +33,23 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import app.tagsprig.CalendarReminders;
+import app.tagsprig.R;
+import app.tagsprig.ui.AlbumSheet;
+import app.tagsprig.ui.AlbumUi;
 
 /** One local print per day. This page never queries the device gallery. */
-final class PhotoCalendar {
-    final ScrollView view;
-    final TextView reminder;
-    static final int NOTIFICATIONS = 52;
+public final class PhotoCalendar {
+    public final ScrollView view;
+    public final TextView reminder;
+    public static final int NOTIFICATIONS = 52;
     private final SharedPreferences hearts;
     private final Map<LocalDate, CalendarDay> labels = new HashMap<>();
     private final HorizontalScrollView memories;
     private LocalDate reminderDay;
     private LocalTime reminderTime;
     private volatile int coverVersion;
-    static final int PICK = 51;
+    public static final int PICK = 51;
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("M月d日  E", Locale.CHINA);
     private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("yyyy年 M月", Locale.CHINA);
@@ -72,7 +76,7 @@ final class PhotoCalendar {
     private boolean ready;
     private Bitmap large;
 
-    PhotoCalendar(Activity host, Bundle state) {
+    public PhotoCalendar(Activity host, Bundle state) {
         view = new CalendarScroll(host);
         view.setFillViewport(true);
         settle.setInterpolator(new DecelerateInterpolator());
@@ -193,7 +197,7 @@ final class PhotoCalendar {
         return row;
     }
 
-    boolean expandMonth() {
+    public boolean expandMonth() {
         if (!compact) return false;
         setCompact(false);
         return true;
@@ -322,7 +326,7 @@ final class PhotoCalendar {
         return button;
     }
 
-    void save(Bundle out) {
+    public void save(Bundle out) {
         editor.saveState(out);
         out.putBoolean("calendarWeek", compact);
         out.putLong("calendarDay", selected.toEpochDay());
@@ -333,9 +337,9 @@ final class PhotoCalendar {
         if (pending != null) out.putLong("pickDay", pending.toEpochDay());
     }
 
-    void today() { show(LocalDate.now()); }
+    public void today() { show(LocalDate.now()); }
 
-    void show(LocalDate day) {
+    public void show(LocalDate day) {
         compact = true;
         selected = day;
         view.smoothScrollTo(0, 0);
@@ -353,7 +357,7 @@ final class PhotoCalendar {
 
     private final Runnable midnight = this::refresh;
 
-    void suspend() {
+    public void suspend() {
         settle.cancel();
         ready = false;
         CalendarReminders.times(host).unregisterOnSharedPreferenceChangeListener(alarmChange);
@@ -371,7 +375,7 @@ final class PhotoCalendar {
         cover.removeAllViews();
     }
 
-    void refresh() {
+    public void refresh() {
         settle.cancel();
         CalendarReminders.times(host).registerOnSharedPreferenceChangeListener(alarmChange);
         main.removeCallbacks(midnight);
@@ -757,7 +761,7 @@ final class PhotoCalendar {
         });
     }
 
-    void finishReminder() {
+    public void finishReminder() {
         if (reminderDay == null) return;
         if (!CalendarReminders.enabled(host)) {
             Toast.makeText(host, "通知未开启，未设置提醒", Toast.LENGTH_SHORT).show();
@@ -799,7 +803,7 @@ final class PhotoCalendar {
         }
     }
 
-    void picked(Uri image) {
+    public void picked(Uri image) {
         LocalDate date = pending;
         pending = null;
         if (date != null && image != null && "content".equals(image.getScheme())) change(date, image);
@@ -832,7 +836,7 @@ final class PhotoCalendar {
         new AlbumSheet(host, "选择日期").pickDate(day, accept);
     }
 
-    void postFromGallery(Uri uri, LocalDate initial, Runnable openCalendar) {
+    public void postFromGallery(Uri uri, LocalDate initial, Runnable openCalendar) {
         datePicker(initial, day -> IO.execute(() -> {
             boolean replacing = store.contains(day);
             main.post(() -> {

@@ -1,4 +1,4 @@
-package app.tagsprig;
+package app.tagsprig.ui;
 
 import android.content.Context;
 import android.content.SharedPreferences;

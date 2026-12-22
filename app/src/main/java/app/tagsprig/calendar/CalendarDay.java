@@ -1,4 +1,4 @@
-package app.tagsprig;
+package app.tagsprig.calendar;
 
 import android.icu.util.Calendar;
 import android.icu.util.ChineseCalendar;

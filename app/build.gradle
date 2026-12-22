@@ -22,9 +22,7 @@ def notices = tasks.register('prepareNotices', Sync) {
     into layout.buildDirectory.dir('generated/licenseAssets')
     into('notices') {
         from rootProject.files('LICENSE', 'THIRD_PARTY.md')
-        from(rootProject.file('docs/media/aosp-audio-LICENSE.txt')) {
-            rename { 'Apache-2.0.txt' }
-        }
+        from rootProject.file('licenses/Apache-2.0.txt')
     }
 }
 android.sourceSets.main.assets.srcDir(notices)

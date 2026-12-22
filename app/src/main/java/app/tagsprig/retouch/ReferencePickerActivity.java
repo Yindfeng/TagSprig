@@ -1,4 +1,4 @@
-package app.tagsprig;
+package app.tagsprig.retouch;
 
 import android.app.Activity;
 import android.content.*;
@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Toast;
 import java.util.ArrayList;
+import app.tagsprig.media.PhotoUris;
 
 /** A separate transient task returns the user to the editor that was underneath the overlay. */
 public class ReferencePickerActivity extends Activity {
@@ -36,7 +37,7 @@ public class ReferencePickerActivity extends Activity {
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (request == 1 && result == RESULT_OK && sameSession()) {
-            ArrayList<Uri> selected = RetouchImages.selection(data);
+            ArrayList<Uri> selected = PhotoUris.selection(data);
             if (selected.size() == 1) {
                 Uri next = selected.get(0);
                 Intent change = new Intent(this, RetouchService.class).setAction(RetouchService.REPLACE_REFERENCE)

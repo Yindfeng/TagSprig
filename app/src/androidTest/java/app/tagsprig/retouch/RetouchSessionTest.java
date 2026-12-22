@@ -1,47 +1,53 @@
-package app.tagsprig;
+package app.tagsprig.retouch;
 
-import android.content.ClipData;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import androidx.test.platform.app.InstrumentationRegistry;
 import java.util.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class RetouchSessionTest {
     private Uri image(int id) { return Uri.parse("content://media/external/images/media/" + id); }
+    @Test public void sessionComponentsAreRegisteredAndPrivate() throws Exception {
+        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        PackageManager pm = app.getPackageManager();
+        assertFalse(pm.getActivityInfo(new ComponentName(app, RetouchActivity.class), 0).exported);
+        assertFalse(pm.getActivityInfo(new ComponentName(app, ReferencePickerActivity.class), 0).exported);
+        assertFalse(pm.getServiceInfo(new ComponentName(app, RetouchService.class), 0).exported);
+    }
+
     @Test public void batchIsDistinctAndSeparateFromReference() {
         ArrayList<Uri> batch = new ArrayList<>(Arrays.asList(image(2), image(3), image(4)));
-        assertTrue(RetouchImages.validBatch(batch, image(1)));
-        assertFalse(RetouchImages.validBatch(batch, image(2)));
+        assertTrue(RetouchSelection.validBatch(batch, image(1)));
+        assertFalse(RetouchSelection.validBatch(batch, image(2)));
         batch.remove(2);
-        assertTrue(RetouchImages.validBatch(batch, image(1)));
+        assertTrue(RetouchSelection.validBatch(batch, image(1)));
         batch.add(image(2));
-        assertFalse(RetouchImages.validBatch(batch, image(1)));
-        ClipData clip = ClipData.newRawUri("B", image(2));
-        clip.addItem(new ClipData.Item(image(3)));
-        Intent result = new Intent().setData(image(2));
-        result.setClipData(clip);
-        assertEquals(Arrays.asList(image(2), image(3)), RetouchImages.selection(result));
+        assertFalse(RetouchSelection.validBatch(batch, image(1)));
     }
     @Test public void queueAllowsOneThroughTen() {
         ArrayList<Uri> batch = new ArrayList<>();
-        assertFalse(RetouchImages.validBatch(batch, image(0)));
+        assertFalse(RetouchSelection.validBatch(batch, image(0)));
         for (int i = 1; i <= 10; i++) {
             batch.add(image(i));
-            assertTrue(RetouchImages.validBatch(batch, image(0)));
+            assertTrue(RetouchSelection.validBatch(batch, image(0)));
         }
         batch.add(image(11));
-        assertFalse(RetouchImages.validBatch(batch, image(0)));
+        assertFalse(RetouchSelection.validBatch(batch, image(0)));
     }
 
     @Test public void chooserShowsPreferredThenFrequentlyUsedAndGroupsApps() {
-        android.content.SharedPreferences prefs = androidx.test.platform.app.InstrumentationRegistry
+        android.content.SharedPreferences prefs = InstrumentationRegistry
                 .getInstrumentation().getContext().getSharedPreferences("chooser-test", 0);
         prefs.edit().clear().commit();
         ArrayList<PhotoEditor> routes = new ArrayList<>();
         for (String name : Arrays.asList("A", "B", "C", "D")) {
             for (String action : PhotoEditor.ACTIONS) {
-                routes.add(new PhotoEditor(new android.content.ComponentName(name, "Editor"), action, name));
+                routes.add(new PhotoEditor(new ComponentName(name, "Editor"), action, name));
             }
         }
         PhotoEditor preferred = routes.get(10), frequent = routes.get(5);
@@ -59,7 +65,7 @@ public class RetouchSessionTest {
     @Test public void onlySelectedPhotoGetsTemporaryReadAccess() {
         for (String action : PhotoEditor.ACTIONS) {
             Uri b = image(2);
-            android.content.ComponentName chosen = new android.content.ComponentName("example.editor", "example.editor.Canvas");
+            ComponentName chosen = new ComponentName("example.editor", "example.editor.Canvas");
             PhotoEditor editor = new PhotoEditor(chosen, action, "Editor");
             Intent send = editor.open(b, "image/jpeg");
             assertEquals(chosen, send.getComponent());

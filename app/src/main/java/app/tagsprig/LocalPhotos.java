@@ -13,6 +13,7 @@ import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import app.tagsprig.GalleryLibrary.Photo;
+import app.tagsprig.media.PhotoUris;
 
 /** Original bytes stay private. Moving between shelves only changes metadata. */
 final class LocalPhotos extends SQLiteOpenHelper {
@@ -85,7 +86,7 @@ final class LocalPhotos extends SQLiteOpenHelper {
             v.put("source", uri.toString());
             v.put("shelf", original == null ? ALBUM : PENDING);
             v.put("originKey", original == null ? null : original.identity);
-            v.put("name", original == null ? RetouchImages.name(resolver, uri, "导入的照片") : original.name);
+            v.put("name", original == null ? PhotoUris.name(resolver, uri, "导入的照片") : original.name);
             v.put("taken", original == null ? documentTime(resolver, uri, now) : original.time);
             v.put("changed", now);
             v.put("width", bounds.outWidth);

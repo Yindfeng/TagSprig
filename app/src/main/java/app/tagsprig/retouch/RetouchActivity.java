@@ -1,4 +1,4 @@
-package app.tagsprig;
+package app.tagsprig.retouch;
 
 import android.app.*;
 import android.content.*;
@@ -11,6 +11,10 @@ import android.widget.*;
 import androidx.core.content.ContextCompat;
 import java.util.*;
 import java.util.concurrent.*;
+import app.tagsprig.R;
+import app.tagsprig.media.PhotoUris;
+import app.tagsprig.ui.AlbumPalette;
+import app.tagsprig.ui.AlbumUi;
 
 public class RetouchActivity extends Activity {
     private static final int REF = 21, BATCH = 22;
@@ -32,7 +36,7 @@ public class RetouchActivity extends Activity {
             reference = state.getParcelable("reference");
             batch = state.getParcelableArrayList("batch");
         } else {
-            ArrayList<Uri> saved = RetouchImages.lastSelection(this);
+            ArrayList<Uri> saved = RetouchSelection.lastSelection(this);
             if (!saved.isEmpty()) { reference = saved.remove(0); batch = saved; }
         }
         ContextCompat.registerReceiver(this, changes, new IntentFilter(RetouchService.CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED);
@@ -89,7 +93,7 @@ public class RetouchActivity extends Activity {
                 reference = null;
                 batch.clear();
                 thumbnails.clear();
-                RetouchImages.remember(this, null, batch);
+                RetouchSelection.remember(this, null, batch);
                 render();
             });
             clear.setContentDescription("清空这组选图");
@@ -138,7 +142,7 @@ public class RetouchActivity extends Activity {
                 body.addView(strip);
             }
         }
-        if (active || RetouchImages.validBatch(batch, reference)) {
+        if (active || RetouchSelection.validBatch(batch, reference)) {
             ui.gap(body, 34);
             Button action = active ? ui.button("结束会话", true, () -> stopService(new Intent(this, RetouchService.class)))
                     : ui.button("开始会话", true, this::begin);
@@ -210,7 +214,7 @@ public class RetouchActivity extends Activity {
             int size = uri.equals(reference) ? 1200 : 400;
             loader.execute(() -> {
                 try {
-                    Bitmap image = RetouchImages.preview(this, uri, size);
+                    Bitmap image = PhotoUris.preview(this, uri, size);
                     runOnUiThread(() -> {
                         if (isDestroyed() || (!uri.equals(reference) && !batch.contains(uri))) return;
                         thumbnails.put(uri, image);
@@ -233,18 +237,18 @@ public class RetouchActivity extends Activity {
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (result != RESULT_OK || (request != REF && request != BATCH)) return;
-        ArrayList<Uri> chosen = RetouchImages.selection(data);
+        ArrayList<Uri> chosen = PhotoUris.selection(data);
         if (chosen.isEmpty()) return;
         if (request == REF && !batch.contains(chosen.get(0))) reference = chosen.get(0);
-        else if (request == BATCH && RetouchImages.validBatch(chosen, reference)) batch = chosen;
+        else if (request == BATCH && RetouchSelection.validBatch(chosen, reference)) batch = chosen;
         else { toast("请将参考图与 1～10 张不同的待修图分开选择"); return; }
-        RetouchImages.remember(this, reference, batch);
+        RetouchSelection.remember(this, reference, batch);
         thumbnails.keySet().removeIf(uri -> !uri.equals(reference) && !batch.contains(uri));
         render();
     }
 
     private void begin() {
-        if (!RetouchImages.validBatch(batch, reference)) return;
+        if (!RetouchSelection.validBatch(batch, reference)) return;
         if (!Settings.canDrawOverlays(this)) {
             new AlertDialog.Builder(this).setTitle("允许显示参考图和边缘把手")
                     .setMessage("在系统设置中为 TagSprig 开启「显示在其他应用上层」，返回后点「开始会话」。")
