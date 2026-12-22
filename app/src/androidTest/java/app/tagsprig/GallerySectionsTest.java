@@ -1,6 +1,8 @@
 package app.tagsprig;
 
 import android.content.*;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.MediaStore;
@@ -12,6 +14,19 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class GallerySectionsTest {
+    @Test public void galleryIsTheOnlyLauncherAndDoesNotRequestCameraAccess() throws Exception {
+        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        assertEquals("app.tagsprig", app.getPackageName());
+        PackageManager pm = app.getPackageManager();
+        Intent launcher = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                .setPackage(app.getPackageName());
+        List<ResolveInfo> entries = pm.queryIntentActivities(launcher, 0);
+        assertEquals(1, entries.size());
+        assertEquals(GalleryActivity.class.getName(), entries.get(0).activityInfo.name);
+        String[] permissions = pm.getPackageInfo(app.getPackageName(), PackageManager.GET_PERMISSIONS).requestedPermissions;
+        assertFalse(java.util.Arrays.asList(permissions).contains(android.Manifest.permission.CAMERA));
+    }
+
     @Test public void unavailableOriginalHasAViewableRecoveryCopyWithoutConfirmingDeletion() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         LocalPhotos store = LocalPhotos.get(context);

@@ -1,5 +1,6 @@
 package app.tagsprig;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
@@ -15,13 +16,17 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.*;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -54,7 +59,11 @@ final class PhotoCalendar {
     private final JournalEditor editor;
     private boolean compact;
     private final LinearLayout dates;
-    private final FrameLayout cover;
+    private final FrameLayout cover, calendarWindow, handle;
+    private final List<View> adjacentDays = new ArrayList<>();
+    private final ValueAnimator settle = new ValueAnimator();
+    private int rowHeight, selectedRow, detailHeight;
+    private float expansion;
     private final Map<LocalDate, Bitmap> photos = new HashMap<>();
     private final Map<LocalDate, FrameLayout> cells = new HashMap<>();
     private final int muted;
@@ -64,7 +73,10 @@ final class PhotoCalendar {
     private Bitmap large;
 
     PhotoCalendar(Activity host, Bundle state) {
-        view = new ScrollView(host);
+        view = new CalendarScroll(host);
+        view.setFillViewport(true);
+        settle.setInterpolator(new DecelerateInterpolator());
+        settle.addUpdateListener(a -> renderExpansion((float) a.getAnimatedValue()));
         hearts = host.getSharedPreferences("calendar-hearts", 0);
         this.host = host;
         ui = new AlbumUi(host);
@@ -118,17 +130,15 @@ final class PhotoCalendar {
         }
         page.addView(week);
         dates = ui.column();
-        page.addView(dates);
+        calendarWindow = new FrameLayout(host);
+        calendarWindow.addView(dates, -1, -2);
+        page.addView(calendarWindow, -1, -2);
         toggle = new ImageButton(host);
         toggle.setImageResource(R.drawable.ic_back);
         toggle.setColorFilter(muted);
         toggle.setBackgroundColor(Color.TRANSPARENT);
-        toggle.setOnClickListener(v -> {
-            compact = !compact;
-            refresh();
-            view.scrollTo(0, 0);
-        });
-        FrameLayout handle = new FrameLayout(host);
+        toggle.setOnClickListener(v -> setCompact(!compact));
+        handle = new FrameLayout(host);
         handle.addView(toggle, new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.CENTER));
         handle.setOnClickListener(v -> toggle.performClick());
         page.addView(handle, -1, dp(42));
@@ -185,8 +195,106 @@ final class PhotoCalendar {
 
     boolean expandMonth() {
         if (!compact) return false;
-        toggle.performClick();
+        setCompact(false);
         return true;
+    }
+
+    private void updateControls() {
+        toggle.setContentDescription(compact ? "展开整月" : "收起为一周");
+        previous.setContentDescription(compact ? "上一周" : "上个月");
+        next.setContentDescription(compact ? "下一周" : "下个月");
+    }
+
+    private void setCompact(boolean week) {
+        compact = week;
+        updateControls();
+        view.scrollTo(0, 0);
+        if (!ready) return;
+        settle.cancel();
+        float target = week ? 0f : 1f;
+        if (expansion == target) return;
+        settle.setFloatValues(expansion, target);
+        settle.setDuration(100 + Math.round(140 * Math.abs(target - expansion)));
+        settle.start();
+    }
+
+    // Keep the selected week in view. The grid is laid out once at its full height.
+    private void renderExpansion(float fraction) {
+        expansion = fraction;
+        int rows = dates.getChildCount();
+        if (rows == 0) return;
+        int height = rowHeight + Math.round((rows - 1) * rowHeight * fraction);
+        calendarWindow.getLayoutParams().height = height;
+        dates.setTranslationY(-Math.round(selectedRow * rowHeight * (1f - fraction)));
+        for (int i = 0; i < rows; i++) {
+            dates.getChildAt(i).setVisibility(fraction > 0 || i == selectedRow ? View.VISIBLE : View.INVISIBLE);
+        }
+        for (View cell : adjacentDays) {
+            cell.setVisibility(fraction == 1 ? View.INVISIBLE : View.VISIBLE);
+            cell.setAlpha(1f - fraction);
+        }
+        toggle.setRotation(-90f + 180f * fraction);
+        cover.getLayoutParams().height = Math.round(detailHeight + (dp(110) - detailHeight) * fraction);
+        calendarWindow.requestLayout();
+        cover.requestLayout();
+    }
+
+    /** Pass taps, horizontal carousels and ordinary content scrolling to their original views. */
+    private final class CalendarScroll extends ScrollView {
+        private final int slop;
+        private float startX, startY, startFraction;
+        private boolean tracking, claimed, dragging;
+
+        CalendarScroll(Activity host) {
+            super(host);
+            slop = ViewConfiguration.get(host).getScaledTouchSlop();
+        }
+
+        @Override public boolean dispatchTouchEvent(MotionEvent event) {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                startX = event.getX();
+                startY = event.getY();
+                tracking = ready && getScrollY() == 0 && (compact || startY <= handle.getBottom());
+                claimed = dragging = false;
+            }
+            float dx = event.getX() - startX;
+            float dy = event.getY() - startY;
+            if (!ready || action == MotionEvent.ACTION_POINTER_DOWN) {
+                tracking = false;
+                if (dragging && ready) setCompact(compact);
+                dragging = false;
+            }
+            if (tracking && action == MotionEvent.ACTION_MOVE && Math.max(Math.abs(dx), Math.abs(dy)) > slop) {
+                tracking = false;
+                boolean vertical = Math.abs(dy) > Math.abs(dx) * 1.2f;
+                dragging = vertical && (compact ? dy > 0 : dy < 0);
+                // Drags that cannot scroll the grid should never turn into a tap on a date.
+                boolean scroll = vertical && canScrollVertically(dy < 0 ? 1 : -1);
+                claimed = dragging || (startY <= handle.getBottom() && !scroll);
+                if (claimed) {
+                    MotionEvent cancel = MotionEvent.obtain(event);
+                    cancel.setAction(MotionEvent.ACTION_CANCEL);
+                    super.dispatchTouchEvent(cancel);
+                    cancel.recycle();
+                    if (dragging) {
+                        settle.cancel();
+                        startFraction = expansion;
+                    }
+                }
+            }
+            if (!claimed) return super.dispatchTouchEvent(event);
+            if (dragging && action == MotionEvent.ACTION_MOVE) {
+                int travel = rowHeight * (dates.getChildCount() - 1);
+                renderExpansion(Math.max(0f, Math.min(1f, startFraction + dy / travel)));
+            }
+            if (dragging && (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL)) {
+                boolean change = action == MotionEvent.ACTION_UP && (compact ? dy : -dy) >= dp(36);
+                setCompact(change ? !compact : compact);
+                dragging = false;
+            }
+            return true;
+        }
     }
 
     private int dp(int n) { return ui.dp(n); }
@@ -246,6 +354,7 @@ final class PhotoCalendar {
     private final Runnable midnight = this::refresh;
 
     void suspend() {
+        settle.cancel();
         ready = false;
         CalendarReminders.times(host).unregisterOnSharedPreferenceChangeListener(alarmChange);
         main.removeCallbacks(midnight);
@@ -255,6 +364,7 @@ final class PhotoCalendar {
         photos.clear();
         entries.clear();
         excerpt.setText("");
+        adjacentDays.clear();
         cells.clear();
         large = null;
         dates.removeAllViews();
@@ -262,6 +372,7 @@ final class PhotoCalendar {
     }
 
     void refresh() {
+        settle.cancel();
         CalendarReminders.times(host).registerOnSharedPreferenceChangeListener(alarmChange);
         main.removeCallbacks(midnight);
         long tomorrow = CalendarReminders.trigger(LocalDate.now().plusDays(1), LocalTime.MIDNIGHT);
@@ -272,18 +383,16 @@ final class PhotoCalendar {
         YearMonth month = YearMonth.from(selected);
         updateBell();
         heading.setText(MONTH.format(selected));
-        toggle.setRotation(compact ? -90 : 90);
-        toggle.setContentDescription(compact ? "展开整月" : "收起为一周");
-        previous.setContentDescription(compact ? "上一周" : "上个月");
-        next.setContentDescription(compact ? "下一周" : "下个月");
-        LocalDate first = compact ? selected.minusDays(selected.getDayOfWeek().getValue() - 1) : month.atDay(1);
-        int length = compact ? 7 : month.lengthOfMonth();
+        updateControls();
+        // Build complete weeks so expanding and collapsing never require another disk read.
+        LocalDate first = month.atDay(1).minusDays(firstColumn(month));
+        int rows = (firstColumn(month) + month.lengthOfMonth() + 6) / 7;
         heading.setContentDescription(heading.getText() + "，跳转日期");
         IO.execute(() -> {
             Map<LocalDate, CalendarDay> details = new HashMap<>();
             Map<LocalDate, Bitmap> result = new HashMap<>();
             Map<LocalDate, String> notes = new HashMap<>();
-            for (int d = 0; d < length; d++) {
+            for (int d = 0; d < rows * 7; d++) {
                 if (generation != ticket) return;
                 LocalDate date = first.plusDays(d);
                 details.put(date, new CalendarDay(date));
@@ -306,7 +415,7 @@ final class PhotoCalendar {
                 entries.clear();
                 entries.putAll(notes);
                 ready = true;
-                buildDates(first, length, compact ? 0 : firstColumn(month));
+                buildDates(first, rows, month);
                 editor.restore(selected, entries.getOrDefault(selected, ""));
             });
         });
@@ -316,44 +425,44 @@ final class PhotoCalendar {
         return month.atDay(1).getDayOfWeek().getValue() - 1;
     }
 
-    private void buildDates(LocalDate first, int length, int start) {
+    private void buildDates(LocalDate first, int rows, YearMonth month) {
         dates.removeAllViews();
         cells.clear();
-        int rows = (start + length + 6) / 7;
-        int size = Math.min(74, Math.max(50, (host.getResources().getConfiguration().screenWidthDp - 28) / 7 + 6));
+        adjacentDays.clear();
+        int width = host.getResources().getConfiguration().screenWidthDp;
+        rowHeight = dp(Math.min(74, Math.max(50, (width - 28) / 7 + 6)));
+        dates.getLayoutParams().height = rows * rowHeight;
         for (int r = 0; r < rows; r++) {
             LinearLayout week = row();
-            dates.addView(week, -1, dp(size));
+            dates.addView(week, -1, rowHeight);
             for (int c = 0; c < 7; c++) {
-                int n = r * 7 + c - start + 1;
+                LocalDate day = first.plusDays(r * 7L + c);
                 LinearLayout.LayoutParams slot = new LinearLayout.LayoutParams(0, -1, 1);
-                if (n < 1 || n > length) {
+                if (day.getYear() > 2100) {
                     week.addView(new Space(host), slot);
                     continue;
                 }
-                LocalDate day = first.plusDays(n - 1);
-                if (day.getYear() > 2100) { week.addView(new Space(host), slot); continue; }
                 FrameLayout cell = new FrameLayout(host);
                 cells.put(day, cell);
+                if (!month.equals(YearMonth.from(day))) adjacentDays.add(cell);
                 week.addView(cell, slot);
                 drawDay(day);
                 cell.setOnClickListener(v -> {
                     if (!ready) return;
-                    if (!compact) {
+                    if (!month.equals(YearMonth.from(day))) {
                         show(day);
                         return;
                     }
                     LocalDate old = selected;
                     selected = day;
-                    heading.setText(MONTH.format(day));
-                    heading.setContentDescription(heading.getText() + "，跳转日期");
                     drawDay(old);
                     drawDay(day);
                     updateCover();
-                    view.smoothScrollTo(0, 0);
+                    setCompact(true);
                 });
             }
         }
+        expansion = compact ? 0f : 1f;
         updateCover();
     }
 
@@ -457,14 +566,15 @@ final class PhotoCalendar {
         int height = host.getResources().getConfiguration().screenHeightDp;
         // Keep the journal within reach on compact phones and large display scales.
         int photoHeight = Math.max(128, Math.min(Math.min(360, height / 3), height - 550));
-        int cardHeight = !compact ? 110 : image != null ? photoHeight : Math.min(166, photoHeight);
-        cover.getLayoutParams().height = dp(cardHeight);
+        detailHeight = dp(image != null ? photoHeight : Math.min(166, photoHeight));
+        selectedRow = (firstColumn(YearMonth.from(day)) + day.getDayOfMonth() - 1) / 7;
+        renderExpansion(expansion);
         cover.setOnLongClickListener(null);
         cover.setLongClickable(false);
         if (image == null) {
             ImageView art = new ImageView(host);
             art.setImageResource(R.drawable.calendar_print);
-            FrameLayout.LayoutParams print = new FrameLayout.LayoutParams(dp(compact ? 130 : 94), -1, Gravity.END);
+            FrameLayout.LayoutParams print = new FrameLayout.LayoutParams(dp(114), -1, Gravity.END);
             print.rightMargin = dp(18);
             cover.addView(art, print);
             boolean lost = photos.containsKey(day);

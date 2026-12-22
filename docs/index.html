@@ -5,27 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111921">
   <title>TagSprig · 安卓相册整理助手</title>
-  <meta name="description" content="在河口湖试试旧照重拍，给日历贴一张照片，修图时把参考图留在手边。">
+  <meta name="description" content="给日历贴一张照片，修图时把参考图留在手边。">
   <link rel="icon" type="image/webp" href="showcase/bird.webp">
-  <link rel="stylesheet" href="showcase/site.css?v=7">
+  <link rel="stylesheet" href="showcase/site.css?v=8">
   <script defer src="showcase/captions.js?v=6"></script>
-  <script defer src="showcase/site.js?v=7"></script>
+  <script defer src="showcase/site.js?v=8"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
-    <symbol id="play" viewBox="0 0 24 24"><path d="M6.5 4v16l13-8z" fill="currentColor"/></symbol>
-    <symbol id="move" viewBox="0 0 24 24"><path d="m9 8-4 4 4 4m6-8 4 4-4 4"/></symbol>
-    <symbol id="focus" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3.5"/></symbol>
+    <symbol id="album" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-6 4 5"/></symbol>
   </svg>
-  <main class="stage" data-scene="compare">
+  <main class="stage" data-scene="journal">
     <div class="landscape" aria-hidden="true">
-      <img class="day" src="showcase/day.webp" fetchpriority="high" alt="">
-      <div class="before"><img class="dawn" src="showcase/dawn.webp" fetchpriority="high" alt=""></div>
-      <img class="paper" src="showcase/garden.webp" fetchpriority="low" alt="">
+      <img class="paper" src="showcase/day.webp" fetchpriority="high" alt="">
     </div>
     <header>
       <a class="brand" href="./"><img src="showcase/bird.webp" width="42" height="42" alt="">TagSprig</a>
@@ -50,35 +45,24 @@
 
     <div class="content">
       <section class="intro">
-        <div class="eyebrow"><svg><use href="#focus"/></svg><span data-text="preview">Android 开发版体验</span></div>
+        <div class="eyebrow"><svg><use href="#album"/></svg><span data-text="preview">Android 开发版体验</span></div>
         <div aria-live="polite" aria-atomic="true">
-          <h1>同一座山，<br>两种天色。</h1>
-          <p class="summary">拖动分界线，对照上一次的风景。</p>
-        </div>
-        <div class="actions">
-          <a class="watch" href="#demo" data-start="0">
-            <span class="play"><svg><use href="#play"/></svg></span>
-            <span data-text="watch">观看短片</span><time datetime="PT40S">00:40</time>
-          </a>
+          <h1>这一天，<br>留一张。</h1>
+          <p class="summary">点日期贴照片，下滑展开整月。</p>
         </div>
       </section>
       <div class="tools">
-        <section class="camera" hidden>
-          <div class="frame" aria-hidden="true"></div>
-          <div class="exposure glass">
-            <label for="opacity" data-text="opacity">旧照透明度</label><output for="opacity">45%</output>
-            <input id="opacity" type="range" value="45">
-          </div>
-          <button class="shutter" data-label="capture"></button>
-        </section>
-        <section class="calendar" hidden>
+        <section class="calendar">
           <div class="month"><strong></strong><button class="past"></button></div>
+          <div class="period">
+            <div class="week"></div>
+            <div class="dates" id="dates"></div>
+            <button class="fold" aria-controls="dates" aria-expanded="true"><svg><use href="#down"/></svg></button>
+          </div>
           <div class="memory">
             <img src="showcase/day.webp" alt="">
             <span></span>
           </div>
-          <div class="week"></div>
-          <div class="dates"></div>
           <div class="stickers"><span data-text="stick">贴照片</span></div>
         </section>
         <section class="studio" hidden>
@@ -91,28 +75,9 @@
       </div>
     </div>
 
-    <div class="comparison">
-      <div class="divider" aria-hidden="true">
-        <div class="handle"><span data-text="before">旧照</span><svg><use href="#move"/></svg><span data-text="after">新照</span></div>
-      </div>
-      <input type="range" min="0" max="100" step="0.1" value="62" data-label="compare">
-    </div>
-
-    <div class="location">
-      <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>
-      <span data-text="place">日本 · 河口湖</span>
-    </div>
     <div class="rail">
       <div class="choices" role="group" data-label="features">
-        <button data-scene="compare" aria-pressed="true">
-          <span class="thumb split"><img src="showcase/dawn.webp" alt=""><img src="showcase/day.webp" alt=""></span>
-          <span data-text="compare">旧照重拍</span>
-        </button>
-        <button data-scene="overlay" aria-pressed="false">
-          <span class="thumb"><img src="showcase/lake.webp" alt=""><svg><use href="#focus"/></svg></span>
-          <span data-text="overlay">取景叠图</span>
-        </button>
-        <button data-scene="journal" aria-pressed="false">
+        <button data-scene="journal" aria-pressed="true">
           <span class="thumb"><img src="showcase/path.webp" fetchpriority="low" alt=""></span>
           <span data-text="journal">照片日历</span>
         </button>
@@ -121,10 +86,6 @@
           <span data-text="edit">悬浮修图</span>
         </button>
       </div>
-      <div class="arrows">
-        <button data-label="prev"><svg><use href="#arrow"/></svg></button>
-        <button data-label="next"><svg><use href="#arrow"/></svg></button>
-      </div>
     </div>
   </main>
 
@@ -132,13 +93,14 @@
     <span>© <a href="https://github.com/Yindfeng/TagSprig">Yindfeng</a> · <a href="https://github.com/Yindfeng/TagSprig/blob/codex/quick-reference/LICENSE" data-text="license">代码 MIT</a></span>
     <a href="https://github.com/Yindfeng/TagSprig/blob/codex/quick-reference/docs/getting-started.md" data-text="guide">使用指南</a>
     <a href="https://github.com/Yindfeng/TagSprig/blob/codex/quick-reference/docs/media/credits.md" data-text="credits">素材来源</a>
+    <a href="#demo" data-start="0" data-text="archive">旧版短片 · 6627f13</a>
     <small lang="en">Android is a trademark of Google LLC.</small>
   </footer>
 
-  <noscript><video id="demo" controls playsinline preload="none" src="media/TagSprig-revisit.mp4?v=6"></video></noscript>
+  <noscript><p>旧版短片（6627f13），旧照重拍已移除。</p><video id="demo" controls playsinline preload="none" src="media/TagSprig-revisit.mp4?v=6"></video></noscript>
   <dialog class="film" aria-labelledby="demo-title">
     <div class="player-bar">
-      <strong id="demo-title" data-text="demo">TagSprig · 开发版演示</strong>
+      <strong id="demo-title" data-text="demo">旧版短片（6627f13）· 旧照重拍已移除</strong>
       <button data-label="close"><svg><use href="#close"/></svg></button>
     </div>
     <video controls controlslist="nodownload" playsinline preload="none" aria-labelledby="demo-title"></video>
@@ -147,8 +109,6 @@
     <div class="chapters">
       <a href="#demo/zh/9" data-start="9" data-text="journal">照片日历</a>
       <a href="#demo/zh/14" data-start="14" data-text="past">往年今天</a>
-      <a href="#demo/zh/18" data-start="18" data-text="overlay">取景叠图</a>
-      <a href="#demo/zh/23" data-start="23" data-text="compare">旧照重拍</a>
       <a href="#demo/zh/28" data-start="28" data-text="edit">悬浮修图</a>
     </div>
   </dialog>
@@ -157,9 +117,9 @@
       <strong class="brand" id="app-title"><img src="showcase/bird.webp" width="38" height="38" alt="">TagSprig</strong>
       <button data-label="close"><svg><use href="#close"/></svg></button>
     </div>
-    <p data-text="version">本页用示例照片模拟开发版操作。照片日历需要从源码构建，旧照重拍和取景叠图仅限 Android Debug 版。</p>
+    <p data-text="version">本页用示例照片模拟开发版操作。想用自己的照片写日记，请从源码构建。</p>
     <a href="https://github.com/Yindfeng/TagSprig/blob/codex/quick-reference/docs/getting-started.md#在手机上试用"><span data-text="build">查看开发版安装指南</span><svg><use href="#external"/></svg></a>
-    <p data-text="requirements">已发布的 0.8.1 支持悬浮修图，未包含日历和重拍。需要 Android 11 或更高版本。</p>
+    <p data-text="requirements">已发布的 0.8.1 支持悬浮修图，未包含照片日历。需要 Android 11 或更高版本。</p>
     <a href="https://github.com/Yindfeng/TagSprig/releases/download/v0.8.1/TagSprig-0.8.1.apk" data-text="download">下载 Android™ 版 · 0.8.1</a>
   </dialog>
 </body>

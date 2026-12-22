@@ -28,7 +28,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     private int PAPER, INK, MOSS, MUTED, LIGHT;
     private static final GallerySection[] OPTIONAL = {GallerySection.RECENT, GallerySection.TRASH};
     private final List<GallerySection> sections = new ArrayList<>();
-    private Intent retake;
     private GallerySection section = GallerySection.PHOTOS;
     private LinearLayout photoPage, navigation;
     private TextView pageTitle;
@@ -108,11 +107,9 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         MOSS = getColor(palette.accent);
         MUTED = getColor(R.color.muted);
         LIGHT = getColor(palette.tint);
-        retake = new Intent().setClassName(this, "app.tagsprig.RetakeActivity");
-        if (retake.resolveActivityInfo(getPackageManager(), 0) == null) retake = null;
         if (saved != null) {
             for (GallerySection tab : GallerySection.values()) {
-                if (tab != GallerySection.RETAKE && tab != GallerySection.RETOUCH
+                if (tab != GallerySection.RETOUCH
                         && tab.name().equals(saved.getString("section"))) section = tab;
             }
             consentCopy = saved.getString("consentCopy");
@@ -185,7 +182,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         sections.clear();
         sections.add(GallerySection.PHOTOS);
         sections.add(GallerySection.CALENDAR);
-        if (retake != null) sections.add(GallerySection.RETAKE);
         sections.add(GallerySection.RETOUCH);
         for (GallerySection extra : OPTIONAL) {
             if (prefs.getBoolean("pin_" + extra.name(), false)) sections.add(extra);
@@ -204,11 +200,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             tab.setContentDescription(destination.title);
             tab.addView(icon(destination.icon), dp(23), dp(23));
             gap(tab, 2);
-            String title = destination.title;
-            if (destination == GallerySection.CALENDAR) title = "日历";
-            if (sections.size() > 5 && title.length() == 4) {
-                title = destination == GallerySection.RETOUCH ? "修图" : title.substring(2);
-            }
+            String title = destination == GallerySection.CALENDAR ? "日历" : destination.title;
             TextView caption = label(title, 11, MUTED, false);
             caption.setGravity(Gravity.CENTER);
             caption.setIncludeFontPadding(false);
@@ -225,10 +217,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     }
 
     private void switchSection(GallerySection destination) {
-        if (destination == GallerySection.RETAKE) {
-            startActivity(retake);
-            return;
-        }
         if (destination == GallerySection.RETOUCH) {
             startActivity(new Intent(this, RetouchActivity.class));
             return;

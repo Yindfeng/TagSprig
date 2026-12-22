@@ -16,46 +16,40 @@ const translations = {
   zh: {
     ...Object.fromEntries(messages.map(node => [node.dataset.text, node.textContent])),
     title: document.title, description: find('meta[name="description"]').content,
-    features: '试用功能', close: '关闭', next: '下一项', prev: '上一项', capture: '模拟拍照并对比',
+    features: '试用功能', close: '关闭', expand: '展开整月', collapse: '收起为一周',
     drag: '拖动参考图，或用方向键移动', week: '一 二 三 四 五 六 日', back: '回到今年',
     photo: '照片', empty: '选一张照片贴在这天', pin: '贴上', unpin: '取下',
-    compareCopy: ['同一座山，\n两种天色。','拖动分界线，对照上一次的风景。'],
-    overlayCopy: ['对准山顶，\n再拍一次。','调节旧照透明度，按下快门看对比。'],
-    journalCopy: ['这一天，\n留一张。','选一天，贴上照片。点「往年今天」回看去年的同一天。'],
+    journalCopy: ['这一天，\n留一张。','点日期贴照片，下滑展开整月。'],
     editCopy: ['换张照片，\n参考图留着。','拖动参考小窗，从队列选下一张照片。'],
   },
   ja: {
-    title: 'TagSprig · Android™ の写真整理アプリ', description: '河口湖での再撮影、写真カレンダー、編集用の小窓を体験。',
-    get:'アプリを入手', preview:'Android 開発版デモ', watch:'映像を見る', before:'前回', after:'今回',
-    place:'日本・河口湖', compare:'新旧を比較', overlay:'重ねて撮影', journal:'カレンダー', edit:'編集アシスト',
-    opacity:'前の写真の不透明度', capture:'撮影をシミュレートして比較', stick:'写真を貼る', past:'過去のこの日',
+    title: 'TagSprig · Android™ の写真整理アプリ', description: 'カレンダーに写真を貼ったり、参考写真を見ながら編集したりできます。',
+    get:'アプリを入手', preview:'Android 開発版デモ', archive:'過去の映像 · 6627f13',
+    journal:'カレンダー', edit:'編集アシスト', stick:'写真を貼る', past:'過去のこの日',
+    expand:'月表示に戻す', collapse:'週表示にする',
     reference:'参考写真', queue:'編集待ち', drag:'参考写真をドラッグ、または矢印キーで移動',
-    features:'機能を試す', prev:'前へ', next:'次へ', close:'閉じる', week:'月 火 水 木 金 土 日', back:'今年に戻る',
+    features:'機能を試す', close:'閉じる', week:'月 火 水 木 金 土 日', back:'今年に戻る',
     photo:'写真', empty:'この日に写真を貼ってみよう', pin:'貼る', unpin:'外す',
-    compareCopy:['同じ山、\n違う空。','境界線を動かして、前回の景色と見比べてみよう。'],
-    overlayCopy:['山頂を重ねて\nもう一枚。','前の写真の濃さを調整し、シャッターを押して比較。'],
-    journalCopy:['一日に、\n一枚を。','日付を選んで写真を貼ろう。「過去のこの日」で昨年の写真も。'],
+    journalCopy:['一日に、\n一枚を。','日付を選んで写真を貼ろう。下にスワイプすると月表示に戻ります。'],
     editCopy:['次の一枚も、\nお手本と。','小窓を動かして、次に編集する写真を選んでみよう。'],
-    guide:'使い方（中国語）', license:'コードは MIT', credits:'クレジット', demo:'TagSprig · 開発版デモ', fallback:'再生をやり直す',
-    version:'サンプル写真を使った開発版の操作体験です。写真カレンダーはソースからビルドすると使えます。再撮影と重ね撮りは Android の Debug 版限定です。',
-    build:'開発版の導入方法（中国語）', requirements:'公開版 0.8.1 は編集用の小窓に対応しています。カレンダーと再撮影は未収録です。Android 11 以上が必要です。',
+    guide:'使い方（中国語）', license:'コードは MIT', credits:'クレジット', demo:'旧版（6627f13）· 再撮影機能は終了しました', fallback:'再生をやり直す',
+    version:'サンプル写真を使った開発版の操作体験です。写真カレンダーはソースからビルドすると使えます。',
+    build:'開発版の導入方法（中国語）', requirements:'公開版 0.8.1 は編集用の小窓に対応しています。カレンダーは未収録です。Android 11 以上が必要です。',
     download:'Android™ 版を入手 · 0.8.1',
   },
   en: {
-    title:'TagSprig · Photo organizer for Android™', description:'Try a retake at Lake Kawaguchi, pin a photo to the calendar and edit with a floating reference.',
-    get:'Get the app', preview:'Android development preview', watch:'Watch film', before:'Then', after:'Now',
-    place:'Lake Kawaguchi, Japan', compare:'Compare', overlay:'Overlay', journal:'Calendar', edit:'Edit',
-    opacity:'Original photo opacity', capture:'Simulate a shot and compare', stick:'Pin a photo', past:'On this day',
+    title:'TagSprig · Photo organizer for Android™', description:'Pin a photo to your calendar and edit with a floating reference.',
+    get:'Get the app', preview:'Android development preview', archive:'Archive film · 6627f13',
+    journal:'Calendar', edit:'Edit', stick:'Pin a photo', past:'On this day',
+    expand:'Show the full month', collapse:'Show one week',
     reference:'Reference', queue:'Edit queue', drag:'Drag the reference photo or use the arrow keys',
-    features:'Try a feature', prev:'Previous', next:'Next', close:'Close', week:'M T W T F S S', back:'This year',
+    features:'Try a feature', close:'Close', week:'M T W T F S S', back:'This year',
     photo:'Photo', empty:'Pin a photo to this date', pin:'Pin', unpin:'Remove',
-    compareCopy:['One peak.\nTwo skies.','Drag the line to see how the view has changed.'],
-    overlayCopy:['Line it up.\nShoot again.','Fade the old photo in or out. Tap the shutter to compare.'],
-    journalCopy:['One day.\nOne photo.','Pick a date and pin a photo. Try “On this day” to look back a year.'],
+    journalCopy:['One day.\nOne photo.','Pick a date and pin a photo. Swipe down on the week to see the full month.'],
     editCopy:['Next shot.\nSame guide.','Drag the reference photo. Pick another shot from the queue.'],
-    guide:'Guide (Chinese)', license:'Code under MIT', credits:'Credits', demo:'TagSprig · Development preview', fallback:'Retry playback',
-    version:'This demo simulates the development build with sample photos. Build from source for the photo calendar. Retake and Overlay require the Android Debug build.',
-    build:'Build instructions (Chinese)', requirements:'Version 0.8.1 includes the floating reference. Calendar and Retake are still in development. Requires Android 11 or later.',
+    guide:'Guide (Chinese)', license:'Code under MIT', credits:'Credits', demo:'Archive (6627f13) · Retake has been removed', fallback:'Retry playback',
+    version:'This demo simulates the development build with sample photos. Build from source for the photo calendar.',
+    build:'Build instructions (Chinese)', requirements:'Version 0.8.1 includes the floating reference. It does not include the calendar. Requires Android 11 or later.',
     download:'Get for Android™ · 0.8.1',
   },
 };
@@ -64,55 +58,11 @@ let text = translations.zh;
 let language = 'zh';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width:760px)');
-const split = find('.comparison input');
-const opacity = find('#opacity');
 const backdrop = find('.paper');
-let frame;
-function position(value, manual = false) {
-  split.value = value;
-  stage.style.setProperty('--split', split.value + '%');
-  stage.classList.toggle('reverse', manual && value < 50);
-  stage.classList.toggle('tight', Math.abs(value - 50) < 8);
-  split.setAttribute('aria-valuetext', Math.round(split.value) + '%');
-}
-// A single sweep teaches the gesture. Stop as soon as the visitor takes over.
-function reveal() {
-  cancelAnimationFrame(frame);
-  const end = narrow.matches ? 50 : 62;
-  if (reduceMotion.matches || navigator.connection?.saveData) return position(end);
-  const start = performance.now();
-  function tick(now) {
-    const t = Math.min(1, (now - start) / 2250);
-    position(end + (narrow.matches ? 18 : 14) * Math.cos(t * 2.6 * Math.PI) * (1 - t) ** 1.3);
-    if (t < 1) frame = requestAnimationFrame(tick);
-  }
-  frame = requestAnimationFrame(tick);
-}
-split.addEventListener('input', () => {
-  cancelAnimationFrame(frame);
-  position(split.value,true);
-});
 narrow.addEventListener('change', () => {
-  cancelAnimationFrame(frame);
-  position(narrow.matches ? 50 : 62);
   reference.style.removeProperty('left');
   reference.style.removeProperty('top');
 });
-split.addEventListener('pointerdown', e => {
-  cancelAnimationFrame(frame);
-  stage.classList.add('dragging');
-  split.setPointerCapture(e.pointerId);
-});
-split.addEventListener('lostpointercapture', () => stage.classList.remove('dragging'));
-opacity.addEventListener('input', () => {
-  stage.style.setProperty('--alpha', opacity.value / 100);
-  find('output').value = opacity.value + '%';
-});
-find('.shutter').onclick = () => {
-  switchScene('compare');
-  split.focus({preventScroll:true});
-  if (!reduceMotion.matches) find('.landscape').animate([{opacity:0},{opacity:1}],240);
-};
 
 const urlFor = photo => 'showcase/' + photo + '.webp';
 const photos = ['day','garden','river','path'];
@@ -150,9 +100,36 @@ const entries = {2:'path',4:'lake',7:'cherry',11:'river',16:'garden',21:'dawn',2
 const previous = {2:'garden',4:'day',7:'path',11:'lake',16:'cherry',21:'river',25:'dawn'};
 let day = 25;
 let past = false;
+let compact = false;
+const period = find('.period');
+const fold = find('.fold');
+fold.onclick = () => { compact = !compact; calendar(); };
+
+// Only a vertical drag on the date grid changes views. Other touches scroll the page.
+let swipe;
+period.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0) { swipe = null; return; }
+  swipe = {id:e.pointerId, x:e.clientX, y:e.clientY};
+};
+period.onpointermove = e => {
+  if (swipe?.id === e.pointerId && Math.abs(e.clientY - swipe.y) > 10) {
+    // Keep the drag when it leaves the grid, without activating the start date.
+    period.setPointerCapture(e.pointerId);
+  }
+};
+period.onpointercancel = () => { swipe = null; };
+period.onpointerup = e => {
+  if (swipe?.id !== e.pointerId) return;
+  const dy = e.clientY - swipe.y;
+  const dx = e.clientX - swipe.x;
+  swipe = null;
+  if (Math.abs(dy) < 24 || Math.abs(dy) < Math.abs(dx) * 1.4) return;
+  if ((compact && dy > 0) || (!compact && dy < 0)) fold.click();
+};
+
 const dates = Array.from({length:31}, (_,i) => {
   const button = document.createElement('button');
-  button.onclick = () => { day = i+1; past = false; calendar(); };
+  button.onclick = () => { day = i+1; compact = true; past = false; calendar(); };
   find('.dates').append(button);
   return button;
 });
@@ -178,8 +155,13 @@ function calendar() {
     span.textContent = label;
     return span;
   }));
+  find('.calendar').classList.toggle('compact', compact);
+  fold.setAttribute('aria-expanded', !compact);
+  fold.setAttribute('aria-label', compact ? text.expand : text.collapse);
+  // This example month starts on Tuesday. Keep the selected date in its weekday column.
   dates.forEach((button,i) => {
     const n = i+1;
+    button.hidden = compact && Math.floor(n/7) !== Math.floor(day/7);
     button.setAttribute('aria-pressed', day === n);
     button.setAttribute('aria-label', date(n,{month:'short', day:'numeric'}) + (entries[n] ? ' · ' + text.photo : ''));
     const number = document.createElement('span');
@@ -223,7 +205,7 @@ window.addEventListener('resize', () => {
   if (stage.dataset.scene === 'edit') moveReference(reference.offsetLeft,reference.offsetTop);
 });
 
-const panels = {compare:'.comparison',overlay:'.camera',journal:'.calendar',edit:'.studio'};
+const panels = {journal:'.calendar',edit:'.studio'};
 function renderScene(name) {
   stage.dataset.scene = name;
   for (const [scene,selector] of Object.entries(panels)) find(selector).hidden = scene !== name;
@@ -231,7 +213,6 @@ function renderScene(name) {
   const [heading,summary] = text[name+'Copy'];
   find('h1').textContent = heading;
   find('.summary').textContent = summary;
-  find('.location').style.visibility = ['compare','overlay'].includes(name) ? '' : 'hidden';
   if (name === 'edit') {
     updateQueue();
     moveReference(reference.offsetLeft,reference.offsetTop);
@@ -241,9 +222,7 @@ function renderScene(name) {
 }
 function switchScene(name) {
   const previousScene = stage.dataset.scene;
-  cancelAnimationFrame(frame);
   renderScene(name);
-  if (name === 'compare') reveal();
   if (!reduceMotion.matches && previousScene !== name) {
     for (const el of [find('.intro'),find(panels[name])]) {
       const offset = el.matches('.intro') ? 'translateY(12px)' : 'none';
@@ -253,13 +232,9 @@ function switchScene(name) {
   history.replaceState(null,'',pageHash());
 }
 function pageHash() {
-  return '#' + language + (stage.dataset.scene === 'compare' ? '' : '/' + stage.dataset.scene);
+  return '#' + language + '/' + stage.dataset.scene;
 }
 choices.forEach(button => button.onclick = () => switchScene(button.dataset.scene));
-all('.arrows button').forEach((arrow,i) => arrow.onclick = () => {
-  const current = choices.findIndex(button => button.dataset.scene === stage.dataset.scene);
-  choices[(current + (i ? 1 : -1) + choices.length) % choices.length].click();
-});
 function toggleMenu(open) {
   menu.hidden = !open;
   locale.setAttribute('aria-expanded',open);
@@ -336,11 +311,11 @@ function localize() {
   syncSubtitles();
   if (page === 'demo') {
     renderScene(stage.dataset.scene);
-    const entry = all('[data-start]').find(link => link.dataset.start === chapter);
-    openPlayer(entry ? Number(entry.dataset.start) : 0);
+    // Original chapter links remain valid for the archived cut.
+    openPlayer([9,14,18,23,28].includes(Number(chapter)) ? Number(chapter) : 0);
   } else {
     if (dialog.open) dialog.close();
-    renderScene(Object.hasOwn(panels,arg) ? arg : 'compare');
+    renderScene(Object.hasOwn(panels,arg) ? arg : 'journal');
   }
 }
 
@@ -348,7 +323,7 @@ const chapters = all('.chapters a');
 video.addEventListener('timeupdate', () => {
   const current = chapters.filter(link => video.currentTime >= Number(link.dataset.start)-.5).pop();
   for (const link of chapters) {
-    if (link === current && video.currentTime < 35) link.setAttribute('aria-current','true');
+    if (link === current && (video.currentTime < 18 || video.currentTime >= 27.5 && video.currentTime < 35)) link.setAttribute('aria-current','true');
     else link.removeAttribute('aria-current');
   }
 });
@@ -409,5 +384,3 @@ dialog.addEventListener('close', () => {
 
 localize();
 window.addEventListener('hashchange', localize);
-
-if (stage.dataset.scene === 'compare' && !dialog.open) reveal();

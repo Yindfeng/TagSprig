@@ -4,11 +4,15 @@
 
 本页记录素材来源、署名和加工方式。各项素材沿用各自的许可或公有领域标记。[代码与第三方声明](../../THIRD_PARTY.md)
 
-## 再拍一次
+## 照片日历
+
+首页的[周视图](calendar-week.png)与[月视图](calendar-month.png)来自 Android 17 模拟器。两张截图选中同一天，使用下方列出的河口湖云景、湖面倒影、桂川与富士山、樱花、樱花步道和公园樱花。日期和日记为演示设置。
+
+## 再拍一次（历史版本）
 
 [播放 40 秒短片](https://yindfeng.github.io/TagSprig/#demo) · [封面](revisit.jpg) · [日历截图](photo-journal.webp)
 
-短片采用 [TagSprig 开发版](https://github.com/Yindfeng/TagSprig/commit/6627f13) 在 Android 17 模拟器中的界面。片中的日期是演示者选定的贴图日期。重拍一段用两张河口湖照片分别作为手选旧照和模拟后摄输入，手动对齐山顶。修图时在 Google Markup 中打开两张照片，演示悬浮参考和手动换图。展示第三方界面仅为说明操作，不代表合作或背书。
+片中的旧照重拍已从当前版本移除。短片采用 [TagSprig 开发版 6627f13](https://github.com/Yindfeng/TagSprig/commit/6627f13) 在 Android 17 模拟器中的界面。片中的日期是演示者选定的贴图日期。重拍一段用两张河口湖照片分别作为手选旧照和模拟后摄输入，手动对齐山顶。修图时在 Google Markup 中打开两张照片，演示悬浮参考和手动换图。展示第三方界面仅为说明操作，不代表合作或背书。
 
 采用 [Video Shotcraft](https://github.com/Vincentwei1021/video-shotcraft) 设计字标描画、相纸展开和分界线滑动，使用 Remotion 制作。界面按镜头裁切放大，点按、滑动、图层变化和画面衔接由动画呈现。[官网](https://yindfeng.github.io/TagSprig/) 配有中文、日语、英语字幕。
 
@@ -16,7 +20,7 @@
 
 影片、封面及网页中的[湖景](../showcase/lake.webp)和[樱花](../showcase/cherry.webp)取自下列 Wikimedia Commons 照片，按展示区域对原图裁切、缩放和转码。各来源页均标注 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。
 
-[网页体验](https://yindfeng.github.io/TagSprig/)将[湖面倒影](../showcase/dawn.webp)和[河口湖云景](../showcase/day.webp)按山顶对齐，分别充当旧照和新照。[桂川与富士山](../showcase/river.webp)、[樱花步道](../showcase/path.webp)和[公园樱花](../showcase/garden.webp)用于日历与修图队列。日期和新旧顺序均为演示设定。网页以交互控件模拟操作，不记录访客的照片或拍摄时间。
+[网页体验](https://yindfeng.github.io/TagSprig/)使用[湖面倒影](../showcase/dawn.webp)和[河口湖云景](../showcase/day.webp)演示日历中的「往年今天」。[桂川与富士山](../showcase/river.webp)、[樱花步道](../showcase/path.webp)和[公园樱花](../showcase/garden.webp)用于日历与修图队列。日期均为演示设定。网页以交互控件模拟操作，不记录访客的照片或拍摄时间。
 
 | 画面 | 摄影署名 | 原始记录 |
 | --- | --- | --- |
