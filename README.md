@@ -1,3 +1,5 @@
+**简体中文** · [English](README.en.md)
+
 <p align="center">
   <img src="app/src/main/res/drawable-nodpi/bird_portrait.webp" alt="小鸟抱着一张照片" width="80" height="80">
 </p>
@@ -13,6 +15,10 @@
   <a href="https://yindfeng.github.io/TagSprig/#en">English</a>
 </p>
 
+[下载 Android 0.8.1](https://github.com/Yindfeng/TagSprig/releases/tag/v0.8.1) · [从源码安装](docs/getting-started.md#在手机上试用) · [Windows 预览版](docs/getting-started.md#在-windows-上试用)
+
+已发布的 Android 版可以悬浮显示参考图、切换待修照片。下方的挑片、照片日历和深浅外观切换需要从源码安装。
+
 ## 挑片
 
 在「照片」右上角点 **挑片**，打开一组相似照片。**左滑保留，右滑标记待删除**，双击可放大看细节。挑完再确认回收，也可以把保留的照片送去修图。
@@ -24,7 +30,7 @@
 
 分组在手机上完成，每批最多 200 张。打开单张时，应用可提示可能闭眼或面部细节偏少。点「照片 → ⋯ → 外观模式」切换浅色或深色，主题色可单独选择。
 
-挑片和外观模式仅在 [Android 源码构建](docs/getting-started.md#在手机上试用)中提供，已发布的 0.8.1 不含这两项功能。[挑片操作指南](docs/getting-started.md#挑片) · [截图与样例来源](docs/media/credits.md#挑片)
+[挑片操作指南](docs/getting-started.md#挑片) · [截图与样例来源](docs/media/credits.md#挑片)
 
 ## 照片日历
 
@@ -39,7 +45,7 @@
 
 [在线试试日历](https://yindfeng.github.io/TagSprig/#zh/journal) · [试试悬浮修图](https://yindfeng.github.io/TagSprig/#zh/edit) · [使用指南](docs/getting-started.md#照片日历)
 
-截图来自 Android 17 模拟器，使用[公开示例照片](docs/media/credits.md)。日历需要[从源码安装](docs/getting-started.md#在手机上试用)，官网下载的 0.8.1 尚未包含此功能。[Windows 预览版](docs/getting-started.md#在-windows-上试用)单独提供。
+截图来自 Android 17 模拟器，使用[公开示例照片](docs/media/credits.md)。
 
 最近访问和最近回收默认收在「照片」的「⋯」里，也能在「底栏设置」里分别打开。
 

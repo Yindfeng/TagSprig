@@ -1,0 +1,87 @@
+[简体中文](README.md) · **English**
+
+<p align="center">
+  <img src="app/src/main/res/drawable-nodpi/bird_portrait.webp" width="76" height="76" alt="A little bird holding a photo">
+</p>
+
+<h1 align="center">TagSprig</h1>
+
+<p align="center">
+  Pick your best shots, keep a photo journal, and pin a reference photo over your favorite editor.
+</p>
+
+<p align="center">
+  <a href="https://yindfeng.github.io/TagSprig/#en/edit"><strong>Try the floating reference</strong></a> ·
+  <a href="https://yindfeng.github.io/TagSprig/#en/journal"><strong>Try the calendar</strong></a>
+</p>
+
+| Where to start | What you get |
+| --- | --- |
+| [Web demo](https://yindfeng.github.io/TagSprig/#en) | Try both demos in English with sample photos. Refresh to start over. |
+| [Android APK 0.8.1](https://github.com/Yindfeng/TagSprig/releases/tag/v0.8.1) | Floating reference, edit queue, and accent colors on Android 11 or later. This release still has the older gallery and search. |
+| [Android from source](#build-for-android) | Build this version for the new gallery, photo culling, calendar, and light and dark modes. These features are unavailable in the 0.8.1 APK. |
+| [Windows preview](#windows-preview) | A separate desktop gallery with a floating reference and edit queue. Android and Windows store their data separately. |
+
+The apps use Chinese labels. You’ll find the key ones alongside the English instructions below.
+
+<p align="center">
+  <img src="docs/media/pick-groups.png" width="30%" alt="Similar shots grouped by composition in the Android gallery">
+  <img src="docs/media/pick-photo.png" width="30%" alt="Reviewing a photo of Mount Fuji in dark mode, with controls to keep, undo, or mark for deletion">
+  <a href="https://yindfeng.github.io/TagSprig/#en/journal"><img src="docs/media/calendar-week.png" width="28.35%" alt="The weekly calendar with a New Year’s Day photo, a journal entry, and a photo from the previous year"></a>
+</p>
+
+<p align="center"><sub>Android development build · <a href="docs/media/credits.md">Screenshot and photo credits</a></sub></p>
+
+## Keep a reference in sight
+
+*Were the leaves this green in the last shot?* I built TagSprig because I kept switching back to the gallery to check. Now the reference stays in place as I work through a series.
+
+1. Open **修图助手** (Editing Assistant). Choose one reference photo and queue up to 10 other shots.
+2. Tap **开始会话** (Start session). On Android, allow TagSprig to display over other apps when prompted. Drag the reference out of the way or pinch to zoom.
+3. Open the drawer at the edge of the screen, pick a shot, and choose an editor. Save or export there, then select the next shot from the drawer.
+
+On Android, the editor gets temporary read access to the selected photo. If it opens to its home screen, tap the app name in the drawer and try an **编辑** (Edit) action or another editor. Check that your editor saved the result before moving on.
+
+## Choose the keepers
+
+In the Android source build, open **照片 → 挑片** (Photos → Cull). TagSprig groups similar shots on your device in batches of up to 200. It only analyzes a batch when you start culling.
+
+**Swipe left to keep a shot. Swipe right to mark it for deletion.** Double-tap to inspect details and again to resume swiping. TagSprig can point out when someone may have blinked or a face looks blurry. You make the final call.
+
+Tap **查看结果** (Review results) to undo a choice, send keepers to the edit queue, or confirm which photos to move to **最近回收** (Recently Deleted). Swiping alone leaves your originals untouched.
+
+To restore a photo, open **照片 → ⋯ → 最近回收**. The same menu lets you switch between light and dark modes under **外观模式** (Appearance) without changing your accent color.
+
+## Keep a photo journal
+
+Open **日历** (Calendar) in the Android source build. Pick a date and add one photo, one journal entry, or both. Replacing the photo leaves your writing intact. Tap the bell to set a one-time reminder for a future shoot.
+
+Swipe down to see the whole month. Swipe up on the dates to return to the same week. Under **往年今天** (On this day), tap a year to revisit that date. In the [calendar demo](https://yindfeng.github.io/TagSprig/#en/journal), try the 25th.
+
+The calendar works without access to your entire library. It stores entries and reduced-size JPEG copies on your phone, leaving the originals unchanged. **Clearing app data or uninstalling TagSprig removes journal entries, calendar photos, and local recovery copies.**
+
+## Build for Android
+
+Open the repository root in Android Studio with JDK 17, Android SDK Platform 35, and Android SDK Build-Tools. Run the `app` module on Android 11 or later. If you already have the release APK installed, use an emulator to avoid signing conflicts and keep your local data.
+
+On Windows, you can also install the debug build from the repository root with a device connected or an emulator running.
+
+```powershell
+.\gradlew.bat :app:installDebug
+```
+
+## Windows preview
+
+On Windows 10 version 2004 or later (x64), install the .NET 10 SDK and run [`TagSprig-Windows.cmd`](TagSprig-Windows.cmd) from the repository root. It builds the app on first launch. Browse screenshots, camera photos, and game captures in separate rows, or drag a folder into the window.
+
+To explore just the sample album after building, run `.\windows\build\TagSprig-Windows\TagSprig.exe --samples`.
+
+## Development and licensing
+
+If an editor fails to open a photo, [report the issue](https://github.com/Yindfeng/TagSprig/issues) with the app version, editor name, and steps to reproduce it. Use a sample photo if needed.
+
+The [architecture overview](AGENTS.md#目录与架构) and [build and testing guide](docs/getting-started.md) are in Chinese.
+
+TagSprig’s original code is available under the [MIT License](LICENSE). Keep the copyright and license notices when redistributing copies or substantial portions of the code. The bird artwork, photos, and demo media have separate terms. See the [third-party notices](THIRD_PARTY.md) and [media credits](docs/media/credits.md).
+
+<sub>Android is a trademark of Google LLC.</sub>
