@@ -24,7 +24,7 @@
     <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
       <DockPanel Margin="15,0,15,17">
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="77" Margin="10,0">
-          <Image Width="39" Height="39" Source="Assets/bird.ico" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <Image Width="39" Height="39" x:Name="BrandIcon" RenderOptions.BitmapScalingMode="HighQuality"/>
           <TextBlock Text="TagSprig" Margin="11,0,0,0" VerticalAlignment="Center" FontFamily="{StaticResource TitleFace}" FontSize="24"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Bottom">

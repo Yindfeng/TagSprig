@@ -1,9 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="512" android:viewportHeight="512">
-    <!-- Match the 21% adaptive foreground inset on both axes. -->
-    <group android:scaleX="0.58" android:scaleY="0.58"
-        android:translateX="107.52" android:translateY="107.52">
+    <!-- Match the 30% adaptive foreground inset on both axes. -->
+    <group android:scaleX="0.4" android:scaleY="0.4"
+        android:translateX="153.6" android:translateY="153.6">
         <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
             android:pathData="M112,381 C84,359 65,304 80,257 C85,227 100,197 120,177 C146,99 179,46 270,46 C319,46 353,70 371,108 Q390,103 406,110 Q413,114 404,121 L375,139 C369,181 410,198 431,244 C465,328 449,401 369,447 C301,490 185,479 132,417 C98,448 74,456 61,444 Q55,435 72,420 Z
                 M263,133 C255,122 266,113 276,122 C295,141 310,129 317,120 C325,109 337,118 330,129 C315,154 282,156 263,133 Z

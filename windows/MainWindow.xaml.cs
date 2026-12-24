@@ -41,6 +41,10 @@ internal sealed partial class MainWindow : Window
         state = samples ? new LibraryState { AllDrives = false } : LibraryState.Load();
         foreach (var key in Night.Keys) lightBrushes[key] = (Brush)Application.Current.Resources[key];
         InitializeComponent();
+        using (var icon = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/bird.ico")).Stream)
+            BrandIcon.Source = new System.Windows.Media.Imaging.IconBitmapDecoder(icon,
+                System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,
+                System.Windows.Media.Imaging.BitmapCacheOption.OnLoad).Frames.MaxBy(f => f.PixelWidth);
         Width = Math.Min(Width, SystemParameters.WorkArea.Width - 20);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height - 20);
         ApplyMode(state.DarkMode ?? (Registry.GetValue(
