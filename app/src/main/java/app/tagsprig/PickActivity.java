@@ -8,23 +8,21 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Insets;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.*;
 import android.widget.*;
 import app.tagsprig.GalleryLibrary.Photo;
-import app.tagsprig.retouch.RetouchActivity;
+import android.content.SharedPreferences;
 import app.tagsprig.ui.AlbumPalette;
 import app.tagsprig.ui.AlbumUi;
-import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.*;
 import static android.view.ViewGroup.LayoutParams.*;
 
-/** A bounded, user-initiated, in-memory picking session. */
+/** A bounded, user-initiated, picking session. */
 public final class PickActivity extends Activity implements GalleryLibrary.Listener {
     private AlbumUi ui;
     private LinearLayout root;
@@ -47,6 +45,10 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
     private boolean review, busy;
     private PickTrash pending;
     private String resumePhoto;
+    private boolean sessions;
+    private PhotoFilter filter;
+    private SharedPreferences progress;
+    private String first;
 
     private static final class Change {
         final Photo photo;
@@ -74,7 +76,19 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::onBackPressed);
         library = new GalleryLibrary(this);
-        if (saved != null) {
+        filter = new PhotoFilter(this, getIntent().getBundleExtra("filter"));
+        progress = getSharedPreferences("pick-progress", MODE_PRIVATE);
+        if (saved == null) {
+            if (filter.scope().equals(progress.getString("scope", null))) {
+                sessions = progress.getBoolean("sessions",false);
+                first = progress.getString("first",null);
+                offset = progress.getInt("offset",0);
+                resumePhoto = progress.getString("current",null);
+                for (String key : progress.getStringSet("keep",Collections.emptySet())) choices.put(key,true);
+                for (String key : progress.getStringSet("remove",Collections.emptySet())) choices.put(key,false);
+            }
+        } else {
+            sessions = saved.getBoolean("sessions");
             offset = saved.getInt("offset");
             scrollY = saved.getInt("scroll");
             resumePhoto = saved.getString("current");
@@ -93,6 +107,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
 
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
+        out.putBoolean("sessions",sessions);
         out.putInt("offset", offset);
         out.putInt("scroll", scroll == null ? scrollY : scroll.getScrollY());
         out.putString("current", current == null ? resumePhoto : current.identity);
@@ -118,25 +133,35 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
     @Override public void onError() { loading("无法读取照片，请返回照片页检查授权"); }
 
     @Override public void onPhotos(List<Photo> photos) {
-        all = photos;
+        all = filter.apply(photos);
+        if (first != null && (!choices.isEmpty() || resumePhoto != null) && all.size() > PickGroups.LIMIT) {
+            for (int i = 0; i < all.size(); i++) if (first.equals(all.get(i).identity)) {
+                offset = i;
+                break;
+            }
+            first = null;
+        }
         if (all.isEmpty()) {
-            loading("暂无可挑选的照片，请先在照片页授权或导入");
+            loading(filter.values.isEmpty() ? "暂无可挑选的照片，请先在照片页授权或导入" : "当前筛选没有照片，请返回调整");
             return;
         }
-        group(Math.min(offset, (all.size() - 1) / PickGroups.LIMIT * PickGroups.LIMIT));
+        group(offset < all.size() ? offset : 0);
     }
 
     private void group(int start) {
         offset = start;
         history.clear();
         batch = new ArrayList<>(all.subList(start, Math.min(start + PickGroups.LIMIT, all.size())));
+        Set<String> ids = new HashSet<>();
+        for (Photo p : batch) ids.add(p.identity);
+        choices.keySet().retainAll(ids);
         TextView status = loading("正在本机分组…");
         int token = generation;
         List<Photo> input = batch;
         worker.execute(() -> {
             try {
                 int[] done = {0};
-                List<PickGroups> result = PickGroups.build(this, input, step -> {
+                List<PickGroups> result = sessions ? PickGroups.sessions(input) : PickGroups.build(this, input, step -> {
                     int count = done[0] += step;
                     if (count % 5 == 0) runOnUiThread(() -> {
                         if (token == generation) status.setText(getString(R.string.pick_progress, count, input.size()));
@@ -258,12 +283,25 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
         LinearLayout list = content();
         scroll = (ScrollView) list.getParent();
         ScrollView view = scroll;
-        list.addView(ui.text("挑片", 33, true));
+        LinearLayout heading = row();
+        fill(heading, ui.text("挑片", 33, true));
+        if (!choices.isEmpty()) heading.addView(link("重新挑选", () -> leave(() -> {
+            choices.clear();
+            history.clear();
+            overview();
+        })));
+        list.addView(heading,MATCH_PARENT,ui.dp(50));
         ui.gap(list, 4);
         String scope = all.size() == batch.size() ? batch.size() + " 张照片"
                 : "第 " + (offset + 1) + " – " + (offset + batch.size()) + " 张";
         list.addView(caption(scope + "   ·   " + groups.size() + " 组   ·   已挑 " + marked(batch) + " 张"));
-        ui.gap(list, 18);
+        LinearLayout modes = row();
+        fill(modes, ui.button("相似照片", !sessions, () -> { if (sessions) { sessions = false; group(offset); } }));
+        ui.gap(modes, 8);
+        fill(modes, ui.button("拍摄场次", sessions, () -> { if (!sessions) { sessions = true; group(offset); } }));
+        ui.gap(list, 14);
+        list.addView(modes, MATCH_PARENT, ui.dp(44));
+        ui.gap(list, 14);
         for (PickGroups g : groups) {
             LinearLayout card = ui.column();
             card.setBackground(ui.bg(ui.surface, 22));
@@ -277,7 +315,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
             LinearLayout info = row();
             info.setPadding(ui.dp(16), 0, ui.dp(16), 0);
             int count = marked(g.photos);
-            TextView name = ui.text(g.singles ? "其他单张" : day(g.photos.get(0)), 16, true);
+            TextView name = ui.text(!sessions && g.singles ? "其他单张" : day(g.photos.get(0)), 16, true);
             name.setGravity(Gravity.CENTER_VERTICAL);
             fill(info, name);
             TextView progress = caption((count == g.photos.size() ? "已完成" : count == 0
@@ -329,8 +367,15 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
         root.addView(progress, MATCH_PARENT, ui.dp(6));
         Boolean mark = choices.get(photo.identity);
         TextView state = caption(mark == null ? day(photo) : mark ? "已保留" : "待删除");
+        if (g.photos.size() > 1) {
+            state.append("    ·    同屏对比  ›");
+            state.setTextColor(ui.accent);
+            Photo other = g.photos.get(position + 1 < g.photos.size() ? position + 1 : position - 1);
+            state.setOnClickListener(v -> new PhotoCompare(this, ui, worker, photo, other,
+                    chosen -> showPhoto(g, chosen)));
+        }
         state.setGravity(Gravity.CENTER);
-        root.addView(state, MATCH_PARENT, ui.dp(32));
+        root.addView(state, MATCH_PARENT, ui.dp(44));
         ui.gap(root, 8);
         SwipePhoto card = new SwipePhoto(this, ui, keep -> {
             if (token != generation) return;
@@ -346,7 +391,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
         keep.setTextColor(ui.accent);
         fill(actions, keep);
         actions.addView(undoButton());
-        Button remove = ui.button("右滑删除  →", false, () -> card.choose(false));
+        Button remove = ui.button("右滑待删  →", false, () -> card.choose(false));
         remove.setBackground(ui.bg(getColor(R.color.danger_tint), 26));
         remove.setTextColor(getColor(R.color.danger));
         fill(actions, remove);
@@ -433,8 +478,14 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
         section(list, "已保留", kept);
         if (!kept.isEmpty()) {
             ui.gap(root, 8);
-            root.addView(ui.button("送去修图   ·   " + kept.size() + " 张", remove.isEmpty(),
-                    () -> retouch(kept)), MATCH_PARENT, ui.dp(48));
+            LinearLayout actions = row();
+            fill(actions,ui.button("存入已挑选",true,() -> {
+                filter.savePicks(kept);
+                Toast.makeText(this,"已存入「相册 · 已挑选」",Toast.LENGTH_SHORT).show();
+            }));
+            ui.gap(actions,8);
+            fill(actions,ui.button("分享 " + kept.size() + " 张",false,() -> PhotoActions.open(this,kept,false)));
+            root.addView(actions,MATCH_PARENT,ui.dp(48));
         }
         if (!remove.isEmpty()) {
             ui.gap(root, 8);
@@ -469,22 +520,6 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
             ui.gap(list, 6);
             list.addView(line, MATCH_PARENT, ui.dp(110));
         }
-    }
-
-    private void retouch(List<Photo> kept) {
-        if (kept.size() > 10) {
-            String[] ranges = new String[(kept.size() + 9) / 10];
-            for (int i = 0; i < ranges.length; i++)
-                ranges[i] = "第 " + (i * 10 + 1) + " – " + Math.min(i * 10 + 10, kept.size()) + " 张";
-            new AlertDialog.Builder(this).setTitle("选择一批修图").setItems(ranges, (dialog, i) ->
-                    retouch(kept.subList(i * 10, Math.min(i * 10 + 10, kept.size())))).show();
-            return;
-        }
-        ArrayList<Uri> photos = new ArrayList<>();
-        for (Photo p : kept) photos.add(p.localId == null ? p.uri :
-                androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".photos",
-                        new File(p.uri.getPath()), p.name));
-        RetouchActivity.fromPicks(this, photos);
     }
 
     private void confirm(List<Photo> remove) {
@@ -541,7 +576,18 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
     @Override public void onBackPressed() {
         if (busy) return;
         if (current != null || (review && !groups.isEmpty())) overview();
-        else leave(this::finish);
+        else finish();
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        if (batch.isEmpty()) return;
+        Set<String> keep = new HashSet<>(), remove = new HashSet<>();
+        choices.forEach((id,value) -> (value ? keep : remove).add(id));
+        progress.edit().clear().putString("scope",filter.scope()).putBoolean("sessions", sessions)
+                .putInt("offset",offset).putString("first",batch.get(0).identity)
+                .putString("current", current == null ? null : current.identity)
+                .putStringSet("keep",keep).putStringSet("remove",remove).apply();
     }
 
     @Override protected void onDestroy() {

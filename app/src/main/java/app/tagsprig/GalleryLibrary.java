@@ -22,7 +22,8 @@ final class GalleryLibrary implements AutoCloseable {
         String localId, originalKey;
         String name, identity;
         int width, height;
-        long time, shelfTime;
+        long time, shelfTime, bytes;
+        String folder = "本机导入";
         boolean document, sourceUnavailable;
     }
 
@@ -82,7 +83,8 @@ final class GalleryLibrary implements AutoCloseable {
                 }
                 Map<String, String> versions = new HashMap<>();
                 String[] columns = {"_id", "_display_name", "datetaken", "date_added",
-                        "volume_name", "width", "height", "generation_added", "date_expires"};
+                        "volume_name", "width", "height", "generation_added", "date_expires",
+                        "relative_path", "_size", "orientation"};
                 Bundle options = new Bundle();
                 options.putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, trashed ? MediaStore.MATCH_ONLY : MediaStore.MATCH_EXCLUDE);
                 options.putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_EXCLUDE);
@@ -110,6 +112,12 @@ final class GalleryLibrary implements AutoCloseable {
                         String version = versions.computeIfAbsent(volume, v -> MediaStore.getVersion(context, v));
                         p.width = c.getInt(5);
                         p.height = c.getInt(6);
+                        p.folder = c.isNull(9) ? "系统相册" : c.getString(9);
+                        p.bytes = c.getLong(10);
+                        if (c.getInt(11) % 180 != 0) {
+                            p.width = c.getInt(6);
+                            p.height = c.getInt(5);
+                        }
                         p.identity = p.uri + "/" + version + "/" + c.getLong(7);
                         if (!browsing) {
                             p.shelfTime = trashed ? c.getLong(8) * 1000L : visits.getLong(p.identity, 0);

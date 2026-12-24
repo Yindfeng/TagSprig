@@ -25,7 +25,8 @@ import java.util.concurrent.*;
 import app.tagsprig.GalleryLibrary.Photo;
 import app.tagsprig.calendar.PhotoCalendar;
 import app.tagsprig.media.PhotoUris;
-import app.tagsprig.retouch.RetouchActivity;
+import app.tagsprig.retouch.RetouchService;
+import app.tagsprig.sync.SyncActivity;
 import app.tagsprig.ui.AlbumPalette;
 import app.tagsprig.ui.AlbumSheet;
 import app.tagsprig.ui.AlbumUi;
@@ -38,6 +39,10 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     private LinearLayout photoPage, navigation;
     private TextView pageTitle;
     private Button today, pick;
+    private PhotoFilter filter;
+    private ScrollView albums;
+    private LinearLayout albumList;
+    private List<Photo> unfiltered = Collections.emptyList();
     private PhotoCalendar calendar;
     private ImageButton more;
     private final ExecutorService previews = Executors.newFixedThreadPool(3);
@@ -119,11 +124,12 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         LIGHT = getColor(palette.tint);
         if (saved != null) {
             for (GallerySection tab : GallerySection.values()) {
-                if (tab != GallerySection.RETOUCH
+                if (tab != GallerySection.PICK
                         && tab.name().equals(saved.getString("section"))) section = tab;
             }
             consentCopy = saved.getString("consentCopy");
         }
+        filter = new PhotoFilter(this, saved == null ? null : saved.getBundle("filter"));
         prefs = getSharedPreferences("gallery", MODE_PRIVATE);
         source = new GalleryLibrary(this);
         root = column();
@@ -141,6 +147,11 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         }
         buildHeader();
         buildResults();
+        albums = new ScrollView(this);
+        albumList = column();
+        pad(albumList, 16, 4);
+        albums.addView(albumList);
+        root.addView(albums, new LinearLayout.LayoutParams(-1,0,1));
         root.addView(calendar.view, new LinearLayout.LayoutParams(-1, 0, 1));
         buildNavigation();
         showSection();
@@ -174,8 +185,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         LinearLayout.LayoutParams bell = new LinearLayout.LayoutParams(-2, dp(44));
         bell.setMarginStart(dp(7));
         masthead.addView(calendar.reminder, bell);
-        pick = new AlbumUi(this).button("挑片", true,
-                () -> startActivity(new Intent(this, PickActivity.class)));
+        pick = new AlbumUi(this).button("筛选", true,
+                () -> filter.show(this, unfiltered, () -> { applyFilter(); grid.scrollToPosition(0); }));
         pick.setTextSize(16);
         LinearLayout.LayoutParams pickParams = new LinearLayout.LayoutParams(dp(78), dp(46));
         pickParams.setMarginEnd(dp(10));
@@ -196,8 +207,9 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         if (navigation != null) root.removeView(navigation);
         sections.clear();
         sections.add(GallerySection.PHOTOS);
+        sections.add(GallerySection.PICK);
         sections.add(GallerySection.CALENDAR);
-        sections.add(GallerySection.RETOUCH);
+        sections.add(GallerySection.ALBUMS);
         for (GallerySection extra : OPTIONAL) {
             if (prefs.getBoolean("pin_" + extra.name(), false)) sections.add(extra);
         }
@@ -232,8 +244,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     }
 
     private void switchSection(GallerySection destination) {
-        if (destination == GallerySection.RETOUCH) {
-            startActivity(new Intent(this, RetouchActivity.class));
+        if (destination == GallerySection.PICK) {
+            startActivity(new Intent(this, PickActivity.class).putExtra("filter", filter.values));
             return;
         }
         if (section == destination) return;
@@ -248,8 +260,10 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         boolean diary = section == GallerySection.CALENDAR;
         calendar.view.setVisibility(diary ? View.VISIBLE : View.GONE);
         calendar.reminder.setVisibility(diary ? View.VISIBLE : View.GONE);
-        photoPage.setVisibility(diary ? View.GONE : View.VISIBLE);
-        count.setVisibility(diary ? View.GONE : View.VISIBLE);
+        boolean index = section == GallerySection.ALBUMS;
+        albums.setVisibility(index ? View.VISIBLE : View.GONE);
+        photoPage.setVisibility(diary || index ? View.GONE : View.VISIBLE);
+        count.setVisibility(diary || index ? View.GONE : View.VISIBLE);
         pick.setVisibility(section == GallerySection.PHOTOS ? View.VISIBLE : View.GONE);
         today.setVisibility(diary ? View.VISIBLE : View.GONE);
         masthead.getLayoutParams().height = dp(diary ? 78 : 94);
@@ -272,6 +286,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         calendar.save(out);
+        out.putBundle("filter", filter.values);
         out.putString("section", section.name());
         out.putString("consentCopy", consentCopy);
     }
@@ -279,6 +294,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     @Override public void onBackPressed() {
         if (section == GallerySection.CALENDAR && calendar.expandMonth()) return;
         if (section != GallerySection.PHOTOS) switchSection(GallerySection.PHOTOS);
+        else if (!filter.values.isEmpty()) { filter.values.clear(); applyFilter(); }
         else super.onBackPressed();
     }
 
@@ -292,6 +308,22 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         PopupMenu actions = new PopupMenu(this, anchor);
         if (p.time > 0) actions.getMenu().add(Instant.ofEpochMilli(p.time).atZone(ZoneId.systemDefault())
                 .toLocalDate().toString()).setEnabled(false);
+        actions.getMenu().add("加入相册").setOnMenuItemClickListener(item -> {
+            filter.assign(this, p, this::reload);
+            return true;
+        });
+        actions.getMenu().add("去修图").setOnMenuItemClickListener(item -> {
+            PhotoActions.open(this, Collections.singletonList(p), true);
+            return true;
+        });
+        actions.getMenu().add("分享").setOnMenuItemClickListener(item -> {
+            PhotoActions.open(this, Collections.singletonList(p), false);
+            return true;
+        });
+        actions.getMenu().add("悬浮参考").setOnMenuItemClickListener(item -> {
+            RetouchService.show(this, p.uri);
+            return true;
+        });
         actions.getMenu().add("贴到日历").setOnMenuItemClickListener(item -> {
             LocalDate date = p.time > 0 ? Instant.ofEpochMilli(p.time).atZone(ZoneId.systemDefault()).toLocalDate() : LocalDate.now();
             calendar.postFromGallery(p.uri, date, () -> switchSection(GallerySection.CALENDAR));
@@ -470,6 +502,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     protected void onResume() {
         super.onResume();
+        app.tagsprig.sync.SyncJob.refresh(this);
         active = true;
         reload();
         boolean awaitingImport = LocalPhotos.importing;
@@ -494,6 +527,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     protected void onPause() {
         active = false;
+        unfiltered = Collections.emptyList();
         revision++;
         source.cancel();
         main.removeCallbacks(refresh);
@@ -515,6 +549,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         if (!active) return;
         revision++;
         source.cancel();
+        unfiltered = Collections.emptyList();
         if (section == GallerySection.CALENDAR) {
             if (observing) {
                 getContentResolver().unregisterContentObserver(observer);
@@ -541,12 +576,56 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             getContentResolver().registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, observer);
             observing = true;
         } catch (RuntimeException ignored) { /* Refresh on resume on limited providers. */ }
-        source.load(section, canRead(), this);
+        source.load(section == GallerySection.ALBUMS ? GallerySection.PHOTOS : section, canRead(), this);
     }
 
     public void onPhotos(List<Photo> photos) {
-        visible = photos;
+        unfiltered = photos;
         loading = false;
+        if (section == GallerySection.ALBUMS) buildAlbums();
+        applyFilter();
+    }
+
+    private void openSync() { startActivity(new Intent(this, SyncActivity.class)); }
+
+    private void albumRow(String name, String detail, Runnable action) {
+        LinearLayout item = row();
+        item.setBackground(shape(getColor(R.color.surface), 18, 0));
+        pad(item, 18, 18);
+        item.addView(label(name, 17, INK, true), weight());
+        item.addView(label(detail + "   ›", 15, MOSS, false));
+        item.setOnClickListener(v -> action.run());
+        albumList.addView(item);
+        gap(albumList, 9);
+    }
+
+    private void buildAlbums() {
+        albumList.removeAllViews();
+        Set<String> available = new HashSet<>();
+        for (Photo p : unfiltered) available.add(p.identity);
+        for (String name : filter.names()) {
+            int n = 0;
+            for (String id : filter.members(name)) if (available.contains(id)) n++;
+            albumRow(name, n + " 张", () -> {
+                filter.values.clear();
+                filter.values.putString("相册", name);
+                switchSection(GallerySection.PHOTOS);
+            });
+        }
+        albumList.addView(new AlbumUi(this).button("＋  新建相册", false,
+                () -> filter.create(this, this::buildAlbums)), -1, dp(50));
+        gap(albumList, 24);
+        albumRow("电脑同步", "Windows", this::openSync);
+        for (GallerySection extra : OPTIONAL) albumRow(extra.title, "", () -> switchSection(extra));
+    }
+
+    private void applyFilter() {
+        boolean photos = section == GallerySection.PHOTOS;
+        visible = photos ? filter.apply(unfiltered) : unfiltered;
+        if (photos) {
+            pageTitle.setText(filter.values.getString("相册","照片"));
+            pick.setText(filter.values.isEmpty() ? "筛选" : "筛选 " + filter.values.size());
+        }
         updateColumns();
         tiles.notifyDataSetChanged();
         render();
@@ -555,6 +634,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     public void onError() {
         loading = false;
         loadError = true;
+        if (section == GallerySection.ALBUMS) buildAlbums();
         render();
     }
 
@@ -571,6 +651,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         else if (loading) setEmpty("正在读取相册", "");
         else if (section == GallerySection.RECENT) setEmpty("还没有访问记录", "在照片页打开一张照片，就能在这里再找到它");
         else if (section == GallerySection.TRASH) setEmpty("最近回收为空", "这里显示本应用回收的照片和系统公开的回收记录。手机图库的私有回收站需在原图库中查看。");
+        else if (section == GallerySection.PHOTOS && !filter.values.isEmpty())
+            setEmpty("没有符合条件的照片", "点筛选调整范围，或长按照片加入相册");
         else if (!granted) setEmpty("连接你的相册", "");
         else setEmpty("相册里还没有照片", full() ? "拍摄或保存照片后，就能在这里找到它" : "可在右上角管理已选照片");
     }
@@ -593,6 +675,22 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         } else {
             menu.action("返回照片", R.drawable.tab_photos, () -> switchSection(GallerySection.PHOTOS));
         }
+        menu.action("电脑同步", 0, this::openSync);
+        SharedPreferences legacy = getSharedPreferences("retouch-selection", MODE_PRIVATE);
+        if (legacy.contains("uris")) menu.action("清除旧修图队列授权", 0, () -> {
+            try {
+                org.json.JSONArray list = new org.json.JSONArray(legacy.getString("uris","[]"));
+                for (int i = 0; i < list.length(); i++) {
+                    Uri uri = Uri.parse(list.getString(i));
+                    if (uri.equals(PhotoFolder.current(this)) ||
+                            uri.toString().equals(getSharedPreferences("phone-link",0).getString("tree",null))) continue;
+                    try { getContentResolver().releasePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+                    catch (SecurityException ignored) { }
+                }
+                legacy.edit().remove("uris").apply();
+                toast("旧队列已清除，照片不变");
+            } catch (org.json.JSONException badData) { toast("旧队列不可读"); }
+        });
         menu.action("底栏设置", R.drawable.ic_more, this::chooseTabs);
         if (section == GallerySection.PHOTOS) {
             menu.group();

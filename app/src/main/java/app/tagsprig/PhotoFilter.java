@@ -1,0 +1,155 @@
+package app.tagsprig;
+
+import android.app.*;
+import android.content.*;
+import android.os.Bundle;
+import android.view.*;
+import android.widget.*;
+import app.tagsprig.GalleryLibrary.Photo;
+import app.tagsprig.ui.*;
+import java.time.*;
+import java.util.*;
+
+final class PhotoFilter {
+    static final String PICKS = "已挑选";
+    private static final List<String> BUILTIN = Arrays.asList("收藏", "灵感", PICKS);
+    private static final String[] KEYS = {"相册","时间","文件夹","格式","画幅","大小"};
+    private final SharedPreferences albums;
+    final Bundle values;
+
+    PhotoFilter(Context c, Bundle saved) {
+        albums = c.getSharedPreferences("photo-albums", 0);
+        values = saved == null ? new Bundle() : new Bundle(saved);
+    }
+
+    private Set<String> read(String key) {
+        return albums.getStringSet(key, Collections.emptySet());
+    }
+
+    List<String> names() {
+        List<String> names = new ArrayList<>(BUILTIN);
+        names.addAll(new TreeSet<>(read("names")));
+        return names;
+    }
+
+    Set<String> members(String name) { return read("album/" + name); }
+
+    void savePicks(List<Photo> photos) {
+        Set<String> ids = new HashSet<>(members(PICKS));
+        for (Photo photo : photos) ids.add(photo.identity);
+        albums.edit().putStringSet("album/" + PICKS, ids).apply();
+    }
+
+    void create(Activity host, Runnable refresh) {
+        EditText input = new EditText(host);
+        input.setSingleLine();
+        input.setHint("相册名称");
+        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(32)});
+        new AlertDialog.Builder(host).setTitle("新建相册").setView(input).setNegativeButton("取消", null)
+                .setPositiveButton("创建", (d,i) -> {
+                    String name = input.getText().toString().trim();
+                    if (name.isEmpty() || name.equals("全部") || names().contains(name)) {
+                        Toast.makeText(host, "名称为空或已存在", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    Set<String> custom = new HashSet<>(read("names"));
+                    custom.add(name);
+                    albums.edit().putStringSet("names", custom).apply();
+                    refresh.run();
+                }).show();
+    }
+
+    void assign(Activity host, Photo photo, Runnable refresh) {
+        String[] names = names().toArray(new String[0]);
+        boolean[] checked = new boolean[names.length];
+        for (int i = 0; i < names.length; i++) checked[i] = members(names[i]).contains(photo.identity);
+        new AlertDialog.Builder(host).setTitle("加入相册").setMultiChoiceItems(names, checked, (d,i,on) -> checked[i] = on)
+                .setNeutralButton("新建", (d,i) -> create(host, () -> assign(host, photo, refresh)))
+                .setNegativeButton("取消", null).setPositiveButton("保存", (d,which) -> {
+                    SharedPreferences.Editor e = albums.edit();
+                    for (int i = 0; i < names.length; i++) {
+                        Set<String> ids = new HashSet<>(members(names[i]));
+                        if (checked[i] ? ids.add(photo.identity) : ids.remove(photo.identity))
+                            e.putStringSet("album/" + names[i], ids);
+                    }
+                    e.apply();
+                    refresh.run();
+                }).show();
+    }
+
+    static String format(Photo p) {
+        int dot = p.name == null ? -1 : p.name.lastIndexOf('.');
+        String ext = dot < 0 ? "" : p.name.substring(dot+1).toUpperCase(Locale.ROOT);
+        return ext.equals("JPG") ? "JPEG" : ext.isEmpty() ? "未知" : ext;
+    }
+
+    static String shape(Photo p) {
+        if (p.width <= 0 || p.height <= 0) return "未知";
+        return p.width == p.height ? "方形" : p.width > p.height ? "横向" : "竖向";
+    }
+
+    static String size(Photo p) {
+        if (p.bytes <= 0) return "未知";
+        return p.bytes < 1048576 ? "小于 1 MB" : p.bytes < 5242880 ? "1 至 5 MB" : "5 MB 及以上";
+    }
+
+    String scope() {
+        List<String> parts = new ArrayList<>();
+        for (String key : KEYS) parts.add(values.getString(key, ""));
+        return new org.json.JSONArray(parts).toString();
+    }
+
+    List<Photo> apply(List<Photo> all) {
+        if (values.isEmpty()) return all;
+        List<Photo> result = new ArrayList<>();
+        Set<String> ids = values.containsKey("相册") ? members(values.getString("相册")) : null;
+        String time = values.getString("时间","");
+        int days = time.equals("今天") ? 1 : time.equals("近 7 天") ? 7 : 30;
+        LocalDate now = LocalDate.now();
+        long start = now.minusDays(days-1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        long end = now.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        for (Photo p : all) {
+            if (ids != null && !ids.contains(p.identity)) continue;
+            if (!time.isEmpty() && (p.time < start || p.time >= end)) continue;
+            if (values.containsKey("文件夹") && !p.folder.equals(values.getString("文件夹"))) continue;
+            if (values.containsKey("格式") && !format(p).equals(values.getString("格式"))) continue;
+            if (values.containsKey("画幅") && !shape(p).equals(values.getString("画幅"))) continue;
+            if (values.containsKey("大小") && !size(p).equals(values.getString("大小"))) continue;
+            result.add(p);
+        }
+        return result;
+    }
+
+    void show(Activity host, List<Photo> all, Runnable refresh) {
+        AlbumUi ui = new AlbumUi(host);
+        AlbumSheet sheet = new AlbumSheet(host, "筛选照片");
+        Set<String> folders = new TreeSet<>(), formats = new TreeSet<>();
+        for (Photo p : all) { folders.add(p.folder); formats.add(format(p)); }
+        List<Collection<String>> choices = Arrays.asList(names(), Arrays.asList("今天","近 7 天","近 30 天"),
+                folders, formats, Arrays.asList("横向","竖向","方形","未知"),
+                Arrays.asList("小于 1 MB","1 至 5 MB","5 MB 及以上","未知"));
+        Bundle draft = new Bundle(values);
+        for (int i = 0; i < KEYS.length; i++) {
+            String key = KEYS[i];
+            List<String> options = new ArrayList<>(choices.get(i));
+            options.add(0,"全部");
+            TextView row = ui.text("",16,false);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(ui.dp(18),0,ui.dp(18),0);
+            row.setMinHeight(ui.dp(54));
+            Runnable update = () -> row.setText(key + "       " + draft.getString(key,"全部") + "   ›");
+            update.run();
+            row.setOnClickListener(v -> new AlertDialog.Builder(host).setTitle(key)
+                    .setSingleChoiceItems(options.toArray(new String[0]),options.indexOf(draft.getString(key,"全部")),
+                            (dialog,index) -> {
+                                if (index == 0) draft.remove(key); else draft.putString(key,options.get(index));
+                                update.run();
+                                dialog.dismiss();
+                            }).show());
+            sheet.add(row);
+        }
+        sheet.group();
+        sheet.action("清除筛选", 0, () -> { values.clear(); refresh.run(); });
+        sheet.show("查看照片", () -> { values.clear(); values.putAll(draft); refresh.run(); });
+    }
+}

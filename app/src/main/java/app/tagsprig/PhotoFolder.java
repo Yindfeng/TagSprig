@@ -18,7 +18,8 @@ final class PhotoFolder {
         Uri previous = current(c);
         if (next != null) c.getContentResolver().takePersistableUriPermission(next, Intent.FLAG_GRANT_READ_URI_PERMISSION);
         c.getSharedPreferences("folders", 0).edit().putString("tree", next == null ? null : next.toString()).apply();
-        if (previous != null && !previous.equals(next)) try {
+        if (previous != null && !previous.equals(next)
+                && !previous.toString().equals(c.getSharedPreferences("phone-link", 0).getString("tree", null))) try {
             c.getContentResolver().releasePersistableUriPermission(previous, Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } catch (SecurityException ignored) { }
     }
@@ -28,7 +29,7 @@ final class PhotoFolder {
         List<Photo> photos = new ArrayList<>();
         directories.add(DocumentsContract.getTreeDocumentId(tree));
         String[] columns = {Document.COLUMN_DOCUMENT_ID, Document.COLUMN_MIME_TYPE, Document.COLUMN_DISPLAY_NAME,
-                Document.COLUMN_LAST_MODIFIED};
+                Document.COLUMN_LAST_MODIFIED, Document.COLUMN_SIZE};
         while (!directories.isEmpty() && !cancelled.getAsBoolean()) {
             String parent = directories.remove();
             if (!seen.add(parent)) continue;
@@ -45,6 +46,8 @@ final class PhotoFolder {
                     p.identity = "tree:" + p.uri;
                     p.name = rows.isNull(2) ? "照片" : rows.getString(2);
                     p.time = rows.getLong(3);
+                    p.folder = parent;
+                    p.bytes = rows.getLong(4);
                     photos.add(p);
                 }
             }

@@ -23,6 +23,23 @@ final class PickGroups {
         singles = first == null;
     }
 
+    // Input is newest first. A gap over 30 minutes starts a new session.
+    static List<PickGroups> sessions(List<Photo> batch) {
+        if (batch.size() > LIMIT) throw new IllegalArgumentException("Batch exceeds picking limit");
+        List<PickGroups> groups = new ArrayList<>();
+        long previous = 0;
+        PickGroups group = null;
+        for (Photo photo : batch) {
+            if (group == null || previous - photo.time > 30 * 60_000L || (photo.time <= 0 && previous > 0)) {
+                group = new PickGroups(null);
+                groups.add(group);
+            }
+            group.photos.add(photo);
+            previous = photo.time;
+        }
+        return groups;
+    }
+
     static Bitmap decode(Context context, Uri uri, int longEdge) throws IOException {
         return ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.getContentResolver(), uri),
                 (decoder, info, source) -> {

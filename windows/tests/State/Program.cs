@@ -13,13 +13,16 @@ static void Check(bool condition, string message)
 
 static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 
-var state = new LibraryState { Editor = @"C:\Editors\Demo.exe" };
+var legacy = JsonSerializer.Deserialize<LibraryState>("{}")!;
+Check(!legacy.ReceivePhone && legacy.Inbox.Length == 0, "legacy installs do not enable the receiver");
+var state = new LibraryState { ReceivePhone = true, Inbox = @"C:\Inbox", Editor = @"C:\Editors\Demo.exe" };
 for (int i = 0; i < 103; i++) state.Record($"img{i}.jpg");
 state.Record("IMG50.JPG");
 Check(state.Recent.Count == 100 && state.Recent[0] == "IMG50.JPG" &&
       state.Recent[^1] == "img3.jpg" && !state.Recent.Contains("img50.jpg"),
       "100 most recent distinct paths, newest first");
 var loaded = JsonSerializer.Deserialize<LibraryState>(JsonSerializer.Serialize(state))!;
+Check(loaded.ReceivePhone && state.Inbox == loaded.Inbox, "receiver settings round trip");
 Check(loaded.Editor == state.Editor && loaded.Recent.SequenceEqual(state.Recent), "editor and history round trip");
 
 var temp = Directory.CreateTempSubdirectory("TagSprigState-");

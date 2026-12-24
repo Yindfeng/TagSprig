@@ -160,6 +160,7 @@ final class LocalPhotos extends SQLiteOpenHelper {
                 p.localId = c.getString(0);
                 p.sourceUnavailable = UNAVAILABLE.equals(shelf);
                 p.uri = Uri.fromFile(new File(files, p.localId));
+                p.bytes = new File(files, p.localId).length();
                 p.original = c.isNull(2) ? null : Uri.parse(c.getString(1));
                 p.originalKey = c.getString(2);
                 p.identity = "local/" + p.localId;

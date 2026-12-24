@@ -16,7 +16,7 @@ namespace TagSprig;
 
 internal sealed partial class MainWindow : Window
 {
-    private enum Page { Photos, Retouch, Recent, Trash }
+    private enum Page { Photos, Sync, Retouch, Recent, Trash }
     private Page page;
     private readonly bool samples;
     private readonly LibraryState state;
@@ -50,10 +50,11 @@ internal sealed partial class MainWindow : Window
             MaxButton.Content = max ? "\uE923" : "\uE922";
         };
         pulse.Tick += (_, _) => Report();
-        Loaded += (_, _) => { StartScan(); Navigate(Page.Photos, samples ? Scope(PhotoSource.Camera) : ""); };
+        Loaded += (_, _) => { ResumeReceiver(); StartScan(); Navigate(Page.Photos, samples ? Scope(PhotoSource.Camera) : ""); };
         Closed += (_, _) =>
         {
             closed = true;
+            StopReceiver();
             pulse.Stop();
             index?.Stop.Cancel();
             refreshStop?.Cancel();
@@ -126,8 +127,8 @@ internal sealed partial class MainWindow : Window
     {
         Sections.Children.Clear();
         Sources.Children.Clear();
-        string[] names = ["照片", "修图助手", "最近访问", "最近回收"];
-        string[] icons = ["\uEB9F", "\uE790", "\uE823", "\uE74D"];
+        string[] names = ["照片", "手机同步", "修图助手", "最近访问", "最近回收"];
+        string[] icons = ["\uEB9F", "\uE8EA", "\uE790", "\uE823", "\uE74D"];
         foreach (Page p in Enum.GetValues<Page>())
             Sections.Children.Add(NavButton(names[(int)p], icons[(int)p],
                 page == p && (p != Page.Photos || folder == ""), () => Navigate(p)));
@@ -178,11 +179,12 @@ internal sealed partial class MainWindow : Window
         Counter.Text = "";
         Heading.Text = page switch
         {
-            Page.Retouch => "修图助手", Page.Recent => "最近访问", Page.Trash => "最近回收",
+            Page.Sync => "手机同步", Page.Retouch => "修图助手", Page.Recent => "最近访问", Page.Trash => "最近回收",
             _ => dir == "" ? "照片" : Category(dir) is { } kind ?
                 (samples && kind == PhotoSource.Camera ? "示例相册" : CollectionName(kind)) : new DirectoryInfo(dir).Name
         };
         if (page == Page.Retouch) ShowRetouch();
+        if (page == Page.Sync) ShowReceiver();
         if (grid)
         {
             Gallery.ItemsSource = null;

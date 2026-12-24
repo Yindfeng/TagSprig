@@ -11,6 +11,8 @@ namespace TagSprig;
 internal sealed record Recycled(string Original, string Backup, DateTime Removed);
 internal sealed class LibraryState
 {
+    public string Inbox { get; set; } = "";
+    public bool ReceivePhone { get; set; }
     public int Theme { get; set; }
     public bool AllDrives { get; set; } = true;
     public List<string> Folders { get; set; } = [];

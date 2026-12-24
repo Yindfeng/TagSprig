@@ -1,5 +1,6 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
@@ -14,7 +15,7 @@
         <intent><action android:name="android.intent.action.VIEW"/><data android:mimeType="image/*"/></intent>
     </queries>
     <application android:label="TagSprig" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
-        android:allowBackup="false" android:theme="@style/TagSprigTheme">
+        android:usesCleartextTraffic="false" android:allowBackup="false" android:theme="@style/TagSprigTheme">
         <receiver android:name=".CalendarReminders" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
@@ -27,13 +28,17 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/viewable_photos"/>
         </provider>
         <activity android:name=".PickActivity" android:exported="false"/>
-        <activity android:name=".retouch.RetouchActivity" android:exported="false"/>
-        <activity android:name=".retouch.ReferencePickerActivity" android:exported="false"
-            android:taskAffinity="${applicationId}.referencepicker" android:excludeFromRecents="true"
-            android:theme="@android:style/Theme.Material.Light.NoActionBar.TranslucentDecor"/>
+        <activity android:name=".sync.SyncActivity" android:exported="false"/>
+        <service android:name=".sync.SyncJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>
+        <receiver android:name=".sync.SyncJob$Boot" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
         <service android:name=".retouch.RetouchService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="User-started floating photo reference and manual editing queue"/>
+                android:value="User-started floating photo reference"/>
         </service>
         <activity android:name="app.tagsprig.GalleryActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
