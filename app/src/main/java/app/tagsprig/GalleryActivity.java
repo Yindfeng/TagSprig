@@ -32,7 +32,7 @@ import app.tagsprig.ui.AlbumSheet;
 import app.tagsprig.ui.AlbumUi;
 
 public class GalleryActivity extends Activity implements GalleryLibrary.Listener {
-    private int PAPER, INK, MOSS, MUTED, LIGHT;
+    private int PAPER, INK, ACCENT, MUTED, LIGHT;
     private static final GallerySection[] OPTIONAL = {GallerySection.RECENT, GallerySection.TRASH};
     private final List<GallerySection> sections = new ArrayList<>();
     private GallerySection section = GallerySection.PHOTOS;
@@ -119,7 +119,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         super.onCreate(saved);
         PAPER = getColor(R.color.canvas);
         INK = getColor(R.color.ink);
-        MOSS = getColor(palette.accent);
+        ACCENT = getColor(palette.accent);
         MUTED = getColor(R.color.muted);
         LIGHT = getColor(palette.tint);
         if (saved != null) {
@@ -149,7 +149,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         buildResults();
         albums = new ScrollView(this);
         albumList = column();
-        pad(albumList, 16, 4);
+        pad(albumList, AlbumUi.PAGE, 4);
         albums.addView(albumList);
         root.addView(albums, new LinearLayout.LayoutParams(-1,0,1));
         root.addView(calendar.view, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -167,39 +167,47 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     private void buildHeader() {
         masthead = row();
-        pad(masthead, 20, 0);
+        masthead.setPadding(dp(20),dp(4),dp(12),dp(4));
         root.addView(masthead, -1, dp(94));
         LinearLayout heading = column();
         pageTitle = label("", 33, INK, true);
-        pageTitle.setTypeface(Typeface.DEFAULT_BOLD);
-        pageTitle.setMaxLines(1);
-        pageTitle.setAutoSizeTextTypeUniformWithConfiguration(20, 33, 1, TypedValue.COMPLEX_UNIT_SP);
+        AlbumUi.title(pageTitle);
+        AlbumUi.fit(pageTitle, 16, 34);
         heading.addView(pageTitle, -1, dp(48));
         count = label("", 14, MUTED, false);
-        heading.addView(count);
+        count.setIncludeFontPadding(false);
+        AlbumUi.fit(count, 11, 14);
+        heading.addView(count,-1,dp(getResources().getConfiguration().fontScale > 1.2f ? 26 : 20));
         masthead.addView(heading, weight());
         today = new AlbumUi(this).button("今天", false, () -> calendar.today());
-        today.setTextColor(MOSS);
-        today.setTextSize(15);
-        masthead.addView(today, dp(64), dp(44));
-        LinearLayout.LayoutParams bell = new LinearLayout.LayoutParams(-2, dp(44));
+        today.setTextColor(ACCENT);
+        today.setBackground(null);
+        masthead.addView(today, dp(68), dp(48));
+        LinearLayout.LayoutParams bell = new LinearLayout.LayoutParams(-2, dp(48));
         bell.setMarginStart(dp(7));
         masthead.addView(calendar.reminder, bell);
-        pick = new AlbumUi(this).button("筛选", true,
+        pick = new AlbumUi(this).button("筛选", false,
                 () -> filter.show(this, unfiltered, () -> { applyFilter(); grid.scrollToPosition(0); }));
-        pick.setTextSize(16);
-        LinearLayout.LayoutParams pickParams = new LinearLayout.LayoutParams(dp(78), dp(46));
-        pickParams.setMarginEnd(dp(10));
+        android.graphics.drawable.Drawable sliders = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.tab_retouch).mutate();
+        sliders.setBounds(0,0,dp(20),dp(20));
+        sliders.setTint(ACCENT);
+        pick.setCompoundDrawablesRelative(sliders,null,null,null);
+        pick.setCompoundDrawablePadding(dp(6));
+        pick.setTextColor(ACCENT);
+        pick.setPadding(dp(6),0,dp(6),0);
+        pick.setBackground(null);
+        LinearLayout.LayoutParams pickParams = new LinearLayout.LayoutParams(-2,dp(48));
+        pickParams.setMarginEnd(dp(2));
         masthead.addView(pick, pickParams);
         more = new ImageButton(this);
         more.setImageResource(R.drawable.ic_more);
-        more.setColorFilter(MOSS);
-        more.setBackground(shape(LIGHT, 24, 0));
+        more.setColorFilter(INK);
+        more.setBackground(null);
         masthead.addView(more, dp(48), dp(48));
         more.setOnClickListener(this::showMenu);
 
         photoPage = column();
-        pad(photoPage, 10, 0);
+        pad(photoPage, 12, 0);
         root.addView(photoPage, new LinearLayout.LayoutParams(-1, 0, 1));
     }
 
@@ -214,32 +222,34 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             if (prefs.getBoolean("pin_" + extra.name(), false)) sections.add(extra);
         }
         navigation = column();
-        navigation.setBackground(shape(getColor(R.color.surface), 36, 0));
-        navigation.setClipToOutline(true);
-        navigation.setElevation(dp(5));
-        pad(navigation, 6, 6);
+        navigation.setBackgroundColor(PAPER);
+        new AlbumUi(this).rule(navigation,0);
         LinearLayout tabs = row();
-        navigation.addView(tabs, -1, dp(56));
+        boolean narrow = getResources().getConfiguration().screenWidthDp < 365
+                || getResources().getConfiguration().fontScale > 1.2f;
+        navigation.addView(tabs, -1, dp(narrow ? 68 : 64));
         for (GallerySection destination : sections) {
             LinearLayout tab = column();
             tab.setGravity(Gravity.CENTER);
             tab.setFocusable(true);
             tab.setContentDescription(destination.title);
             tab.addView(icon(destination.icon), dp(23), dp(23));
-            gap(tab, 2);
+            gap(tab, 4);
             String title = destination == GallerySection.CALENDAR ? "日历" : destination.title;
             TextView caption = label(title, 11, MUTED, false);
             caption.setGravity(Gravity.CENTER);
             caption.setIncludeFontPadding(false);
-            caption.setMaxLines(1);
-            caption.setAutoSizeTextTypeUniformWithConfiguration(9, 12, 1, TypedValue.COMPLEX_UNIT_SP);
+            AlbumUi.fit(caption, 9, 12);
             caption.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            tab.addView(caption, -1, dp(18));
+            if (narrow && title.length() > 2 && sections.size() > 4) {
+                caption.setMaxLines(2);
+                caption.setText(getString(R.string.two_lines,title.substring(0,2),title.substring(2)));
+                tab.addView(caption,-1,dp(32));
+            } else tab.addView(caption, -1, dp(narrow ? 22 : 18));
             tab.setOnClickListener(v -> switchSection(destination));
             tabs.addView(tab, new LinearLayout.LayoutParams(0, -1, 1));
         }
         LinearLayout.LayoutParams bar = new LinearLayout.LayoutParams(-1, -2);
-        bar.setMargins(dp(12), dp(9), dp(12), dp(9));
         root.addView(navigation, bar);
     }
 
@@ -256,7 +266,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     }
 
     private void showSection() {
-        pageTitle.setText(section.title);
+        AlbumUi.fit(pageTitle,16,34);
+        pageTitle.setText(section == GallerySection.CALENDAR ? "日历" : section.title);
         boolean diary = section == GallerySection.CALENDAR;
         calendar.view.setVisibility(diary ? View.VISIBLE : View.GONE);
         calendar.reminder.setVisibility(diary ? View.VISIBLE : View.GONE);
@@ -266,16 +277,16 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         count.setVisibility(diary || index ? View.GONE : View.VISIBLE);
         pick.setVisibility(section == GallerySection.PHOTOS ? View.VISIBLE : View.GONE);
         today.setVisibility(diary ? View.VISIBLE : View.GONE);
-        masthead.getLayoutParams().height = dp(diary ? 78 : 94);
+        masthead.getLayoutParams().height = dp(diary || index ? 78 :
+                getResources().getConfiguration().fontScale > 1.25f ? 106 : 96);
         more.setVisibility(diary ? View.GONE : View.VISIBLE);
         more.setContentDescription("更多照片操作");
-        LinearLayout tabs = (LinearLayout)navigation.getChildAt(0);
+        LinearLayout tabs = (LinearLayout)navigation.getChildAt(1);
         for (GallerySection destination : sections) {
             LinearLayout tab = (LinearLayout)tabs.getChildAt(sections.indexOf(destination));
             boolean selected = section == destination;
-            int color = selected ? MOSS : MUTED;
+            int color = selected ? ACCENT : MUTED;
             tab.setSelected(selected);
-            tab.setBackground(selected ? shape(LIGHT, 28, 0) : null);
             ((ImageView)tab.getChildAt(0)).setColorFilter(color);
             TextView text = (TextView)tab.getChildAt(2);
             text.setTextColor(color);
@@ -449,8 +460,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         empty.setGravity(Gravity.CENTER);
 
         pad(empty, 12, 8);
-        empty.addView(icon(R.mipmap.ic_launcher), dp(82), dp(82));
-        gap(empty, 8);
         emptyTitle = label("", 19, INK, true);
         emptyTitle.setGravity(Gravity.CENTER);
         empty.addView(emptyTitle);
@@ -465,7 +474,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         access = new Button(this);
         access.setTextSize(15);
         access.setTextColor(PAPER);
-        access.setBackground(shape(MOSS, 26, 0));
+        access.setBackground(shape(ACCENT, AlbumUi.RADIUS, 0));
         access.setOnClickListener(v -> requestAccess());
         LinearLayout.LayoutParams foot = new LinearLayout.LayoutParams(-1, dp(48));
         foot.setMargins(dp(10),dp(8),dp(10),dp(8));
@@ -589,14 +598,24 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     private void openSync() { startActivity(new Intent(this, SyncActivity.class)); }
 
     private void albumRow(String name, String detail, Runnable action) {
+        AlbumUi ui = new AlbumUi(this);
         LinearLayout item = row();
-        item.setBackground(shape(getColor(R.color.surface), 18, 0));
-        pad(item, 18, 18);
-        item.addView(label(name, 17, INK, true), weight());
-        item.addView(label(detail + "   ›", 15, MOSS, false));
+        item.setMinimumHeight(dp(62));
+        pad(item, 2, 12);
+        TextView title = label(name, 17, INK, false);
+        title.setMaxLines(2);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        item.addView(title, weight());
+        TextView value = label(detail, 14, MUTED, false);
+        value.setPadding(dp(8), 0,dp(14),0);
+        item.addView(value);
+        ImageView next = icon(R.drawable.ic_back);
+        next.setColorFilter(MUTED);
+        next.setRotation(180);
+        item.addView(next,dp(15),dp(15));
         item.setOnClickListener(v -> action.run());
         albumList.addView(item);
-        gap(albumList, 9);
+        ui.rule(albumList,0);
     }
 
     private void buildAlbums() {
@@ -612,8 +631,13 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
                 switchSection(GallerySection.PHOTOS);
             });
         }
-        albumList.addView(new AlbumUi(this).button("＋  新建相册", false,
-                () -> filter.create(this, this::buildAlbums)), -1, dp(50));
+        Button add = new AlbumUi(this).button("＋  新建相册", false,
+                () -> filter.create(this, this::buildAlbums));
+        add.setBackground(null);
+        add.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        add.setPadding(0,0,0,0);
+        add.setTextColor(ACCENT);
+        albumList.addView(add, -1, dp(56));
         gap(albumList, 24);
         albumRow("电脑同步", "Windows", this::openSync);
         for (GallerySection extra : OPTIONAL) albumRow(extra.title, "", () -> switchSection(extra));
@@ -623,8 +647,12 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         boolean photos = section == GallerySection.PHOTOS;
         visible = photos ? filter.apply(unfiltered) : unfiltered;
         if (photos) {
+            boolean album = filter.values.containsKey("相册");
+            AlbumUi.fit(pageTitle,album ? 12 : 16,34);
+            pageTitle.setMaxLines(album ? 2 : 1);
             pageTitle.setText(filter.values.getString("相册","照片"));
             pick.setText(filter.values.isEmpty() ? "筛选" : "筛选 " + filter.values.size());
+            pick.setBackground(filter.values.isEmpty() ? null : shape(LIGHT,AlbumUi.RADIUS,0));
         }
         updateColumns();
         tiles.notifyDataSetChanged();
@@ -640,7 +668,25 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     private void render() {
         boolean granted = canRead() || PhotoFolder.current(this) != null;
-        count.setText(loading ? "" : visible.size() + " 张照片");
+        String total = visible.size() + " 张";
+        if (section == GallerySection.PHOTOS && !visible.isEmpty()) {
+            boolean compact = getResources().getConfiguration().screenWidthDp < 365
+                    || getResources().getConfiguration().fontScale > 1.25f;
+            String summary = filter.summary(false);
+            if (summary.isEmpty()) {
+                long newest = visible.get(0).time;
+                long oldest = visible.get(visible.size()-1).time;
+                if (oldest > 0 && newest > 0) {
+                    LocalDate from = Instant.ofEpochMilli(oldest).atZone(ZoneId.systemDefault()).toLocalDate();
+                    LocalDate to = Instant.ofEpochMilli(newest).atZone(ZoneId.systemDefault()).toLocalDate();
+                    DateTimeFormatter stamp = DateTimeFormatter.ofPattern(compact ? "MM.dd" : "yyyy.MM.dd", Locale.CHINA);
+                    summary = from.equals(to) ? to.format(stamp) : from.getYear() == to.getYear()
+                            ? from.getYear() + " 年" : from.getYear() + " – " + to.getYear();
+                }
+            }
+            if (!summary.isEmpty()) total += (compact ? "  /  " : "   /   ") + summary;
+        }
+        count.setText(loading ? "" : total);
         boolean hasMatches = !visible.isEmpty();
         importButton.setVisibility(section == GallerySection.PHOTOS && !loading
                 && !hasMatches ? View.VISIBLE : View.GONE);
@@ -878,12 +924,12 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         PhotoCard(LinearLayout card) {
             super(card);
             StaggeredGridLayoutManager.LayoutParams lp = new StaggeredGridLayoutManager.LayoutParams(-1, -2);
-            lp.setMargins(dp(5), dp(5), dp(5), dp(5));
+            lp.setMargins(dp(3), dp(3), dp(3), dp(3));
             card.setLayoutParams(lp);
-            card.setBackground(shape(getColor(R.color.surface), 19, 0));
+            card.setBackground(shape(getColor(R.color.surface), AlbumUi.PHOTO, 0));
             image = new ImageView(GalleryActivity.this);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            image.setBackground(shape(LIGHT, 19, 0));
+            image.setBackground(shape(LIGHT, AlbumUi.PHOTO, 0));
             image.setClipToOutline(true);
             card.addView(image);
             meta = row();
@@ -927,11 +973,11 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             detail.setClickable(restore);
             detail.setFocusable(restore);
             detail.setGravity(Gravity.CENTER);
-            detail.setMinHeight(restore ? dp(44) : 0);
+            detail.setMinHeight(restore ? dp(48) : 0);
             detail.setMinWidth(restore ? dp(48) : 0);
-            detail.setTextColor(restore ? MOSS : MUTED);
+            detail.setTextColor(restore ? ACCENT : MUTED);
             itemView.setContentDescription(p.name + "，" + caption + (match.isEmpty() ? "" : "，" + match));
-            int width = Math.max(dp(100), grid.getWidth() / layout.getSpanCount() - dp(10));
+            int width = Math.max(dp(100), grid.getWidth() / layout.getSpanCount() - dp(6));
             float aspect = p.width > 0 && p.height > 0 ? (float)p.height / p.width : 1;
             int height = Math.round(width * Math.max(.52f, Math.min(1.5f, aspect)));
             image.setLayoutParams(new LinearLayout.LayoutParams(-1, height));

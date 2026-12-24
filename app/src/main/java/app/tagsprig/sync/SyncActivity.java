@@ -44,7 +44,7 @@ public final class SyncActivity extends Activity {
     }
 
     private void line(String text, boolean title) {
-        TextView item = ui.text(text,title ? 19 : 15,title);
+        TextView item = title ? ui.heading(text,20) : ui.text(text,15,false);
         item.setTextColor(title ? ui.ink : ui.muted);
         item.setLineSpacing(ui.dp(4),1);
         page.addView(item);
@@ -61,9 +61,11 @@ public final class SyncActivity extends Activity {
         Button back = ui.button("‹  返回",false,this::finish);
         back.setBackground(null);
         back.setTextColor(ui.accent);
-        page.addView(back,-2,ui.dp(46));
-        page.addView(ui.text("电脑同步",32,true));
-        ui.gap(page,16);
+        page.addView(back,-2,ui.dp(48));
+        page.addView(ui.heading("电脑同步",34));
+        ui.gap(page,18);
+        ui.rule(page,0);
+        ui.gap(page,20);
         if (!prefs.contains("pin")) {
             line("修好，存到电脑",true);
             line("在 Windows 版打开「手机同步」，选择接收位置并开始配对。两台设备请连接同一 Wi-Fi。",false);

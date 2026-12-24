@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 import app.tagsprig.R;
 
 public enum AlbumPalette {
-    IRIS("鸢尾紫", R.color.iris, R.color.tint, R.style.TagSprigTheme),
+    BLUE_GRAY("灰蓝", R.color.blue_gray, R.color.tint, R.style.TagSprigTheme),
     OCEAN("海蓝", R.color.ocean, R.color.ocean_tint, R.style.ThemeOcean),
     PINE("松绿", R.color.pine, R.color.pine_tint, R.style.ThemePine),
     ROSE("玫瑰红", R.color.rose, R.color.rose_tint, R.style.ThemeRose),
@@ -37,9 +37,9 @@ public enum AlbumPalette {
     }
 
     public static AlbumPalette current(Context context) {
-        String saved = preferences(context).getString(KEY, IRIS.name());
+        String saved = preferences(context).getString(KEY, BLUE_GRAY.name());
         for (AlbumPalette palette : values()) if (palette.name().equals(saved)) return palette;
-        return IRIS;
+        return BLUE_GRAY;
     }
 
     public void save(Context context) {

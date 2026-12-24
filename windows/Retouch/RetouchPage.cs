@@ -115,7 +115,7 @@ internal sealed partial class MainWindow
         button.FontSize = 15;
         button.FontWeight = FontWeights.SemiBold;
         SetBrush(button, ForegroundProperty, "Accent");
-        return new Border { Child = button, CornerRadius = new CornerRadius(14), Height = 268, Background = BrushOf("#F5F6FA") };
+        return new Border { Child = button, CornerRadius = new CornerRadius(14), Height = 268, Background = (Brush)Application.Current.FindResource("Surface") };
     }
 
     private static TextBlock FileLabel(string path) => new()
@@ -135,7 +135,7 @@ internal sealed partial class MainWindow
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             else photo.Background = new ImageBrush(image) { Stretch = full ? Stretch.Uniform : Stretch.UniformToFill };
         };
-        return new Border { Child = photo, Background = BrushOf("#F5F6FA"), Height = height, Width = width,
+        return new Border { Child = photo, Background = (Brush)Application.Current.FindResource("Surface"), Height = height, Width = width,
             CornerRadius = photo.CornerRadius };
     }
 

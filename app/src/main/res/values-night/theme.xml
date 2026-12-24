@@ -1,11 +1,11 @@
 <resources>
-    <color name="surface">#24242A</color>
-    <color name="canvas">#111115</color>
-    <color name="ink">#F5F5FA</color>
-    <color name="muted">#B3B3C1</color>
-    <color name="divider">#3C3C46</color>
-    <color name="iris">#B9AFFF</color>
-    <color name="tint">#363054</color>
+    <color name="surface">#28231F</color>
+    <color name="canvas">#1B1816</color>
+    <color name="ink">#F4ECE1</color>
+    <color name="muted">#C8BAAC</color>
+    <color name="divider">#494039</color>
+    <color name="blue_gray">#A6C6E1</color>
+    <color name="tint">#342E29</color>
     <color name="ocean">#94C8FF</color>
     <color name="ocean_tint">#193654</color>
     <color name="pine">#8CD9BB</color>
@@ -14,20 +14,26 @@
     <color name="rose_tint">#522535</color>
     <color name="amber">#F7C78D</color>
     <color name="amber_tint">#49351F</color>
-    <color name="danger">#FF948D</color>
-    <color name="danger_tint">#492329</color>
+    <color name="danger">#FFB3A5</color>
+    <color name="danger_tint">#412A25</color>
     <style name="TagSprigTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:colorAccent">@color/iris</item>
+        <item name="android:colorAccent">@color/blue_gray</item>
         <item name="android:alertDialogTheme">@style/TagSprigDialog</item>
         <item name="android:popupMenuStyle">@style/TagSprigPopup</item>
         <item name="android:windowBackground">@color/canvas</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:colorControlNormal">@color/muted</item>
+        <item name="android:colorButtonNormal">@color/tint</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
     <style name="TagSprigDialog" parent="@android:style/Theme.Material.Dialog.Alert">
-        <item name="android:colorAccent">@color/iris</item>
+        <item name="android:colorAccent">@color/blue_gray</item>
         <item name="android:windowBackground">@drawable/rounded_surface</item>
-        <item name="android:dialogCornerRadius">18dp</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:dialogCornerRadius">16dp</item>
     </style>
     <style name="TagSprigPopup" parent="@android:style/Widget.Material.PopupMenu">
         <item name="android:popupBackground">@drawable/rounded_surface</item>

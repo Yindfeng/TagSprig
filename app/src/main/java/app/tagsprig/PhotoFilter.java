@@ -93,6 +93,16 @@ final class PhotoFilter {
         return p.bytes < 1048576 ? "小于 1 MB" : p.bytes < 5242880 ? "1 至 5 MB" : "5 MB 及以上";
     }
 
+    String summary() { return summary(true); }
+
+    String summary(boolean includeAlbum) {
+        List<String> parts = new ArrayList<>();
+        for (String key : KEYS) {
+            if (values.containsKey(key) && (includeAlbum || !key.equals("相册"))) parts.add(values.getString(key));
+        }
+        return String.join(" · ", parts);
+    }
+
     String scope() {
         List<String> parts = new ArrayList<>();
         for (String key : KEYS) parts.add(values.getString(key, ""));
@@ -129,21 +139,48 @@ final class PhotoFilter {
                 folders, formats, Arrays.asList("横向","竖向","方形","未知"),
                 Arrays.asList("小于 1 MB","1 至 5 MB","5 MB 及以上","未知"));
         Bundle draft = new Bundle(values);
+        TextView matches = ui.text("",14,false);
+        matches.setTextColor(ui.muted);
+        matches.setPadding(ui.dp(16),ui.dp(14),ui.dp(16),ui.dp(14));
+        sheet.add(matches);
+        Runnable describe = () -> {
+            PhotoFilter selection = new PhotoFilter(host,draft);
+            matches.setText(host.getString(R.string.filter_count,selection.apply(all).size(),
+                    draft.isEmpty() ? "全部照片" : selection.summary()));
+        };
+        describe.run();
         for (int i = 0; i < KEYS.length; i++) {
             String key = KEYS[i];
             List<String> options = new ArrayList<>(choices.get(i));
             options.add(0,"全部");
-            TextView row = ui.text("",16,false);
+            LinearLayout row = new LinearLayout(host);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(ui.dp(18),0,ui.dp(18),0);
-            row.setMinHeight(ui.dp(54));
-            Runnable update = () -> row.setText(key + "       " + draft.getString(key,"全部") + "   ›");
+            row.setPadding(ui.dp(16),ui.dp(10),ui.dp(16),ui.dp(10));
+            row.setMinimumHeight(ui.dp(56));
+            row.addView(ui.text(key,16,false));
+            TextView value = ui.text("",15,false);
+            value.setGravity(Gravity.END);
+            value.setMaxLines(2);
+            value.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            value.setPadding(ui.dp(12),0,ui.dp(12),0);
+            row.addView(value,new LinearLayout.LayoutParams(0,-2,1));
+            ImageView chevron = new ImageView(host);
+            chevron.setImageResource(R.drawable.ic_back);
+            chevron.setRotation(180);
+            chevron.setColorFilter(ui.muted);
+            row.addView(chevron,ui.dp(15),ui.dp(15));
+            Runnable update = () -> {
+                value.setText(draft.getString(key,"全部"));
+                value.setTextColor(draft.containsKey(key) ? ui.accent : ui.muted);
+                row.setSelected(draft.containsKey(key));
+            };
             update.run();
             row.setOnClickListener(v -> new AlertDialog.Builder(host).setTitle(key)
                     .setSingleChoiceItems(options.toArray(new String[0]),options.indexOf(draft.getString(key,"全部")),
                             (dialog,index) -> {
                                 if (index == 0) draft.remove(key); else draft.putString(key,options.get(index));
                                 update.run();
+                                describe.run();
                                 dialog.dismiss();
                             }).show());
             sheet.add(row);

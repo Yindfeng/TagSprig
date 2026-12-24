@@ -284,7 +284,9 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
         scroll = (ScrollView) list.getParent();
         ScrollView view = scroll;
         LinearLayout heading = row();
-        fill(heading, ui.text("挑片", 33, true));
+        TextView title = ui.heading("挑片",34);
+        AlbumUi.fit(title,18,34);
+        fill(heading, title);
         if (!choices.isEmpty()) heading.addView(link("重新挑选", () -> leave(() -> {
             choices.clear();
             history.clear();
@@ -295,40 +297,57 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
         String scope = all.size() == batch.size() ? batch.size() + " 张照片"
                 : "第 " + (offset + 1) + " – " + (offset + batch.size()) + " 张";
         list.addView(caption(scope + "   ·   " + groups.size() + " 组   ·   已挑 " + marked(batch) + " 张"));
+        if (!filter.values.isEmpty()) {
+            TextView rules = caption(filter.summary());
+            rules.setMaxLines(2);
+            rules.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            list.addView(rules);
+        }
         LinearLayout modes = row();
         fill(modes, ui.button("相似照片", !sessions, () -> { if (sessions) { sessions = false; group(offset); } }));
-        ui.gap(modes, 8);
+        ui.gap(modes, 4);
         fill(modes, ui.button("拍摄场次", sessions, () -> { if (!sessions) { sessions = true; group(offset); } }));
         ui.gap(list, 14);
-        list.addView(modes, MATCH_PARENT, ui.dp(44));
-        ui.gap(list, 14);
+        modes.setBackground(ui.bg(ui.pale, AlbumUi.RADIUS));
+        modes.setPadding(ui.dp(4),ui.dp(4),ui.dp(4),ui.dp(4));
+        for (int i : new int[]{0,2}) {
+            boolean active = (i == 2) == sessions;
+            Button mode = (Button)modes.getChildAt(i);
+            mode.setSelected(active);
+            mode.setBackground(active ? ui.bg(ui.surface,8) : null);
+            mode.setTextColor(active ? ui.accent : ui.muted);
+        }
+        list.addView(modes, MATCH_PARENT, ui.dp(56));
+        ui.gap(list, 12);
         for (PickGroups g : groups) {
             LinearLayout card = ui.column();
-            card.setBackground(ui.bg(ui.surface, 22));
-            card.setClipToOutline(true);
             LinearLayout strip = row();
             for (int i = 0; i < Math.min(g.photos.size(), 3); i++) {
                 if (i > 0) ui.gap(strip, 3);
                 fill(strip, thumbnail(g.photos.get(i)));
             }
-            card.addView(strip, MATCH_PARENT, ui.dp(124));
+            strip.setBackground(ui.bg(ui.pale,AlbumUi.PHOTO));
+            strip.setClipToOutline(true);
             LinearLayout info = row();
-            info.setPadding(ui.dp(16), 0, ui.dp(16), 0);
+            info.setPadding(0, 0, ui.dp(2), 0);
             int count = marked(g.photos);
-            TextView name = ui.text(!sessions && g.singles ? "其他单张" : day(g.photos.get(0)), 16, true);
+            TextView name = ui.heading(!sessions && g.singles ? "其他单张" : day(g.photos.get(0)), 18);
+            AlbumUi.fit(name,12,18);
             name.setGravity(Gravity.CENTER_VERTICAL);
             fill(info, name);
             TextView progress = caption((count == g.photos.size() ? "已完成" : count == 0
                     ? g.photos.size() + " 张" : count + " / " + g.photos.size()) + "   ›");
             if (count > 0) progress.setTextColor(ui.accent);
             info.addView(progress);
-            card.addView(info, MATCH_PARENT, ui.dp(52));
+            card.addView(info, MATCH_PARENT, ui.dp(50));
+            card.addView(strip, MATCH_PARENT, ui.dp(124));
             card.setOnClickListener(v -> {
                 for (Photo p : g.photos) if (!choices.containsKey(p.identity)) { showPhoto(g, p); return; }
                 showPhoto(g, g.photos.get(0));
             });
             list.addView(card);
-            ui.gap(list, 16);
+            ui.gap(list, 20);
+            ui.rule(list,0);
         }
         view.post(() -> view.scrollTo(0, scrollY));
         if (marked(batch) != 0) {
@@ -375,7 +394,8 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
                     chosen -> showPhoto(g, chosen)));
         }
         state.setGravity(Gravity.CENTER);
-        root.addView(state, MATCH_PARENT, ui.dp(44));
+        AlbumUi.fit(state,11,14);
+        root.addView(state, MATCH_PARENT, ui.dp(48));
         ui.gap(root, 8);
         SwipePhoto card = new SwipePhoto(this, ui, keep -> {
             if (token != generation) return;
@@ -392,7 +412,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
         fill(actions, keep);
         actions.addView(undoButton());
         Button remove = ui.button("右滑待删  →", false, () -> card.choose(false));
-        remove.setBackground(ui.bg(getColor(R.color.danger_tint), 26));
+        remove.setBackground(ui.bg(getColor(R.color.danger_tint), AlbumUi.RADIUS));
         remove.setTextColor(getColor(R.color.danger));
         fill(actions, remove);
         root.addView(actions, MATCH_PARENT, ui.dp(52));
@@ -470,7 +490,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
         worker.execute(() -> { preview = null; ahead = null; });
         header("", "分组", undoButton());
         LinearLayout list = content();
-        list.addView(ui.text("挑片结果", 30, true));
+        list.addView(ui.heading("挑片结果", 30));
         ui.gap(list, 6);
         list.addView(caption("轻点照片可撤回标记，原图暂未改动"));
         List<Photo> remove = selected(false), kept = selected(true);
@@ -492,7 +512,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
             Button trash = ui.button("移入最近回收   ·   " + remove.size() + " 张", false,
                     () -> confirm(remove));
             trash.setTextColor(getColor(R.color.danger));
-            trash.setBackground(ui.bg(getColor(R.color.danger_tint), 26));
+            trash.setBackground(ui.bg(getColor(R.color.danger_tint), AlbumUi.RADIUS));
             root.addView(trash, MATCH_PARENT, ui.dp(52));
         }
     }
@@ -500,7 +520,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
     private void section(LinearLayout list, String title, List<Photo> photos) {
         if (photos.isEmpty()) return;
         ui.gap(list, 20);
-        list.addView(ui.text(title + "   " + photos.size(), 18, true));
+        list.addView(ui.heading(title + "   " + photos.size(), 19));
         for (int i = 0; i < photos.size(); i += 3) {
             LinearLayout line = row();
             for (int j = 0; j < 3; j++) {
@@ -509,7 +529,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
                 Photo p = photos.get(i + j);
                 ImageView image = thumbnail(p);
                 image.setContentDescription("撤回" + title + "标记 " + p.name);
-                image.setBackground(ui.bg(ui.pale, 14));
+                image.setBackground(ui.bg(ui.pale, AlbumUi.PHOTO));
                 image.setClipToOutline(true);
                 image.setOnClickListener(v -> {
                     change(p, null);

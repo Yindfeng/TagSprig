@@ -35,7 +35,7 @@ final class SwipePhoto extends FrameLayout {
                 float aspect = picture.getDrawable().getIntrinsicWidth() / (float) picture.getDrawable().getIntrinsicHeight();
                 int x = Math.max(0, Math.round((w - h * aspect) / 2));
                 int y = Math.max(0, Math.round((h - w / aspect) / 2));
-                outline.setRoundRect(x, y, w - x, h - y, ui.dp(21));
+                outline.setRoundRect(x, y, w - x, h - y, ui.dp(AlbumUi.PHOTO));
             }
         });
         picture.setClipToOutline(true);

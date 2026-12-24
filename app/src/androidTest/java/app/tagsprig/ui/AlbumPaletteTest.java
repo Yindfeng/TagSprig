@@ -15,7 +15,9 @@ public class AlbumPaletteTest {
         String previous = prefs.getString(AlbumPalette.KEY, null);
         try {
             prefs.edit().putString(AlbumPalette.KEY, "unknown").apply();
-            assertEquals(AlbumPalette.IRIS, AlbumPalette.current(context));
+            assertEquals(AlbumPalette.BLUE_GRAY, AlbumPalette.current(context));
+            prefs.edit().putString(AlbumPalette.KEY, "IRIS").apply();
+            assertEquals(AlbumPalette.BLUE_GRAY, AlbumPalette.current(context));
             for (AlbumPalette palette : AlbumPalette.values()) {
                 palette.save(context);
                 assertEquals(palette, AlbumPalette.current(context));

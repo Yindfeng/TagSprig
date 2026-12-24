@@ -67,14 +67,15 @@ internal sealed partial class MainWindow
         {
             Text = text, TextWrapping = TextWrapping.Wrap, FontSize = size,
             Margin = new Thickness(0, 0, 0, 12), FontWeight = strong ? FontWeights.SemiBold : FontWeights.Normal,
-            Foreground = strong ? (Brush)FindResource("Accent") : (Brush)FindResource("Muted")
+            FontFamily = strong ? (FontFamily)FindResource("TitleFace") : FontFamily,
+            Foreground = (Brush)FindResource(strong ? "Ink" : "Muted")
         };
         if (samples) { Panel.Children.Add(Line("示例模式不会监听网络。请在正常启动的 TagSprig 中配对。")); return; }
         bool running = receiver != null, paired = Paired;
         Counter.Text = running ? (paired ? "接收中" : "等待配对") : "未开启";
         var card = new StackPanel();
-        Panel.Children.Add(new Border { Child = card, CornerRadius = new CornerRadius(20),
-            Background = (Brush)FindResource("Tint"), Padding = new Thickness(24), Margin = new Thickness(0,0,0,20) });
+        Panel.Children.Add(new Border { Child = card, CornerRadius = new CornerRadius(12),
+            Background = (Brush)FindResource("Surface"), Padding = new Thickness(24), Margin = new Thickness(0,0,0,20) });
         card.Children.Add(Line(paired ? "已配对一台手机" : "把手机修好的照片留一份在电脑", 21, true));
         card.Children.Add(Line("手机与电脑连接同一 Wi-Fi。在手机「相册 → 电脑同步」输入下方地址，核对两端号码，再选择修图软件的导出文件夹。"));
         var addresses = NetworkInterface.GetAllNetworkInterfaces().Where(x => x.OperationalStatus == OperationalStatus.Up

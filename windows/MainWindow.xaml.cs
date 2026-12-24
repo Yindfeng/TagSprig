@@ -29,16 +29,31 @@ internal sealed partial class MainWindow : Window
     private bool closed;
     private static readonly (string Name, string Accent, string Tint)[] Themes =
     [
-        ("鸢尾紫", "#514BB6", "#ECEBFA"), ("海蓝", "#245E99", "#E7F0FA"),
+        ("灰蓝", "#40658A", "#F0ECE6"), ("海蓝", "#245E99", "#E7F0FA"),
         ("松绿", "#28705B", "#E4F3EC"), ("玫瑰红", "#994062", "#FAEAF0"),
         ("琥珀棕", "#85541E", "#F7EFDF")
     ];
+
+    // Match the system appearance at startup without changing the stored theme index.
+    private static readonly bool DarkPaper = Registry.GetValue(
+        @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+        "AppsUseLightTheme", 1) is 0;
+    private static readonly string[] NightAccents = ["#A6C6E1", "#94C8FF", "#8CD9BB", "#FFB7A8", "#F7C78D"];
 
     internal MainWindow(bool samples)
     {
         this.samples = samples;
         data = samples ? Path.Combine(Path.GetTempPath(), "TagSprig-SampleIndex") : LibraryState.Data;
         state = samples ? new LibraryState { AllDrives = false } : LibraryState.Load();
+        if (DarkPaper)
+        {
+            var resources = Application.Current.Resources;
+            resources["Paper"] = BrushOf("#1B1816");
+            resources["Surface"] = BrushOf("#28231F");
+            resources["Ink"] = BrushOf("#F4ECE1");
+            resources["Muted"] = BrushOf("#C8BAAC");
+            resources["Line"] = BrushOf("#494039");
+        }
         InitializeComponent();
         Width = Math.Min(Width, SystemParameters.WorkArea.Width - 20);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height - 20);
@@ -292,8 +307,8 @@ internal sealed partial class MainWindow : Window
     {
         state.Theme = (uint)theme < Themes.Length ? theme : 0;
         var choice = Themes[state.Theme];
-        Application.Current.Resources["Accent"] = BrushOf(choice.Accent);
-        Application.Current.Resources["Tint"] = BrushOf(choice.Tint);
+        Application.Current.Resources["Accent"] = BrushOf(DarkPaper ? NightAccents[state.Theme] : choice.Accent);
+        Application.Current.Resources["Tint"] = BrushOf(DarkPaper ? "#342E29" : choice.Tint);
     }
 
     private void ThemeMenu(object sender, RoutedEventArgs e)

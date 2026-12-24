@@ -22,7 +22,8 @@ final class PhotoCompare {
         page.setBackgroundColor(ui.paper);
         TextView title = ui.text("双击放大 · 拖动同步查看",15,true);
         title.setGravity(Gravity.CENTER);
-        page.addView(title,-1,ui.dp(46));
+        AlbumUi.fit(title,12,15);
+        page.addView(title,-1,ui.dp(48));
         ScaleGestureDetector pinch = new ScaleGestureDetector(host,new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override public boolean onScale(ScaleGestureDetector detector) {
                 zoom = Math.max(1, Math.min(5, zoom * detector.getScaleFactor()));
@@ -59,7 +60,7 @@ final class PhotoCompare {
             page.addView(ui.button(i == 0 ? "查看上图" : "查看下图",false,() -> {
                 dialog.dismiss();
                 select.accept(photo);
-            }),-1,ui.dp(44));
+            }),-1,ui.dp(48));
             worker.execute(() -> {
                 try {
                     Bitmap bitmap = PickGroups.decode(host,photo.uri,2000);
@@ -69,7 +70,8 @@ final class PhotoCompare {
                 }
             });
         }
-        page.addView(ui.button("关闭对比",true,dialog::dismiss),-1,ui.dp(46));
+        ui.gap(page,6);
+        page.addView(ui.button("关闭对比",true,dialog::dismiss),-1,ui.dp(48));
         dialog.setContentView(page);
         dialog.show();
         dialog.getWindow().setLayout(-1,-1);

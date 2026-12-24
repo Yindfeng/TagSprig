@@ -4,10 +4,16 @@ import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
+import android.view.View;
+import android.util.TypedValue;
+import android.graphics.drawable.RippleDrawable;
+import android.content.res.ColorStateList;
 import android.widget.*;
 import app.tagsprig.R;
 
 public final class AlbumUi {
+    public static final int PAGE = 20, RADIUS = 12, PHOTO = 8, TARGET = 48;
+    public static final Typeface TITLE = Typeface.create("serif", Typeface.NORMAL);
     public final int paper, surface, ink, accent, pale, muted, divider;
     final Context context;
     public AlbumUi(Context context) {
@@ -22,6 +28,34 @@ public final class AlbumUi {
         pale = context.getColor(palette.tint);
     }
     public int dp(float value) { return Math.round(value * context.getResources().getDisplayMetrics().density); }
+    public int hairline() { return Math.max(1,dp(.5f)); }
+
+    public void rule(LinearLayout list, int inset) {
+        View line = new View(context);
+        line.setBackgroundColor(divider);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,hairline());
+        lp.setMarginStart(dp(inset));
+        list.addView(line,lp);
+    }
+
+    public static void fit(TextView label, int min, int max) {
+        label.setMaxLines(1);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        label.setAutoSizeTextTypeUniformWithConfiguration(min,max,1,TypedValue.COMPLEX_UNIT_SP);
+    }
+
+    public static void title(TextView view) {
+        view.setTypeface(TITLE);
+        view.setLetterSpacing(.035f);
+        view.setIncludeFontPadding(false);
+    }
+
+    public TextView heading(String text, int size) {
+        TextView t = text(text,size,false);
+        title(t);
+        return t;
+    }
+
     public GradientDrawable bg(int color, int radius) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
@@ -31,7 +65,9 @@ public final class AlbumUi {
     public void styleInput(EditText field) {
         field.setBackground(bg(paper, 12));
         field.setPadding(dp(12), dp(8), dp(12), dp(8));
-        field.setMinHeight(dp(46));
+        field.setMinHeight(dp(TARGET));
+        field.setHintTextColor(muted);
+        field.setTextColor(ink);
     }
     public LinearLayout column() {
         LinearLayout l = new LinearLayout(context);
@@ -51,8 +87,15 @@ public final class AlbumUi {
         b.setAllCaps(false);
         b.setText(title);
         b.setGravity(Gravity.CENTER);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setMinimumHeight(dp(TARGET));
         b.setPadding(dp(10), 0, dp(10), 0);
-        b.setBackground(bg(primary ? accent : pale, 24));
+        b.setStateListAnimator(null);
+        b.setIncludeFontPadding(false);
+        fit(b,12,16);
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22000000),
+                bg(primary ? accent : pale, RADIUS), null));
         b.setTextColor(primary ? paper : ink);
         b.setOnClickListener(v -> action.run());
         return b;

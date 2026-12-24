@@ -102,36 +102,40 @@ public final class PhotoCalendar {
         reminder.setGravity(Gravity.CENTER);
         reminder.setSingleLine();
         reminder.setTextColor(ui.accent);
-        reminder.setBackground(ui.bg(ui.pale, 24));
+        reminder.setMinWidth(dp(48));
+        reminder.setBackground(null);
         reminder.setOnClickListener(v -> editReminder());
         view.setVerticalScrollBarEnabled(false);
         LinearLayout page = ui.column();
-        page.setPadding(dp(14), 0, dp(14), dp(12));
+        int edge = host.getResources().getConfiguration().screenWidthDp < 350 ? 6 : 14;
+        page.setPadding(dp(edge), 0, dp(edge), dp(12));
         view.addView(page, new ScrollView.LayoutParams(-1, -2));
 
         LinearLayout bar = row();
         bar.setPadding(dp(6), 0, 0, 0);
-        heading = ui.text("", 22, true);
+        heading = ui.heading("", 23);
         heading.setOnClickListener(v -> datePicker(selected, this::show));
         heading.setGravity(Gravity.CENTER_VERTICAL);
         heading.setSingleLine();
         heading.setAutoSizeTextTypeUniformWithConfiguration(15, 22, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         bar.addView(heading, new LinearLayout.LayoutParams(0, dp(48), 1));
         LinearLayout arrows = row();
-        arrows.setBackground(ui.bg(ui.surface, 24));
+        arrows.setBackground(ui.bg(ui.surface, AlbumUi.RADIUS));
         previous = arrow(-1);
         next = arrow(1);
-        arrows.addView(previous, dp(46), dp(44));
-        arrows.addView(next, dp(46), dp(44));
+        arrows.addView(previous, dp(48), dp(48));
+        arrows.addView(next, dp(48), dp(48));
         bar.addView(arrows);
         page.addView(bar);
         LinearLayout week = row();
         for (int i = 0; i < 7; i++) {
             TextView name = ui.text(String.valueOf("一二三四五六日".charAt(i)), 13, false);
             name.setGravity(Gravity.CENTER);
-            name.setTextColor(i < 5 ? muted : ui.accent);
+            name.setTextColor(muted);
             week.addView(name, new LinearLayout.LayoutParams(0, dp(37), 1));
         }
+        ui.gap(page, 8);
+        ui.rule(page, 4);
         page.addView(week);
         dates = ui.column();
         calendarWindow = new FrameLayout(host);
@@ -143,15 +147,18 @@ public final class PhotoCalendar {
         toggle.setBackgroundColor(Color.TRANSPARENT);
         toggle.setOnClickListener(v -> setCompact(!compact));
         handle = new FrameLayout(host);
-        handle.addView(toggle, new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.CENTER));
+        handle.addView(toggle, new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER));
         handle.setOnClickListener(v -> toggle.performClick());
-        page.addView(handle, -1, dp(42));
+        page.addView(handle, -1, dp(48));
+        ui.rule(page, 4);
+        ui.gap(page, 14);
 
-        dateTitle = ui.text("", 19, true);
+        dateTitle = ui.heading("", 20);
         dateInfo = ui.text("", 14, false);
         dateInfo.setTextColor(muted);
         LinearLayout details = ui.column();
         details.addView(dateTitle);
+        ui.gap(details, 4);
         details.addView(dateInfo);
         LinearLayout dateLink = link(details);
         dateLink.setPadding(dp(6), 0, dp(6), dp(10));
@@ -160,7 +167,7 @@ public final class PhotoCalendar {
 
         cover = new FrameLayout(host);
         cover.setClipToOutline(true);
-        cover.setBackground(ui.bg(ui.pale, 24));
+        cover.setBackground(ui.bg(ui.surface, AlbumUi.RADIUS));
         page.addView(cover, -1, dp(144));
         ui.gap(page, 10);
         excerpt = ui.text("", 16, false);
@@ -172,7 +179,7 @@ public final class PhotoCalendar {
         LinearLayout journal = link(excerpt);
         journal.setPadding(dp(16), dp(14), dp(12), dp(14));
         journal.setMinimumHeight(dp(56));
-        journal.setBackground(ui.bg(ui.surface, 19));
+        journal.setBackground(ui.bg(ui.surface, AlbumUi.RADIUS));
         journal.setOnClickListener(v -> {
             if (!ready) return;
             String text = entries.getOrDefault(selected, "");
@@ -238,7 +245,7 @@ public final class PhotoCalendar {
             cell.setAlpha(1f - fraction);
         }
         toggle.setRotation(-90f + 180f * fraction);
-        cover.getLayoutParams().height = Math.round(detailHeight + (dp(110) - detailHeight) * fraction);
+        cover.getLayoutParams().height = Math.round(detailHeight + (Math.min(dp(110),detailHeight) - detailHeight) * fraction);
         calendarWindow.requestLayout();
         cover.requestLayout();
     }
@@ -485,27 +492,24 @@ public final class PhotoCalendar {
         cell.setContentDescription(day + "，" + labels.get(day).caption(day) + (posted ? "，已贴照片" : "")
                 + (written ? "，有日记" : "") + (heart ? "，爱心" : "") + (alarm == null ? "" : "，拍摄提醒 " + alarm));
         FrameLayout tile = new FrameLayout(host);
-        GradientDrawable bg = ui.bg(chosen ? ui.pale : ui.surface, 14);
+        GradientDrawable bg = ui.bg(chosen ? ui.pale : Color.TRANSPARENT, 10);
         tile.setBackground(bg);
         tile.setClipToOutline(true);
         FrameLayout.LayoutParams inset = new FrameLayout.LayoutParams(-1, -1);
         inset.setMargins(dp(2), dp(3), dp(2), dp(3));
         cell.addView(tile, inset);
         if (chosen) {
-            GradientDrawable outline = ui.bg(Color.TRANSPARENT, 14);
-            outline.setStroke(dp(2), ui.accent);
+            GradientDrawable outline = ui.bg(Color.TRANSPARENT, 10);
+            outline.setStroke(dp(1), ui.accent);
             tile.setForeground(outline);
         }
         if (image != null) {
             tile.addView(photo(image), -1, -1);
-            View scrim = new View(host);
-            scrim.setBackgroundColor(0x66000000);
-            tile.addView(scrim, -1, -1);
         }
         LinearLayout stacked = ui.column();
         stacked.setGravity(Gravity.CENTER);
         TextView number = ui.text(String.valueOf(day.getDayOfMonth()), 16, chosen || today || image != null);
-        number.setTextColor(image != null ? Color.WHITE : chosen || today || day.getDayOfWeek().getValue() > 5 ? ui.accent : ui.ink);
+        number.setTextColor(image != null ? Color.WHITE : chosen || today ? ui.accent : ui.ink);
         number.setIncludeFontPadding(false);
         number.setGravity(Gravity.CENTER);
         number.setAutoSizeTextTypeUniformWithConfiguration(12, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
@@ -516,7 +520,11 @@ public final class PhotoCalendar {
         tag.setTextColor(image != null ? Color.WHITE : chosen || !holiday.isEmpty() ? ui.accent : muted);
         tag.setGravity(Gravity.CENTER);
         tag.setAutoSizeTextTypeUniformWithConfiguration(8, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-        stacked.addView(tag, -1, dp(15));
+        if (image != null) {
+            number.setShadowLayer(dp(3),0,1,Color.BLACK);
+            tag.setShadowLayer(dp(3),0,1,Color.BLACK);
+        }
+        stacked.addView(tag, -1, dp(16));
         tile.addView(stacked, -1, -1);
         if (written) {
             View mark = new View(host);
@@ -561,6 +569,10 @@ public final class PhotoCalendar {
         CalendarDay label = labels.get(day);
         dateTitle.setText(label.holiday.isEmpty() ? DAY.format(day) :
                 host.getString(R.string.calendar_date_parts, DAY.format(day), label.holiday));
+        if (!label.holiday.isEmpty() && dateTitle.getPaint().measureText(dateTitle.getText().toString())
+                > dp(host.getResources().getConfiguration().screenWidthDp - 64)) {
+            dateTitle.setText(host.getString(R.string.two_lines,DAY.format(day),label.holiday));
+        }
         dateInfo.setText(host.getString(R.string.calendar_lunar_distance, label.lunar,
                 CalendarDay.distance(day, LocalDate.now())));
         String text = entries.getOrDefault(day, "");
@@ -570,25 +582,21 @@ public final class PhotoCalendar {
         int height = host.getResources().getConfiguration().screenHeightDp;
         // Keep the journal within reach on compact phones and large display scales.
         int photoHeight = Math.max(128, Math.min(Math.min(360, height / 3), height - 550));
-        detailHeight = dp(image != null ? photoHeight : Math.min(166, photoHeight));
+        detailHeight = dp(image != null ? photoHeight : 60);
         selectedRow = (firstColumn(YearMonth.from(day)) + day.getDayOfMonth() - 1) / 7;
         renderExpansion(expansion);
         cover.setOnLongClickListener(null);
         cover.setLongClickable(false);
         if (image == null) {
-            ImageView art = new ImageView(host);
-            art.setImageResource(R.drawable.calendar_print);
-            FrameLayout.LayoutParams print = new FrameLayout.LayoutParams(dp(114), -1, Gravity.END);
-            print.rightMargin = dp(18);
-            cover.addView(art, print);
             boolean lost = photos.containsKey(day);
-            TextView add = ui.text(lost ? "重新选图" : "＋ 贴照片", 17, true);
+            TextView add = ui.text(lost ? "重新选图" : "贴照片", 16, false);
             add.setTextColor(ui.accent);
-            add.setGravity(Gravity.CENTER);
-            add.setBackground(ui.bg(ui.surface, 24));
-            FrameLayout.LayoutParams left = new FrameLayout.LayoutParams(dp(116), dp(46), Gravity.CENTER_VERTICAL);
-            left.leftMargin = dp(20);
-            cover.addView(add, left);
+            add.setGravity(Gravity.CENTER_VERTICAL);
+            add.setPadding(dp(16),0,dp(16),0);
+            add.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.tab_photos,0,0,0);
+            androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(add, android.content.res.ColorStateList.valueOf(ui.accent));
+            add.setCompoundDrawablePadding(dp(12));
+            cover.addView(add,-1,-1);
             cover.setOnClickListener(v -> pick(day));
             if (lost) cover.setOnLongClickListener(v -> { if (ready) actions(day); return true; });
             return;
@@ -601,7 +609,7 @@ public final class PhotoCalendar {
         options.setColorFilter(Color.WHITE);
         options.setBackground(ui.bg(0x66000000, 24));
         options.setOnClickListener(v -> { if (ready) actions(day); });
-        FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP | Gravity.END);
+        FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP | Gravity.END);
         corner.setMargins(0, dp(10), dp(10), 0);
         cover.addView(options, corner);
         featured.setContentDescription("放大查看 " + day);

@@ -29,11 +29,12 @@ public final class AlbumSheet {
         page = ui.column();
         page.setPadding(ui.dp(16), ui.dp(18), ui.dp(16), ui.dp(18));
         scroll.addView(page);
-        scroll.setBackground(ui.bg(ui.paper, 28));
+        scroll.setBackground(ui.bg(ui.paper, 20));
         scroll.setClipToOutline(true);
         dialog.setContentView(scroll);
-        TextView label = ui.text(title, 18, true);
-        label.setGravity(Gravity.CENTER);
+        TextView label = ui.heading(title, 22);
+        label.setGravity(Gravity.START);
+        label.setPadding(ui.dp(6), ui.dp(4), ui.dp(6), ui.dp(4));
         page.addView(label);
         group();
     }
@@ -41,7 +42,7 @@ public final class AlbumSheet {
     public void group() {
         ui.gap(page, 14);
         group = ui.column();
-        group.setBackground(ui.bg(ui.surface, 18));
+        group.setBackground(ui.bg(ui.surface, AlbumUi.RADIUS));
         group.setClipToOutline(true);
         page.addView(group);
     }
@@ -65,11 +66,11 @@ public final class AlbumSheet {
     public void action(String text, int icon, Runnable callback) {
         TextView item = ui.text(text, 16, false);
         item.setGravity(Gravity.CENTER_VERTICAL);
-        item.setMinHeight(ui.dp(51));
+        item.setMinHeight(ui.dp(54));
         item.setPadding(ui.dp(18), 0, ui.dp(18), 0);
         if (icon != 0) {
             android.graphics.drawable.Drawable d = ui.context.getDrawable(icon).mutate();
-            d.setTint(ui.accent);
+            d.setTint(ui.muted);
             item.setCompoundDrawablesRelativeWithIntrinsicBounds(d, null, null, null);
             item.setCompoundDrawablePadding(ui.dp(12));
         }
@@ -85,7 +86,7 @@ public final class AlbumSheet {
         Window window = dialog.getWindow();
         window.setGravity(Gravity.BOTTOM);
         window.setBackgroundDrawableResource(android.R.color.transparent);
-        window.setDimAmount(.28f);
+        window.setDimAmount(.22f);
         window.setWindowAnimations(android.R.style.Animation_Dialog);
         dialog.show();
         int width = Math.min(ui.dp(480), ui.context.getResources().getDisplayMetrics().widthPixels - ui.dp(24));

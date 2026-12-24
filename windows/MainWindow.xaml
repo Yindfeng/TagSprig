@@ -1,7 +1,7 @@
 <Window x:Class="TagSprig.MainWindow" x:ClassModifier="internal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="TagSprig" Icon="Assets/bird.ico" Width="1230" Height="836" MinWidth="960" MinHeight="610"
-        WindowStartupLocation="CenterScreen" WindowStyle="None" Background="White"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" Background="{StaticResource Paper}"
         FontFamily="Microsoft YaHei UI" FontSize="13" Foreground="{StaticResource Ink}" UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display" AllowDrop="True" Drop="FolderDrop" PreviewKeyDown="Shortcut">
   <WindowChrome.WindowChrome>
@@ -16,13 +16,13 @@
   </Window.Resources>
   <Grid x:Name="Layout">
     <Grid.ColumnDefinitions><ColumnDefinition Width="211"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-    <Border Background="#F6F7FB" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+    <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
       <DockPanel Margin="15,0,15,17">
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="77" Margin="10,0">
           <Border Width="39" Height="39" CornerRadius="11" RenderOptions.BitmapScalingMode="HighQuality">
             <Border.Background><ImageBrush ImageSource="Assets/bird.ico" Stretch="UniformToFill"/></Border.Background>
           </Border>
-          <TextBlock Text="TagSprig" Margin="11,0,0,0" VerticalAlignment="Center" FontFamily="Segoe UI" FontWeight="Bold" FontSize="23"/>
+          <TextBlock Text="TagSprig" Margin="11,0,0,0" VerticalAlignment="Center" FontFamily="{StaticResource TitleFace}" FontSize="24"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Bottom">
           <Border Height="1" Background="{StaticResource Line}" Margin="8,10"/>
@@ -73,7 +73,7 @@
         </Button>
         <Grid/>
       </DockPanel>
-      <StackPanel Grid.Row="1" Margin="31,11,31,20">
+      <StackPanel Grid.Row="1" Margin="31,4,31,18">
         <DockPanel>
           <StackPanel x:Name="LayoutTools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
             <Button x:Name="SortButton" Padding="10,7" Click="SortMenu" ToolTip="排序方式"/>
@@ -81,10 +81,11 @@
           </StackPanel>
           <StackPanel x:Name="Tools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"/>
           <StackPanel Orientation="Horizontal">
-            <TextBlock x:Name="Heading" Text="全部照片" FontSize="29" FontWeight="Bold" MaxWidth="354" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="Heading" Text="全部照片" FontSize="31" FontFamily="{StaticResource TitleFace}" MaxWidth="354" TextTrimming="CharacterEllipsis"/>
             <TextBlock x:Name="Counter" Margin="14,9,0,0" FontSize="14" Style="{StaticResource Caption}"/>
           </StackPanel>
         </DockPanel>
+        <Border Height="1" Background="{StaticResource Line}" Margin="0,14,0,0"/>
       </StackPanel>
       <Grid Grid.Row="2" x:Name="Body" Margin="22,0,13,0" SizeChanged="ResizeGallery">
         <ListBox x:Name="Gallery" BorderThickness="0" Background="Transparent" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -102,7 +103,7 @@
               <StackPanel>
               <DockPanel Margin="9,0,9,12" Visibility="{Binding HeaderVisibility}">
                 <Button DockPanel.Dock="Right" Padding="9,5" Click="OpenCollection" Foreground="{DynamicResource Accent}" Content="{Binding Link}"/>
-                <TextBlock VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" Text="{Binding Heading}"/>
+                <TextBlock VerticalAlignment="Center" FontSize="19" FontFamily="{StaticResource TitleFace}" Text="{Binding Heading}"/>
               </DockPanel>
               <ItemsControl ItemsSource="{Binding Tiles}" Visibility="{Binding TileVisibility}">
                 <ItemsControl.ItemsPanel>
@@ -114,7 +115,7 @@
                       <Button Click="OpenPhoto" ToolTip="{Binding Path}" ToolTipService.InitialShowDelay="1500" Style="{StaticResource Action}"
                               Padding="0" HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch" BorderThickness="0" PreviewMouseRightButtonUp="ContextPhoto">
                         <StackPanel>
-                          <Border CornerRadius="13" Background="#EFF0F6" Height="{Binding Height}">
+                          <Border CornerRadius="8" Background="{DynamicResource Tint}" Height="{Binding Height}">
                             <Border CornerRadius="13" Loaded="TileLoaded" DataContextChanged="TileChanged"/>
                           </Border>
                           <DockPanel Margin="2,10,32,0" Visibility="{Binding CaptionVisibility}">
