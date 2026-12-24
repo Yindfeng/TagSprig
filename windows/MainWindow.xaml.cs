@@ -16,7 +16,7 @@ namespace TagSprig;
 
 internal sealed partial class MainWindow : Window
 {
-    private enum Page { Photos, Sync, Retouch, Recent, Trash }
+    private enum Page { Photos, Sync, Recent, Trash }
     private Page page;
     private readonly bool samples;
     private readonly LibraryState state;
@@ -27,37 +27,25 @@ internal sealed partial class MainWindow : Window
     private int order;
     private readonly string data;
     private bool closed;
-    private static readonly (string Name, string Accent, string Tint)[] Themes =
-    [
-        ("灰蓝", "#40658A", "#F0ECE6"), ("海蓝", "#245E99", "#E7F0FA"),
-        ("松绿", "#28705B", "#E4F3EC"), ("玫瑰红", "#994062", "#FAEAF0"),
-        ("琥珀棕", "#85541E", "#F7EFDF")
-    ];
-
-    // Match the system appearance at startup without changing the stored theme index.
-    private static readonly bool DarkPaper = Registry.GetValue(
-        @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
-        "AppsUseLightTheme", 1) is 0;
-    private static readonly string[] NightAccents = ["#A6C6E1", "#94C8FF", "#8CD9BB", "#FFB7A8", "#F7C78D"];
+    private readonly Dictionary<string, Brush> lightBrushes = new();
+    private static readonly Dictionary<string, string> Night = new()
+    {
+        ["Paper"] = "#1B1816", ["Surface"] = "#28231F", ["Ink"] = "#F4ECE1",
+        ["Muted"] = "#C8BAAC", ["Line"] = "#494039", ["Accent"] = "#A6C6E1", ["Tint"] = "#342E29"
+    };
 
     internal MainWindow(bool samples)
     {
         this.samples = samples;
         data = samples ? Path.Combine(Path.GetTempPath(), "TagSprig-SampleIndex") : LibraryState.Data;
         state = samples ? new LibraryState { AllDrives = false } : LibraryState.Load();
-        if (DarkPaper)
-        {
-            var resources = Application.Current.Resources;
-            resources["Paper"] = BrushOf("#1B1816");
-            resources["Surface"] = BrushOf("#28231F");
-            resources["Ink"] = BrushOf("#F4ECE1");
-            resources["Muted"] = BrushOf("#C8BAAC");
-            resources["Line"] = BrushOf("#494039");
-        }
+        foreach (var key in Night.Keys) lightBrushes[key] = (Brush)Application.Current.Resources[key];
         InitializeComponent();
         Width = Math.Min(Width, SystemParameters.WorkArea.Width - 20);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height - 20);
-        ApplyTheme(state.Theme);
+        ApplyMode(state.DarkMode ?? (Registry.GetValue(
+            @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+            "AppsUseLightTheme", 1) is 0));
         StateChanged += (_, _) =>
         {
             bool max = WindowState == WindowState.Maximized;
@@ -73,7 +61,7 @@ internal sealed partial class MainWindow : Window
             pulse.Stop();
             index?.Stop.Cancel();
             refreshStop?.Cancel();
-            floating?.Close();
+            filterStop?.Cancel();
         };
     }
 
@@ -88,8 +76,11 @@ internal sealed partial class MainWindow : Window
         MessageBoxButton.OK, MessageBoxImage.Information);
 
     private static SolidColorBrush BrushOf(string hex) => new((Color)ColorConverter.ConvertFromString(hex));
-    private static void SetBrush(Control control, DependencyProperty property, string name) =>
-        control.SetResourceReference(property, name);
+    private static T SetBrush<T>(T element, DependencyProperty property, string name) where T : FrameworkElement
+    {
+        element.SetResourceReference(property, name);
+        return element;
+    }
 
     private Button ActionButton(string text, Action click, string glyph = "", string style = "Action")
     {
@@ -142,8 +133,8 @@ internal sealed partial class MainWindow : Window
     {
         Sections.Children.Clear();
         Sources.Children.Clear();
-        string[] names = ["照片", "手机同步", "修图助手", "最近访问", "最近回收"];
-        string[] icons = ["\uEB9F", "\uE8EA", "\uE790", "\uE823", "\uE74D"];
+        string[] names = ["照片", "手机同步", "最近访问", "最近回收"];
+        string[] icons = ["\uEB9F", "\uE8EA", "\uE823", "\uE74D"];
         foreach (Page p in Enum.GetValues<Page>())
             Sections.Children.Add(NavButton(names[(int)p], icons[(int)p],
                 page == p && (p != Page.Photos || folder == ""), () => Navigate(p)));
@@ -181,10 +172,14 @@ internal sealed partial class MainWindow : Window
 
     private void Navigate(Page next, string dir = "")
     {
+        if (page != next || folder != dir || next != Page.Photos)
+        {
+            EndFilter();
+            FilterPanel.Visibility = Visibility.Collapsed;
+        }
         page = next;
         folder = dir;
         Sidebar();
-        Tools.Children.Clear();
         Panel.Children.Clear();
         bool grid = page is Page.Photos or Page.Recent or Page.Trash;
         LayoutTools.Visibility = page == Page.Photos ? Visibility.Visible : Visibility.Collapsed;
@@ -194,11 +189,10 @@ internal sealed partial class MainWindow : Window
         Counter.Text = "";
         Heading.Text = page switch
         {
-            Page.Sync => "手机同步", Page.Retouch => "修图助手", Page.Recent => "最近访问", Page.Trash => "最近回收",
+            Page.Sync => "手机同步", Page.Recent => "最近访问", Page.Trash => "最近回收",
             _ => dir == "" ? "照片" : Category(dir) is { } kind ?
                 (samples && kind == PhotoSource.Camera ? "示例相册" : CollectionName(kind)) : new DirectoryInfo(dir).Name
         };
-        if (page == Page.Retouch) ShowRetouch();
         if (page == Page.Sync) ShowReceiver();
         if (grid)
         {
@@ -243,6 +237,7 @@ internal sealed partial class MainWindow : Window
         int total = index.Items.Count;
         bool finished = index.Finished;
         ProgressText.Text = index.Paused ? "已暂停" : finished ? index.Status : $"已找到 {total:N0} 张";
+        StatusIcon.Visibility = finished ? Visibility.Collapsed : Visibility.Visible;
         StatusIcon.Text = index.Paused ? "\uE769" : finished ? "\uE73E" : "\uE895";
         ScanStatus.ToolTip = index.Status;
         Progress.Visibility = finished ? Visibility.Collapsed : Visibility.Visible;
@@ -303,20 +298,23 @@ internal sealed partial class MainWindow : Window
         Save(); StartScan(); Navigate(Page.Photos, paths[0]);
     }
 
-    private void ApplyTheme(int theme)
+    private bool darkMode;
+    private void ApplyMode(bool dark)
     {
-        state.Theme = (uint)theme < Themes.Length ? theme : 0;
-        var choice = Themes[state.Theme];
-        Application.Current.Resources["Accent"] = BrushOf(DarkPaper ? NightAccents[state.Theme] : choice.Accent);
-        Application.Current.Resources["Tint"] = BrushOf(DarkPaper ? "#342E29" : choice.Tint);
+        foreach (var (key, color) in Night)
+            Application.Current.Resources[key] = dark ? BrushOf(color) : lightBrushes[key];
+        darkMode = dark;
+        string hint = dark ? "切换到浅色模式" : "切换到深色模式";
+        ModeButton.ToolTip = hint;
+        System.Windows.Automation.AutomationProperties.SetName(ModeButton, hint);
     }
 
-    private void ThemeMenu(object sender, RoutedEventArgs e)
+    private void ChooseMode(object sender, RoutedEventArgs e)
     {
-        var menu = MenuFor((Button)sender);
-        foreach (var (theme, i) in Themes.Select((t, i) => (t, i)))
-            Option(menu, theme.Name, () => { ApplyTheme(i); Save(); }, state.Theme == i);
-        menu.IsOpen = true;
+        bool dark = !darkMode;
+        state.DarkMode = dark;
+        ApplyMode(dark);
+        Save();
     }
 
     private void Shortcut(object sender, KeyEventArgs e)

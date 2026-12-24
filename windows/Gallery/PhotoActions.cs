@@ -59,9 +59,6 @@ internal sealed partial class MainWindow
         }
         else
         {
-            Option(menu, "设为参考图", () => SetReference(path));
-            Option(menu, "加入待修队列", () => AddToQueue(path));
-            menu.Items.Add(new Separator());
             if (index.Items.TryGetValue(path, out var entry))
             {
                 var move = new MenuItem { Header = "更改照片分类", Padding = new Thickness(9,7,10,7) };

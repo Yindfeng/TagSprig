@@ -19,7 +19,7 @@ final class PhotoCompare {
         Dialog dialog = new Dialog(host);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout page = ui.column();
-        page.setBackgroundColor(ui.paper);
+        page.setBackgroundResource(app.tagsprig.R.drawable.paper);
         TextView title = ui.text("双击放大 · 拖动同步查看",15,true);
         title.setGravity(Gravity.CENTER);
         AlbumUi.fit(title,12,15);

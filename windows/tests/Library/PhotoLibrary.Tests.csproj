@@ -1,11 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
     <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../Gallery/PhotoFilter.cs" Link="PhotoFilter.cs" />
+    <Compile Include="../../Gallery/PhotoVision.cs" Link="PhotoVision.cs" />
+    <Content Include="../../Models/mobilenetv2-7.onnx" Link="Models/mobilenetv2-7.onnx" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../Library/*.cs" Link="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

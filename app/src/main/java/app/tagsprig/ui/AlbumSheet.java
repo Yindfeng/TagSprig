@@ -25,7 +25,7 @@ public final class AlbumSheet {
         dialog = new Dialog(host);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(true);
-        ScrollView scroll = new ScrollView(host);
+        ScrollView scroll = ui.scroll();
         page = ui.column();
         page.setPadding(ui.dp(16), ui.dp(18), ui.dp(16), ui.dp(18));
         scroll.addView(page);

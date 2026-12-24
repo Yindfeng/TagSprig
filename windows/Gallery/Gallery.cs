@@ -86,7 +86,7 @@ internal sealed partial class MainWindow
 
     private async void RefreshGallery(bool reset = true)
     {
-        if (page == Page.Retouch || index == null) return;
+        if (page == Page.Sync || index == null) return;
         refreshStop?.Cancel();
         using var stop = refreshStop = new CancellationTokenSource();
         var token = stop.Token;
@@ -100,6 +100,7 @@ internal sealed partial class MainWindow
             var hidden = state.Trash.ToArray();
             var recent = state.Recent.ToArray();
             var sort = order;
+            var allowed = applied == null ? null : new HashSet<string>(matches,StringComparer.OrdinalIgnoreCase);
             lastCount = current.Items.Count;
             wasScanning = !current.Finished;
             var found = await Task.Run(() =>
@@ -112,6 +113,7 @@ internal sealed partial class MainWindow
                     return recent.Where(path => !exclude.Contains(path) && File.Exists(path))
                         .Select(path => new Tile(path, Path.GetFileNameWithoutExtension(path), Path.GetFileName(path), 0)).ToList();
                 var entries = current.Items.Values.Where(e => !exclude.Contains(e.Photo.Path)
+                    && (allowed == null || allowed.Contains(e.Photo.Path))
                     && (scope == "" || (category.HasValue ? e.Source == category : PhotoIndex.Under(e.Photo.Path, scope))));
                 var sorted = sort switch
                 {
@@ -130,7 +132,7 @@ internal sealed partial class MainWindow
             }, token);
             if (token.IsCancellationRequested || closed || index != current || page != selected) return;
             Counter.Text = $"{found.Count:N0} 张";
-            bool empty = found.Count == 0 && !(page == Page.Photos && scope == "");
+            bool empty = found.Count == 0 && !(page == Page.Photos && scope == "" && allowed == null);
             Empty.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
             if (empty)
             {
@@ -138,6 +140,8 @@ internal sealed partial class MainWindow
                 {
                     Page.Recent => ("还没有访问记录", "从照片页打开图片后，可以在这里找回最近的 100 张。"),
                     Page.Trash => ("最近回收为空", "回收的照片会保留本机副本，随时可以还原。"),
+                    _ when allowed != null => ("没有符合条件的照片", examined < candidates.Count ?
+                        "可继续识别下一批照片，或调整筛选条件。" : "可调整筛选条件或清除筛选。"),
                     _ when !index.Finished => ("正在查找照片", "照片会陆续显示。"),
                     _ => ("暂时没有照片", "添加照片文件夹，或将文件夹拖到此窗口。")
                 };
@@ -172,11 +176,11 @@ internal sealed partial class MainWindow
     private void DrawRows()
     {
         if (Body.ActualWidth <= 0 || Gallery.Visibility != Visibility.Visible) return;
-        double available = Body.ActualWidth - SystemParameters.VerticalScrollBarWidth;
-        if (page == Page.Photos && folder == "")
+        double available = Body.ActualWidth;
+        if (page == Page.Photos && folder == "" && applied == null)
         {
             int perGroup = Math.Max(3, (int)Math.Round(available / (compact ? 148 : 201)));
-            double thumbHeight = Math.Max(88, Math.Round((available / perGroup - 18) * 0.64));
+            double thumbHeight = Math.Max(88, Math.Round((available / perGroup - 12) * 0.64));
             var groups = new List<Row>();
             foreach (var (kind, _, _) in Collections)
             {
@@ -189,7 +193,7 @@ internal sealed partial class MainWindow
             return;
         }
         int columns = Math.Max(2, (int)Math.Round(available / (compact ? 200 : 312)));
-        double height = Math.Max(96, Math.Round((available / columns - 18) * 0.65));
+        double height = Math.Max(96, Math.Round((available / columns - 12) * 0.65));
         Gallery.ItemsSource = tiles.Select(t => t with { Height = height }).Chunk(columns).Select(t => new Row(t, columns)).ToList();
     }
 
@@ -216,8 +220,9 @@ internal sealed partial class MainWindow
         catch (Exception)
         {
             if (ReferenceEquals(border.DataContext, tile))
-                border.Child = new TextBlock { Text = "无法读取缩略图", Foreground = (Brush)FindResource("Muted"),
-                    HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                border.Child = SetBrush(new TextBlock { Text = "无法读取缩略图",
+                    HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+                    TextBlock.ForegroundProperty, "Muted");
         }
         finally { thumbnailWorkers.Release(); }
     }

@@ -45,7 +45,7 @@ final class PhotoFolder {
                     p.uri = DocumentsContract.buildDocumentUriUsingTree(tree, id);
                     p.identity = "tree:" + p.uri;
                     p.name = rows.isNull(2) ? "照片" : rows.getString(2);
-                    p.time = rows.getLong(3);
+                    p.time = p.modified = rows.getLong(3);
                     p.folder = parent;
                     p.bytes = rows.getLong(4);
                     photos.add(p);

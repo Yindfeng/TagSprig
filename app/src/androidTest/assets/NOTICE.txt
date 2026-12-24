@@ -2,4 +2,11 @@ formal-portrait.jpg — NASA portrait of Eileen Collins, from scikit-image's ast
 Resized and converted to JPEG for instrumentation tests.
 https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut
 
-Used only in Android tests. Not included in production apps.
+Used only in Android and Windows tests. Not included in production apps.
+
+apple.jpg — Red Apple, Abhijit Tembhekar, CC BY 2.0, unmodified from Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:Red_Apple.jpg
+https://creativecommons.org/licenses/by/2.0/
+The six Chinese-named landscape and wildlife JPEGs are unmodified NPS samples
+from windows/Samples. See docs/media/credits.md for authors and NPGallery links.
+All of these images are used here for regression tests only.

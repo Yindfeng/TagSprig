@@ -4,7 +4,7 @@
 
 ## 目录与架构
 
-TagSprig 有两个独立客户端和一个静态网站。Android 负责照片筛选、挑片、照片日历与成片发送。Windows 负责桌面照片归类、修图辅助与成片接收。网站用公开示例演示操作。两端各自保存数据，共享项目许可和素材署名。
+TagSprig 的 Android、Windows 客户端共享许可与样片署名，分别保存本机状态。Android 提供挑片、日历和成片发送，Windows 提供归类和接收，双方都能按需筛选。网站用公开示例演示操作。
 
 | 位置 | 职责与修改入口 |
 | --- | --- |
@@ -25,7 +25,8 @@ TagSprig 有两个独立客户端和一个静态网站。Android 负责照片筛
 | 文件夹、导入与回收 | `PhotoFolder`、`LocalPhotos`、`PhotoViewProvider` | 分别负责已授权文件夹、本机副本与状态、向外部查看器共享文件。权限丢失与已确认删除要分开处理。 |
 | 日历和日记 | `calendar/PhotoCalendar`、`CalendarDay`、`CalendarPhotos`、`JournalEditor` | 页面处理周月手势，日期计算与存储分离。包根的 `CalendarReminders` 是系统广播入口，通知回到选中日。 |
 | 筛选与相册 | `PhotoFilter`、`PhotoCompare` | 照片和挑片共用筛选范围，归类引用本机照片身份。对比只加载当前组的两张。 |
-| 编辑和悬浮参考 | `PhotoActions`、`retouch/RetouchService` | 通过系统交给编辑器，单图悬浮参考仅按需开启。 |
+| 智能筛选组 | `SmartActivity`、`SmartEditor`、`SmartRule`、`SmartEngine`、`SmartVision`、`SmartIndex` | 在主应用中按规则匹配。旧图识别需主动开启，识别缓存与相册库、分组规则及排除记录分开。视频只按元数据匹配。回归见 `SmartGroupsTest`。 |
+| 分享 | `PhotoActions` | 仅临时授权所选照片。 |
 | 成片同步 | `sync/SyncActivity`、`PhotoSource`、`ExportSync`、`PhoneLink`、`SyncJob` | 用户主动配对，按样片确定应用和目录，或直接授权专用目录。按来源时先验证媒体所属应用，不写死编辑器或文件名，不自动放宽范围。电脑确认后记账。 |
 | 共用能力 | `ui/`、`media/PhotoUris`、`app/src/main/res/` | 主题和控件放在 ui，资源放在 res。多个功能通过 PhotoUris 解析选图结果、读取名称和缩略图，持续授权由使用方管理。 |
 
@@ -33,7 +34,7 @@ TagSprig 有两个独立客户端和一个静态网站。Android 负责照片筛
 
 ### Windows
 
-- `App.xaml` 与 `MainWindow.xaml` 是启动和主窗口入口。`Gallery/` 实现列表与照片操作，`Retouch/` 实现修图页和置顶参考窗。两组页面代码通过 `partial MainWindow` 共用窗口状态。
+- `MainWindow.xaml` 与 `MainWindow.xaml.cs` 负责导航和窗口状态。`Gallery/` 管理照片与组合筛选，`PhotoVision` 按需调用系统人脸、OCR 与本地模型，许可见 `Models/MobileNet.txt`。
 - `Library/` 负责枚举、路径归类、缩略图和本机状态。`PhotoIndex` 管理文件列表，`PhotoSource` 定义来源规则，`LibraryState` 维护访问和恢复记录。
 - `Sync/` 管理接收页面和局域网服务。两端协议变动要同步更新 `tests/Sync/`，复测首次配对、离线补传、校验与重复接收。
 - `Assets/` 存图标，`Samples/` 存公开样例。`tests/Library/` 和 `tests/State/` 直接编译对应源码，移动文件时检查两个测试工程的引用。
@@ -61,10 +62,10 @@ TagSprig 有两个独立客户端和一个静态网站。Android 负责照片筛
 ## 变更与验证
 
 - 一次改动按功能归档，优先复用已有目录。新增约定要说明原因。长期架构变化更新本文件，操作和设备验证记录维护在[使用指南](docs/getting-started.md)，公开介绍维护在 [README](README.md)。
-- 保留原图，照片、日记和会话留在本机。列表按需读取已授权内容，避免后台逐张分析全库。向编辑器交图时只给选中图片临时读取权，由用户选择下一张。发起交接、进入编辑页和导出分别验证。
-- 界面优先展示照片，保持清晰层级、圆角和主题色一致。次要操作按需收进菜单。浅色和深色由用户单独选择，保留已有主题色偏好。新页面和悬浮窗通过 AlbumPalette.appearance 和 AlbumUi 读取外观。
+- 保留原图，照片与日记留在本机。列表按需读取已授权内容，避免后台逐张分析全库。分享时仅给选中的照片临时读取权。
+- 界面优先展示照片。次要操作按需收进菜单。只提供浅色和深色两种外观。Android 通过 AlbumPalette.appearance 和 AlbumUi 读取外观。
 - 按影响范围选择检查。Android 运行 `.\gradlew.bat :app:assembleDebug :app:lintDebug`，仅连接测试设备时运行 `.\gradlew.bat :app:connectedDebugAndroidTest`。多设备时明确目标。桌面执行[构建与三组测试](docs/getting-started.md#从源码构建桌面版)。
-- 界面改动从正常入口验证，日历关注选中日、图文独立和提醒，手机修图关注拒绝悬浮权限后能否继续、桌面修图关注换图与结束会话，回收用样例核对取消、恢复与哈希。分别记录模拟器、真机及待验证项。网页检查窄屏、图片、交互和视频链接。
+- 从正常入口验证界面。日历关注选中日、图文独立和提醒，回收用样例核对取消、恢复与哈希。分别记录模拟器、真机及待验证项。网页检查窄屏、图片、交互和视频链接。
 
 ## 提交与发布
 

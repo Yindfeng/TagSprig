@@ -23,12 +23,12 @@ public final class SyncActivity extends Activity {
 
     @Override protected void attachBaseContext(Context base) { super.attachBaseContext(AlbumPalette.appearance(base)); }
     @Override protected void onCreate(Bundle saved) {
-        setTheme(AlbumPalette.current(this).theme);
+        setTheme(app.tagsprig.R.style.TagSprigTheme);
         super.onCreate(saved);
         prefs = ExportSync.settings(this);
         ui = new AlbumUi(this);
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(ui.paper);
+        ScrollView scroll = ui.scroll();
+        scroll.setBackgroundResource(app.tagsprig.R.drawable.paper);
         page = ui.column();
         scroll.addView(page);
         getWindow().setDecorFitsSystemWindows(false);
@@ -149,7 +149,7 @@ public final class SyncActivity extends Activity {
     private void chooseSource() {
         if (!PhotoSource.canRead(this)) {
             new AlertDialog.Builder(this).setTitle("按来源识别需要相册权限")
-                    .setMessage("可直接选择专用文件夹，无需开放整个相册。也可以在系统设置中允许拾序读取所有照片，再按来源选择。")
+                    .setMessage("可直接选择专用文件夹，无需开放整个相册。也可以在系统设置中允许 TagSprig 读取所有照片，再按来源选择。")
                     .setNegativeButton("设置",(d,w) -> startActivity(new Intent(
                             android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             Uri.parse("package:" + getPackageName()))))

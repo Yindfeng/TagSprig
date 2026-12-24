@@ -61,11 +61,11 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
     }
 
     @Override protected void onCreate(Bundle saved) {
-        setTheme(AlbumPalette.current(this).theme);
+        setTheme(app.tagsprig.R.style.TagSprigTheme);
         super.onCreate(saved);
         ui = new AlbumUi(this);
         root = ui.column();
-        root.setBackgroundColor(ui.paper);
+        root.setBackgroundResource(app.tagsprig.R.drawable.paper);
         getWindow().setDecorFitsSystemWindows(false);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             Insets pad = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
@@ -245,8 +245,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
 
     private LinearLayout content() {
         LinearLayout list = ui.column();
-        ScrollView container = new ScrollView(this);
-        container.setVerticalScrollBarEnabled(false);
+        ScrollView container = ui.scroll();
         container.addView(list);
         root.addView(container, new LinearLayout.LayoutParams(MATCH_PARENT, 0, 1));
         return list;
@@ -272,7 +271,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
                 choices.clear();
                 group(i * PickGroups.LIMIT);
             });
-        }).show();
+        }).show().getListView().setVerticalScrollBarEnabled(false);
     }
 
     private void overview() {
@@ -504,7 +503,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
                 Toast.makeText(this,"已存入「相册 · 已挑选」",Toast.LENGTH_SHORT).show();
             }));
             ui.gap(actions,8);
-            fill(actions,ui.button("分享 " + kept.size() + " 张",false,() -> PhotoActions.open(this,kept,false)));
+            fill(actions,ui.button("分享 " + kept.size() + " 张",false,() -> PhotoActions.share(this,kept)));
             root.addView(actions,MATCH_PARENT,ui.dp(48));
         }
         if (!remove.isEmpty()) {

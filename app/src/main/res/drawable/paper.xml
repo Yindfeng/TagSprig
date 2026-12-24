@@ -1,0 +1,6 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/canvas"/>
+    <item>
+        <bitmap android:src="@drawable/paper_grain" android:tileMode="repeat"/>
+    </item>
+</layer-list>

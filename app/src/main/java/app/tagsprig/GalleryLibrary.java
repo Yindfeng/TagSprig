@@ -24,7 +24,8 @@ final class GalleryLibrary implements AutoCloseable {
         int width, height;
         long time, shelfTime, bytes;
         String folder = "本机导入";
-        boolean document, sourceUnavailable;
+        boolean document, sourceUnavailable, video;
+        long modified, generation;
     }
 
     interface Listener {
@@ -84,7 +85,7 @@ final class GalleryLibrary implements AutoCloseable {
                 Map<String, String> versions = new HashMap<>();
                 String[] columns = {"_id", "_display_name", "datetaken", "date_added",
                         "volume_name", "width", "height", "generation_added", "date_expires",
-                        "relative_path", "_size", "orientation"};
+                        "relative_path", "_size", "orientation", "date_modified", "generation_modified"};
                 Bundle options = new Bundle();
                 options.putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, trashed ? MediaStore.MATCH_ONLY : MediaStore.MATCH_EXCLUDE);
                 options.putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_EXCLUDE);
@@ -114,6 +115,8 @@ final class GalleryLibrary implements AutoCloseable {
                         p.height = c.getInt(6);
                         p.folder = c.isNull(9) ? "系统相册" : c.getString(9);
                         p.bytes = c.getLong(10);
+                        p.modified = c.getLong(12) * 1000L;
+                        p.generation = c.getLong(13);
                         if (c.getInt(11) % 180 != 0) {
                             p.width = c.getInt(6);
                             p.height = c.getInt(5);

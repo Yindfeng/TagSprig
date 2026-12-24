@@ -109,3 +109,42 @@ try
     }
 }
 finally { temp.Delete(recursive: true); }
+
+var filter = new PhotoFilter(7, "JPG", 1, 2, "trip", Subject.Any, "");
+Check(filter.Includes(new Photo(@"D:\Trip\sample.jpeg",today.AddDays(-6)),today) &&
+    !filter.Includes(new Photo(@"D:\Trip\sample.jpeg",today.AddDays(-7)),today) &&
+    !filter.Includes(new Photo(@"D:\Trip\sample.png",today),today) &&
+    !filter.Includes(new Photo(@"D:\Other\sample.jpg",today),today), "compound date, extension and folder");
+Check(filter.SizeMatches(1048576) && !filter.SizeMatches(5242880) && filter.ShapeMatches(640,480) &&
+    !filter.ShapeMatches(20,20),"size and aspect boundaries");
+Check(PhotoVision.Normalize(" 取 件 Ab ") == "取件AB", "OCR case and spacing");
+
+if (args.Contains("--vision"))
+{
+    string sample = Path.Combine("app","src","androidTest","assets");
+    using var vision = new PhotoVision();
+    vision.Prepare(Subject.Landscape,"").GetAwaiter().GetResult();
+    foreach (var name in new[]{"山湖倒影","冰川湖","湖畔秋色","林中瀑布","崖上的山羊","山间花甸","apple","formal-portrait"})
+    {
+        var pic = LoadPreview(Path.Combine(sample,name+".jpg"),640);
+        Check(vision.Matches(pic,Subject.Landscape,"").Result == (name is not ("apple" or "formal-portrait" or "崖上的山羊")),name+" landscape");
+        Check(vision.Matches(pic,Subject.Food,"").Result == (name == "apple"),name+" food");
+    }
+    using var faces = new PhotoVision();
+    faces.Prepare(Subject.Portrait,"").GetAwaiter().GetResult();
+    Check(faces.Matches(LoadPreview(Path.Combine(sample,"formal-portrait.jpg"),640),Subject.Portrait,"").Result,"detected a face");
+    using var ocr = new PhotoVision();
+    ocr.Prepare(Subject.Any,"相册").GetAwaiter().GetResult();
+    var drawing = new DrawingVisual();
+    using(var dc = drawing.RenderOpen())
+    {
+        dc.DrawRectangle(Brushes.White,null,new System.Windows.Rect(0,0,800,200));
+        dc.DrawText(new System.Windows.Media.FormattedText("相册  TagSprig  2026",
+            System.Globalization.CultureInfo.GetCultureInfo("zh-CN"),System.Windows.FlowDirection.LeftToRight,
+            new Typeface("Microsoft YaHei"),52,Brushes.Black,1),new System.Windows.Point(30,50));
+    }
+    var shot = new RenderTargetBitmap(800,200,96,96,PixelFormats.Pbgra32);
+    shot.Render(drawing); shot.Freeze();
+    Check(ocr.Matches(shot,Subject.Any,"相册").Result,"Chinese OCR");
+    Check(!ocr.Matches(shot,Subject.Any,"取件通知").Result,"negative OCR");
+}

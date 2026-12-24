@@ -15,7 +15,9 @@ static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.Read
 
 var legacy = JsonSerializer.Deserialize<LibraryState>("{}")!;
 Check(!legacy.ReceivePhone && legacy.Inbox.Length == 0, "legacy installs do not enable the receiver");
-var state = new LibraryState { ReceivePhone = true, Inbox = @"C:\Inbox", Editor = @"C:\Editors\Demo.exe" };
+var previous = JsonSerializer.Deserialize<LibraryState>("""{"Theme":3,"Queue":["a.jpg"],"ReceivePhone":true,"Inbox":"test"}""")!;
+Check(previous.DarkMode == null && previous.ReceivePhone && previous.Inbox == "test", "legacy settings keep phone pairing");
+var state = new LibraryState { ReceivePhone = true, Inbox = @"C:\Inbox", DarkMode = true };
 for (int i = 0; i < 103; i++) state.Record($"img{i}.jpg");
 state.Record("IMG50.JPG");
 Check(state.Recent.Count == 100 && state.Recent[0] == "IMG50.JPG" &&
@@ -23,7 +25,7 @@ Check(state.Recent.Count == 100 && state.Recent[0] == "IMG50.JPG" &&
       "100 most recent distinct paths, newest first");
 var loaded = JsonSerializer.Deserialize<LibraryState>(JsonSerializer.Serialize(state))!;
 Check(loaded.ReceivePhone && state.Inbox == loaded.Inbox, "receiver settings round trip");
-Check(loaded.Editor == state.Editor && loaded.Recent.SequenceEqual(state.Recent), "editor and history round trip");
+Check(loaded.DarkMode == true && loaded.Recent.SequenceEqual(state.Recent), "appearance and history round trip");
 
 var temp = Directory.CreateTempSubdirectory("TagSprigState-");
 try

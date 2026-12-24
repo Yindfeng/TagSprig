@@ -23,9 +23,8 @@ public final class AlbumUi {
         muted = context.getColor(R.color.muted);
         paper = context.getColor(R.color.canvas);
         ink = context.getColor(R.color.ink);
-        AlbumPalette palette = AlbumPalette.current(context);
-        accent = context.getColor(palette.accent);
-        pale = context.getColor(palette.tint);
+        accent = context.getColor(R.color.blue_gray);
+        pale = context.getColor(R.color.tint);
     }
     public int dp(float value) { return Math.round(value * context.getResources().getDisplayMetrics().density); }
     public int hairline() { return Math.max(1,dp(.5f)); }
@@ -62,7 +61,14 @@ public final class AlbumUi {
         d.setCornerRadius(dp(radius));
         return d;
     }
+    public ScrollView scroll() {
+        ScrollView view = new ScrollView(context);
+        view.setVerticalScrollBarEnabled(false);
+        return view;
+    }
+
     public void styleInput(EditText field) {
+        field.setVerticalScrollBarEnabled(false);
         field.setBackground(bg(paper, 12));
         field.setPadding(dp(12), dp(8), dp(12), dp(8));
         field.setMinHeight(dp(TARGET));

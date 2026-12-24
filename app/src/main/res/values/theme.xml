@@ -2,7 +2,7 @@
     <string name="two_lines">%1$s\n%2$s</string>
     <string name="filter_count">%1$d 张\u2002/\u2002%2$s</string>
     <string name="pick_progress">正在本机分组   %1$d / %2$d</string>
-    <color name="bird_background">#334565</color>
+    <color name="bird_background">#0E1B33</color>
     <color name="blue_gray">#40658A</color>
     <color name="surface">#FFFFFF</color>
     <color name="danger">#A23932</color>
@@ -14,10 +14,12 @@
     <color name="divider">#DFD8CE</color>
     <style name="TagSprigTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:forceDarkAllowed">false</item>
+        <item name="android:scrollbarThumbVertical">@android:color/transparent</item>
+        <item name="android:scrollbarTrackVertical">@android:color/transparent</item>
         <item name="android:colorAccent">@color/blue_gray</item>
         <item name="android:alertDialogTheme">@style/TagSprigDialog</item>
         <item name="android:popupMenuStyle">@style/TagSprigPopup</item>
-        <item name="android:windowBackground">@color/canvas</item>
+        <item name="android:windowBackground">@drawable/paper</item>
         <item name="android:textColorPrimary">@color/ink</item>
         <item name="android:textColorSecondary">@color/muted</item>
         <item name="android:colorControlNormal">@color/muted</item>
@@ -26,6 +28,8 @@
         <item name="android:windowLightNavigationBar">true</item>
     </style>
     <style name="TagSprigDialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:scrollbarThumbVertical">@android:color/transparent</item>
+        <item name="android:scrollbarTrackVertical">@android:color/transparent</item>
         <item name="android:colorAccent">@color/blue_gray</item>
         <item name="android:windowBackground">@drawable/rounded_surface</item>
         <item name="android:textColorPrimary">@color/ink</item>
@@ -34,41 +38,5 @@
     </style>
     <style name="TagSprigPopup" parent="@android:style/Widget.Material.Light.PopupMenu">
         <item name="android:popupBackground">@drawable/rounded_surface</item>
-    </style>
-    <color name="ocean">#245E99</color>
-    <color name="ocean_tint">#E7F0FA</color>
-    <style name="ThemeOcean" parent="TagSprigTheme">
-        <item name="android:colorAccent">@color/ocean</item>
-        <item name="android:alertDialogTheme">@style/DialogOcean</item>
-    </style>
-    <style name="DialogOcean" parent="TagSprigDialog">
-        <item name="android:colorAccent">@color/ocean</item>
-    </style>
-    <color name="pine">#28705B</color>
-    <color name="pine_tint">#E4F3EC</color>
-    <style name="ThemePine" parent="TagSprigTheme">
-        <item name="android:colorAccent">@color/pine</item>
-        <item name="android:alertDialogTheme">@style/DialogPine</item>
-    </style>
-    <style name="DialogPine" parent="TagSprigDialog">
-        <item name="android:colorAccent">@color/pine</item>
-    </style>
-    <color name="rose">#994062</color>
-    <color name="rose_tint">#FAEAF0</color>
-    <style name="ThemeRose" parent="TagSprigTheme">
-        <item name="android:colorAccent">@color/rose</item>
-        <item name="android:alertDialogTheme">@style/DialogRose</item>
-    </style>
-    <style name="DialogRose" parent="TagSprigDialog">
-        <item name="android:colorAccent">@color/rose</item>
-    </style>
-    <color name="amber">#85541E</color>
-    <color name="amber_tint">#F7EFDF</color>
-    <style name="ThemeAmber" parent="TagSprigTheme">
-        <item name="android:colorAccent">@color/amber</item>
-        <item name="android:alertDialogTheme">@style/DialogAmber</item>
-    </style>
-    <style name="DialogAmber" parent="TagSprigDialog">
-        <item name="android:colorAccent">@color/amber</item>
     </style>
 </resources>

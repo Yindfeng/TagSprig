@@ -57,10 +57,9 @@ public class PickGroupsTest {
         PickGroups.build(context, java.util.Collections.nCopies(PickGroups.LIMIT + 1, new Photo()), n -> {});
     }
 
-    @Test public void appAppearanceChangesSurfaceAndTextWithoutChangingAccentChoice() {
+    @Test public void appAppearanceChangesSurfaceTextAndAccent() {
         SharedPreferences prefs = AlbumPalette.preferences(context);
         boolean had = prefs.contains(AlbumPalette.DARK), before = prefs.getBoolean(AlbumPalette.DARK, false);
-        AlbumPalette selected = AlbumPalette.current(context);
         try {
             prefs.edit().putBoolean(AlbumPalette.DARK, false).apply();
             AlbumUi light = new AlbumUi(AlbumPalette.appearance(context));
@@ -69,7 +68,7 @@ public class PickGroupsTest {
             assertTrue(Color.luminance(light.paper) > Color.luminance(light.ink));
             assertTrue(Color.luminance(dark.paper) < Color.luminance(dark.ink));
             assertNotEquals(light.surface, dark.surface);
-            assertEquals(selected, AlbumPalette.current(context));
+            assertNotEquals(light.accent, dark.accent);
         } finally {
             if (had) prefs.edit().putBoolean(AlbumPalette.DARK, before).apply();
             else prefs.edit().remove(AlbumPalette.DARK).apply();

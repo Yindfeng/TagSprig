@@ -25,7 +25,6 @@ import java.util.concurrent.*;
 import app.tagsprig.GalleryLibrary.Photo;
 import app.tagsprig.calendar.PhotoCalendar;
 import app.tagsprig.media.PhotoUris;
-import app.tagsprig.retouch.RetouchService;
 import app.tagsprig.sync.SyncActivity;
 import app.tagsprig.ui.AlbumPalette;
 import app.tagsprig.ui.AlbumSheet;
@@ -44,7 +43,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     private LinearLayout albumList;
     private List<Photo> unfiltered = Collections.emptyList();
     private PhotoCalendar calendar;
-    private ImageButton more;
+    private ImageButton more, appearance;
     private final ExecutorService previews = Executors.newFixedThreadPool(3);
     private static final DateTimeFormatter CARD_DATE = DateTimeFormatter.ofPattern("M月d日", Locale.CHINA);
     private static final DateTimeFormatter VISIT_TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.CHINA);
@@ -114,14 +113,13 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     }
 
     public void onCreate(Bundle saved) {
-        AlbumPalette palette = AlbumPalette.current(this);
-        setTheme(palette.theme);
+        setTheme(R.style.TagSprigTheme);
         super.onCreate(saved);
         PAPER = getColor(R.color.canvas);
         INK = getColor(R.color.ink);
-        ACCENT = getColor(palette.accent);
+        ACCENT = getColor(R.color.blue_gray);
         MUTED = getColor(R.color.muted);
-        LIGHT = getColor(palette.tint);
+        LIGHT = getColor(R.color.tint);
         if (saved != null) {
             for (GallerySection tab : GallerySection.values()) {
                 if (tab != GallerySection.PICK
@@ -131,10 +129,14 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         }
         filter = new PhotoFilter(this, saved == null ? null : saved.getBundle("filter"));
         prefs = getSharedPreferences("gallery", MODE_PRIVATE);
+        // Retire the old overlay notification without touching calendar reminders.
+        android.app.NotificationManager notifications = getSystemService(android.app.NotificationManager.class);
+        if (notifications.getNotificationChannel("retouch-session") != null)
+            notifications.deleteNotificationChannel("retouch-session");
         source = new GalleryLibrary(this);
         root = column();
         root.setFocusableInTouchMode(true);
-        root.setBackgroundColor(PAPER);
+        root.setBackgroundResource(R.drawable.paper);
         getWindow().setDecorFitsSystemWindows(false);
         getWindow().setStatusBarColor(0);
         getWindow().setNavigationBarColor(0);
@@ -147,7 +149,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         }
         buildHeader();
         buildResults();
-        albums = new ScrollView(this);
+        albums = new AlbumUi(this).scroll();
         albumList = column();
         pad(albumList, AlbumUi.PAGE, 4);
         albums.addView(albumList);
@@ -188,7 +190,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         masthead.addView(calendar.reminder, bell);
         pick = new AlbumUi(this).button("筛选", false,
                 () -> filter.show(this, unfiltered, () -> { applyFilter(); grid.scrollToPosition(0); }));
-        android.graphics.drawable.Drawable sliders = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.tab_retouch).mutate();
+        android.graphics.drawable.Drawable sliders = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_filter).mutate();
         sliders.setBounds(0,0,dp(20),dp(20));
         sliders.setTint(ACCENT);
         pick.setCompoundDrawablesRelative(sliders,null,null,null);
@@ -199,6 +201,23 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         LinearLayout.LayoutParams pickParams = new LinearLayout.LayoutParams(-2,dp(48));
         pickParams.setMarginEnd(dp(2));
         masthead.addView(pick, pickParams);
+        SharedPreferences mode = AlbumPalette.preferences(this);
+        boolean dark = mode.getBoolean(AlbumPalette.DARK, false);
+        appearance = new ImageButton(this);
+        appearance.setImageResource(R.drawable.ic_appearance);
+        appearance.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        appearance.setPadding(dp(13),dp(13),dp(13),dp(13));
+        appearance.setColorFilter(INK);
+        appearance.setContentDescription(dark ? "切换到浅色模式" : "切换到深色模式");
+        appearance.setTooltipText(appearance.getContentDescription());
+        appearance.setBackground(new android.graphics.drawable.InsetDrawable(
+                new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x23000000),
+                        shape(LIGHT,18,0),null),dp(6)));
+        appearance.setOnClickListener(v -> {
+            mode.edit().putBoolean(AlbumPalette.DARK,!dark).apply();
+            recreate();
+        });
+        masthead.addView(appearance,dp(48),dp(48));
         more = new ImageButton(this);
         more.setImageResource(R.drawable.ic_more);
         more.setColorFilter(INK);
@@ -222,7 +241,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             if (prefs.getBoolean("pin_" + extra.name(), false)) sections.add(extra);
         }
         navigation = column();
-        navigation.setBackgroundColor(PAPER);
         new AlbumUi(this).rule(navigation,0);
         LinearLayout tabs = row();
         boolean narrow = getResources().getConfiguration().screenWidthDp < 365
@@ -276,6 +294,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         photoPage.setVisibility(diary || index ? View.GONE : View.VISIBLE);
         count.setVisibility(diary || index ? View.GONE : View.VISIBLE);
         pick.setVisibility(section == GallerySection.PHOTOS ? View.VISIBLE : View.GONE);
+        appearance.setVisibility(section == GallerySection.PHOTOS ? View.VISIBLE : View.GONE);
         today.setVisibility(diary ? View.VISIBLE : View.GONE);
         masthead.getLayoutParams().height = dp(diary || index ? 78 :
                 getResources().getConfiguration().fontScale > 1.25f ? 106 : 96);
@@ -323,16 +342,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             filter.assign(this, p, this::reload);
             return true;
         });
-        actions.getMenu().add("去修图").setOnMenuItemClickListener(item -> {
-            PhotoActions.open(this, Collections.singletonList(p), true);
-            return true;
-        });
         actions.getMenu().add("分享").setOnMenuItemClickListener(item -> {
-            PhotoActions.open(this, Collections.singletonList(p), false);
-            return true;
-        });
-        actions.getMenu().add("悬浮参考").setOnMenuItemClickListener(item -> {
-            RetouchService.show(this, p.uri);
+            PhotoActions.share(this, Collections.singletonList(p));
             return true;
         });
         actions.getMenu().add("贴到日历").setOnMenuItemClickListener(item -> {
@@ -590,10 +601,14 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     public void onPhotos(List<Photo> photos) {
         unfiltered = photos;
+        if (section == GallerySection.PHOTOS || section == GallerySection.ALBUMS)
+            SmartEngine.refresh(this,photos,null);
         loading = false;
         if (section == GallerySection.ALBUMS) buildAlbums();
         applyFilter();
     }
+
+    private void smartGroups() { startActivity(new Intent(this,SmartActivity.class)); }
 
     private void openSync() { startActivity(new Intent(this, SyncActivity.class)); }
 
@@ -620,6 +635,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     private void buildAlbums() {
         albumList.removeAllViews();
+        albumRow("智能筛选组", "自动更新", this::smartGroups);
+        gap(albumList, 8);
         Set<String> available = new HashSet<>();
         for (Photo p : unfiltered) available.add(p.identity);
         for (String name : filter.names()) {
@@ -716,14 +733,13 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
                 if (!sections.contains(extra)) menu.action(extra.title, extra.icon, () -> switchSection(extra));
             }
             if (!sections.containsAll(Arrays.asList(OPTIONAL))) menu.group();
-            menu.action("外观模式", R.drawable.ic_appearance, this::chooseAppearance);
-            menu.action("主题颜色", R.drawable.tab_retouch, this::choosePalette);
         } else {
             menu.action("返回照片", R.drawable.tab_photos, () -> switchSection(GallerySection.PHOTOS));
         }
+        menu.action("智能筛选组", R.drawable.tab_albums, this::smartGroups);
         menu.action("电脑同步", 0, this::openSync);
         SharedPreferences legacy = getSharedPreferences("retouch-selection", MODE_PRIVATE);
-        if (legacy.contains("uris")) menu.action("清除旧修图队列授权", 0, () -> {
+        if (legacy.contains("uris")) menu.action("清除旧版选图授权", 0, () -> {
             try {
                 org.json.JSONArray list = new org.json.JSONArray(legacy.getString("uris","[]"));
                 for (int i = 0; i < list.length(); i++) {
@@ -734,8 +750,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
                     catch (SecurityException ignored) { }
                 }
                 legacy.edit().remove("uris").apply();
-                toast("旧队列已清除，照片不变");
-            } catch (org.json.JSONException badData) { toast("旧队列不可读"); }
+                toast("旧版选图授权已清除，照片不变");
+            } catch (org.json.JSONException badData) { toast("无法读取旧版选图记录"); }
         });
         menu.action("底栏设置", R.drawable.ic_more, this::chooseTabs);
         if (section == GallerySection.PHOTOS) {
@@ -766,47 +782,6 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             sheet.add(toggle);
         }
         sheet.show("关闭", null);
-    }
-
-    private void chooseAppearance() {
-        SharedPreferences appearance = AlbumPalette.preferences(this);
-        boolean dark = appearance.getBoolean(AlbumPalette.DARK, false);
-        AlbumSheet sheet = new AlbumSheet(this, "外观模式");
-        for (boolean night : new boolean[]{false, true}) {
-            String name = night ? "深色" : "浅色";
-            sheet.action(name + (night == dark ? "   ✓" : ""), R.drawable.ic_appearance, () -> {
-                if (night == dark) return;
-                appearance.edit().putBoolean(AlbumPalette.DARK, night).apply();
-                recreate();
-            });
-        }
-        sheet.show("关闭", null);
-    }
-
-    private void choosePalette() {
-        AlbumPalette current = AlbumPalette.current(this);
-        AlbumPalette[] palettes = AlbumPalette.values();
-        ArrayAdapter<AlbumPalette> adapter = new ArrayAdapter<AlbumPalette>(this,
-                android.R.layout.simple_list_item_1, palettes) {
-            @Override public View getView(int position, View recycled, ViewGroup parent) {
-                TextView row = (TextView) super.getView(position, recycled, parent);
-                AlbumPalette choice = getItem(position);
-                boolean selected = choice == current;
-                row.setText(choice.label + (selected ? "   ✓" : ""));
-                row.setContentDescription(choice.label + (selected ? "，已选中" : ""));
-                row.setTextColor(INK);
-                GradientDrawable dot = shape(getColor(choice.accent), 12, 0);
-                dot.setBounds(0, 0, dp(22), dp(22));
-                row.setCompoundDrawablesRelative(dot, null, null, null);
-                row.setCompoundDrawablePadding(dp(14));
-                return row;
-            }
-        };
-        new AlertDialog.Builder(this).setTitle("主题颜色").setAdapter(adapter, (dialog, position) -> {
-            if (palettes[position] == current) return;
-            palettes[position].save(this);
-            recreate();
-        }).show();
     }
 
     private void pickPhotos() {

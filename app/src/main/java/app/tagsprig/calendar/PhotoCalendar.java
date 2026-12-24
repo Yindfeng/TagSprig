@@ -701,7 +701,7 @@ public final class PhotoCalendar {
                     Bitmap current = large != null ? large : photos.get(selected);
                     if (current != null || entries.containsKey(selected))
                         addPreview(pictures, selected, current, entries.get(selected));
-                    ScrollView scroll = new ScrollView(host);
+                    ScrollView scroll = ui.scroll();
                     scroll.addView(pictures);
                     AlertDialog dialog = new AlertDialog.Builder(host).setView(scroll).create();
                     pictures.setOnClickListener(v -> dialog.dismiss());

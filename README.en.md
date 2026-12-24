@@ -20,7 +20,7 @@
 | [Web demo](https://yindfeng.github.io/TagSprig/#en) | Try both demos in English with sample photos. Refresh to start over. |
 | [Android APK 0.8.1](https://github.com/Yindfeng/TagSprig/releases/tag/v0.8.1) | Floating reference, edit queue, and accent colors on Android 11 or later. This release still has the older gallery and search. |
 | [Android from source](#build-for-android) | Build this version for the new gallery, photo filters, culling, calendar, PC sync, and light and dark modes. These features are unavailable in the 0.8.1 APK. |
-| [Windows preview](#windows-preview) | A separate desktop gallery with a floating reference and edit queue. Android and Windows store their data separately. |
+| [Windows preview](#windows-preview) | Browse folders, combine filters, recognize subjects and text on demand, and receive exports from Android. |
 
 The apps use Chinese labels. You’ll find the key ones alongside the English instructions below.
 
@@ -38,11 +38,13 @@ Build both apps from source. On Windows, open **手机同步** (Phone sync), sta
 
 On Android, tap **选一张成片识别来源** (Choose a sample) to send new images from the same app and directory. If the source is unavailable or several editors share a dedicated output folder, tap **直接选择文件夹** (Choose folder) to send new or changed photos directly in that folder. Existing photos are skipped. Leave TagSprig running on the PC. Keep pending exports on the phone until the PC receives them. Background checks can take time. Tap **立即检查** (Check now) to retry. Deleting a photo on the phone leaves the PC copy intact.
 
-## Edit a photo
+## Share a photo
 
-Long-press a photo and choose **去修图** (Edit) or **分享** (Share). The selected app receives temporary read access. Save a copy in your export folder to sync it. Only **悬浮参考** (Floating reference) needs permission to display over other apps. The queue in the web demo belongs to an earlier version.
+Long-press a photo and choose **分享** (Share). The selected app receives temporary read access. Save a copy in your export folder to sync it.
 
 ## Choose the keepers
+
+In Android 1.0, open **相册 → 智能筛选组** to combine dates, folders, screenshots, image categories and text in photos. Recognition runs locally. Choose **扫描旧照片** to include existing images.
 
 In the Android source build, use **筛选** (Filter) to narrow your selection, then tap **挑片** (Cull) in the bottom bar. TagSprig groups similar shots on your device in batches of up to 200. It only analyzes a batch when you start culling.
 
@@ -50,7 +52,7 @@ In the Android source build, use **筛选** (Filter) to narrow your selection, t
 
 Tap **查看结果** (Review results) to undo a choice, share keepers or save them to **已挑选** (Picks), or confirm which photos to move to **最近回收** (Recently Deleted). Swiping alone leaves your originals untouched.
 
-To restore a photo, open **照片 → ⋯ → 最近回收**. The same menu lets you switch between light and dark modes under **外观模式** (Appearance) without changing your accent color.
+To restore a photo, open **照片 → ⋯ → 最近回收**. Use the half-filled circle in the Photos header or Windows title bar to switch between light and dark modes.
 
 ## Keep a photo journal
 
@@ -78,7 +80,7 @@ To explore just the sample album after building, run `.\windows\build\TagSprig-W
 
 ## Development and licensing
 
-If an editor fails to open a photo, [report the issue](https://github.com/Yindfeng/TagSprig/issues) with the app version, editor name, and steps to reproduce it. Use a sample photo if needed.
+[Report an issue](https://github.com/Yindfeng/TagSprig/issues) with the app version and steps to reproduce it. Use a sample photo if needed.
 
 The [architecture overview](AGENTS.md#目录与架构) and [build and testing guide](docs/getting-started.md) are in Chinese.
 

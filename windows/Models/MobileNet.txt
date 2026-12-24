@@ -1,0 +1,4 @@
+MobileNetV2, ONNX Model Zoo, opset 7. Unmodified model.
+https://huggingface.co/onnxmodelzoo/mobilenetv2-7
+SHA-256  c1c513582d56afceff8516c73804e484c81c6a830712ab6d682253f4a3cd042f
+Licensed under Apache 2.0. See Apache-2.0.txt in this directory.

@@ -74,7 +74,7 @@ final class PhotoFilter {
                     }
                     e.apply();
                     refresh.run();
-                }).show();
+                }).show().getListView().setVerticalScrollBarEnabled(false);
     }
 
     static String format(Photo p) {
@@ -182,10 +182,12 @@ final class PhotoFilter {
                                 update.run();
                                 describe.run();
                                 dialog.dismiss();
-                            }).show());
+                            }).show().getListView().setVerticalScrollBarEnabled(false));
             sheet.add(row);
         }
         sheet.group();
+        sheet.action("智能筛选组", R.drawable.tab_albums,
+                () -> host.startActivity(new Intent(host,SmartActivity.class)));
         sheet.action("清除筛选", 0, () -> { values.clear(); refresh.run(); });
         sheet.show("查看照片", () -> { values.clear(); values.putAll(draft); refresh.run(); });
     }

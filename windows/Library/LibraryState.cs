@@ -13,16 +13,13 @@ internal sealed class LibraryState
 {
     public string Inbox { get; set; } = "";
     public bool ReceivePhone { get; set; }
-    public int Theme { get; set; }
+    public bool? DarkMode { get; set; }
     public bool AllDrives { get; set; } = true;
     public List<string> Folders { get; set; } = [];
     public Dictionary<string, string> FolderTypes { get; set; } = [];
     public Dictionary<string, string> SourceEdits { get; set; } = [];
     public List<string> Recent { get; set; } = [];
     public List<Recycled> Trash { get; set; } = [];
-    public string Reference { get; set; } = "";
-    public List<string> Queue { get; set; } = [];
-    public string Editor { get; set; } = "";
 
     internal static readonly string Data = Path.Combine(Environment.GetFolderPath(
         Environment.SpecialFolder.LocalApplicationData), "TagSprig", "Windows");

@@ -5,7 +5,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import androidx.test.platform.app.InstrumentationRegistry;
 import app.tagsprig.GalleryLibrary.Photo;
-import app.tagsprig.retouch.RetouchService;
 import app.tagsprig.sync.SyncActivity;
 import java.util.*;
 import org.junit.Test;
@@ -27,7 +26,13 @@ public class PhotoFlowTest {
 
     @Test public void componentsPrivateAndNoEditorGate() throws Exception {
         android.content.pm.PackageManager pm = app.getPackageManager();
-        assertFalse(pm.getServiceInfo(new ComponentName(app,RetouchService.class),0).exported);
+        String[] permissions = pm.getPackageInfo(app.getPackageName(),
+                android.content.pm.PackageManager.GET_PERMISSIONS).requestedPermissions;
+        assertFalse(Arrays.asList(permissions).contains(android.Manifest.permission.SYSTEM_ALERT_WINDOW));
+        try {
+            pm.getServiceInfo(new ComponentName(app,"app.tagsprig.retouch.RetouchService"),0);
+            fail("Old overlay service is still accessible");
+        } catch (android.content.pm.PackageManager.NameNotFoundException expected) { }
         assertFalse(pm.getActivityInfo(new ComponentName(app,SyncActivity.class),0).exported);
         try {
             pm.getActivityInfo(new ComponentName(app,"app.tagsprig.retouch.RetouchActivity"),0);
@@ -35,14 +40,14 @@ public class PhotoFlowTest {
         } catch (android.content.pm.PackageManager.NameNotFoundException expected) { }
     }
 
-    @Test public void singleEditAndBatchShareAreReadOnly() {
+    @Test public void singleAndBatchShareAreReadOnly() {
         Photo a = sample(1,10,"a.jpg"), b = sample(2,5,"b.jpg");
-        Intent edit = PhotoActions.build(app,Collections.singletonList(a),true);
-        assertEquals(Intent.ACTION_EDIT,edit.getAction());
-        assertEquals(a.uri,edit.getData());
-        assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION,edit.getFlags());
-        assertEquals(1,edit.getClipData().getItemCount());
-        Intent send = PhotoActions.build(app,Arrays.asList(a,b),false);
+        Intent single = PhotoActions.build(app,Collections.singletonList(a));
+        assertEquals(Intent.ACTION_SEND,single.getAction());
+        assertEquals(a.uri,single.getClipData().getItemAt(0).getUri());
+        assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION,single.getFlags());
+        assertEquals(1,single.getClipData().getItemCount());
+        Intent send = PhotoActions.build(app,Arrays.asList(a,b));
         assertEquals(Intent.ACTION_SEND_MULTIPLE,send.getAction());
         assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION,send.getFlags());
         assertEquals(2,send.getClipData().getItemCount());
