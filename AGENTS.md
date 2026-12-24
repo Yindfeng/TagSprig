@@ -26,7 +26,7 @@ TagSprig 有两个独立客户端和一个静态网站。Android 负责照片筛
 | 日历和日记 | `calendar/PhotoCalendar`、`CalendarDay`、`CalendarPhotos`、`JournalEditor` | 页面处理周月手势，日期计算与存储分离。包根的 `CalendarReminders` 是系统广播入口，通知回到选中日。 |
 | 筛选与相册 | `PhotoFilter`、`PhotoCompare` | 照片和挑片共用筛选范围，归类引用本机照片身份。对比只加载当前组的两张。 |
 | 编辑和悬浮参考 | `PhotoActions`、`retouch/RetouchService` | 通过系统交给编辑器，单图悬浮参考仅按需开启。 |
-| 成片同步 | `sync/SyncActivity`、`ExportSync`、`PhoneLink`、`SyncJob` | 用户主动配对并授权一个导出目录。后台只检查该目录，向已核对的电脑发送新成片，确认后记账。 |
+| 成片同步 | `sync/SyncActivity`、`PhotoSource`、`ExportSync`、`PhoneLink`、`SyncJob` | 用户主动配对，按样片确定应用和目录，或直接授权专用目录。按来源时先验证媒体所属应用，不写死编辑器或文件名，不自动放宽范围。电脑确认后记账。 |
 | 共用能力 | `ui/`、`media/PhotoUris`、`app/src/main/res/` | 主题和控件放在 ui，资源放在 res。多个功能通过 PhotoUris 解析选图结果、读取名称和缩略图，持续授权由使用方管理。 |
 
 测试在 [app/src/androidTest](app/src/androidTest)，按功能包放置。测试照片与声明留在测试集。移动 Android 组件时同步检查清单、显式 Intent、资源引用和相关测试。保持 `app.tagsprig` 的单一启动入口，升级时核对已有授权、存储键和通知能否继续使用。

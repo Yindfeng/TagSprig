@@ -30,6 +30,10 @@ final class PhoneLink implements Closeable {
         return MessageDigest.getInstance("SHA-256").digest(bytes);
     }
 
+    static String normalize(String input) {
+        return input.trim().replace('。','.').replace('．','.').replace(" ","").replace("　","");
+    }
+
     static InetAddress address(String host) throws IOException {
         if (!host.matches("[0-9]{1,3}(\\.[0-9]{1,3}){3}")) throw new IOException("地址格式错误");
         InetAddress ip = InetAddress.getByName(host);

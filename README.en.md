@@ -36,7 +36,7 @@ The apps use Chinese labels. You’ll find the key ones alongside the English in
 
 Build both apps from source. On Windows, open **手机同步** (Phone sync), start pairing and select a destination. On Android, open **相册 → 电脑同步** (Albums → PC sync). Connect to the same local network over Wi-Fi, enter the PC address and confirm matching codes on both screens.
 
-Choose a dedicated local export folder on Android and turn on sync. Existing photos are skipped. Only new or changed photos directly in that folder are sent. Leave TagSprig running on the PC. Keep pending exports on the phone until the PC receives them. Background checks can take time. Tap **立即检查** (Check now) to retry. Deleting a photo on the phone leaves the PC copy intact.
+On Android, tap **选一张成片识别来源** (Choose a sample) to send new images from the same app and directory. If the source is unavailable or several editors share a dedicated output folder, tap **直接选择文件夹** (Choose folder) to send new or changed photos directly in that folder. Existing photos are skipped. Leave TagSprig running on the PC. Keep pending exports on the phone until the PC receives them. Background checks can take time. Tap **立即检查** (Check now) to retry. Deleting a photo on the phone leaves the PC copy intact.
 
 ## Edit a photo
 

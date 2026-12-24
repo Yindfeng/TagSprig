@@ -4,7 +4,7 @@ import android.app.*;
 import android.content.*;
 import android.net.Uri;
 import android.os.Bundle;
-import android.text.InputType;
+import android.text.method.DigitsKeyListener;
 import android.view.*;
 import android.widget.*;
 import app.tagsprig.ui.*;
@@ -70,25 +70,28 @@ public final class SyncActivity extends Activity {
             EditText host = new EditText(this);
             ui.styleInput(host);
             host.setBackground(ui.bg(ui.surface,14));
-            host.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+            host.setKeyListener(DigitsKeyListener.getInstance("0123456789.。．"));
             host.setSingleLine();
             host.setHint("电脑显示的地址，如 192.168.1.20");
             host.setTextColor(ui.ink);
             page.addView(host);
             ui.gap(page,14);
-            button("连接电脑",true,() -> pair(host.getText().toString().trim()));
+            button("连接电脑",true,() -> pair(PhoneLink.normalize(host.getText().toString())));
             line("配对不会发送照片。只在两端号码完全一致时允许连接。",false);
             return;
         }
         boolean on = prefs.getBoolean("on",false);
+        Uri source = Uri.parse(prefs.getString("tree",""));
+        boolean fromApp = PhotoSource.isSource(source);
+        boolean configured = fromApp || "content".equals(source.getScheme());
         line("已配对   " + prefs.getString("host",""),true);
         button("更新电脑地址",false,() -> {
             EditText ip = new EditText(this);
             ip.setText(prefs.getString("host",""));
-            ip.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+            ip.setKeyListener(DigitsKeyListener.getInstance("0123456789.。．"));
             new AlertDialog.Builder(this).setTitle("仅连接原配对电脑").setView(ip)
                 .setPositiveButton("更新",(d,w) -> {
-                    String host = ip.getText().toString().trim();
+                    String host = PhoneLink.normalize(ip.getText().toString());
                     try { PhoneLink.address(host); }
                     catch (IOException e) { toast("请输入局域网地址"); return; }
                     prefs.edit().putString("host",host).apply();
@@ -96,14 +99,14 @@ public final class SyncActivity extends Activity {
                 }).setNegativeButton("取消",null).show();
         });
         ui.gap(page,12);
-        line(on ? "自动同步已开启" : prefs.contains("tree") ? "已暂停" : "选择修图软件的导出位置",true);
-        if (prefs.contains("tree")) {
-            line(ExportSync.folder(Uri.parse(prefs.getString("tree",""))),false);
+        line(configured ? (on ? "自动同步已开启" : "已暂停") : "选择同步范围",true);
+        if (configured) {
+            line(fromApp ? PhotoSource.from(source).label(this) : ExportSync.folder(source),false);
             if (on) {
                 line(prefs.getString("status","等待新成片") + "  ·  待传 " + prefs.getInt("pending",0),false);
                 long last = prefs.getLong("last",0);
                 if (last > 0) line("上次成功  " + java.text.DateFormat.getDateTimeInstance().format(new Date(last)),false);
-                button("立即检查",true,() -> { toast("正在检查导出文件夹"); SyncJob.refresh(this); });
+                button("立即检查",true,() -> { toast("正在检查新成片"); SyncJob.refresh(this); });
             }
             button(on ? "暂停同步" : "继续同步",!on,() -> {
                 if (on) ExportSync.pause(this);
@@ -111,11 +114,13 @@ public final class SyncActivity extends Activity {
                 render();
             });
         }
-        button(prefs.contains("tree") ? "更换导出文件夹" : "选择文件夹", !prefs.contains("tree"),
-            () -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),1));
-        line("仅同步开启后该目录直接新增或更新的照片，不含子文件夹。暂停或电脑离线期间请保留文件，恢复后会补传。",false);
-        line("支持 JPG、PNG、WebP、HEIC、AVIF，单张最多 128 MB。后台检查可能延迟。电脑上的副本不会随手机删除。",false);
+        button(configured ? "更换同步范围" : "选一张成片识别来源",!configured,
+                configured ? this::chooseMode : this::chooseSource);
+        if (!configured) button("直接选择文件夹",false,this::chooseFolder);
+        if (!configured) line("按样片识别保存它的应用和目录，只传同一来源的新图。也可以选择专用文件夹，接收各个应用存入的照片。",false);
+        else line(fromApp ? "只传所选应用新存入该目录的照片，跳过来源不明的图片。"
+                : "同步该目录直接新增或修改的照片，不区分应用，不含子目录。",false);
+        line("支持 JPG、PNG、WebP、HEIC、AVIF，单张最多 128 MB。离线时请保留文件，恢复后会补传。",false);
         button("解除配对",false,() -> new AlertDialog.Builder(this).setTitle("解除配对？")
             .setMessage("停止传输并清除待传记录。已收文件保留。重新连接时，也需在电脑上解除配对。")
             .setPositiveButton("解除",(d,w) -> {
@@ -125,6 +130,74 @@ public final class SyncActivity extends Activity {
                 getSharedPreferences("export-ledger",0).edit().clear().apply();
                 release(old); render();
             }).setNegativeButton("取消",null).show());
+    }
+
+    private void chooseMode() {
+        AlbumSheet sheet = new AlbumSheet(this,"同步范围");
+        sheet.action("选一张成片识别来源",0,this::chooseSource);
+        sheet.action("直接选择文件夹",0,this::chooseFolder);
+        sheet.show("取消",null);
+    }
+
+    private void chooseFolder() {
+        startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),1);
+    }
+
+    private void chooseSource() {
+        if (!PhotoSource.canRead(this)) {
+            new AlertDialog.Builder(this).setTitle("按来源识别需要相册权限")
+                    .setMessage("可直接选择专用文件夹，无需开放整个相册。也可以在系统设置中允许拾序读取所有照片，再按来源选择。")
+                    .setNegativeButton("设置",(d,w) -> startActivity(new Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + getPackageName()))))
+                    .setPositiveButton("选择文件夹",(d,w) -> chooseFolder()).show();
+            return;
+        }
+        ExportSync.work.execute(() -> {
+            try {
+                java.util.Map<Uri,PhotoSource> samples = PhotoSource.recent(this);
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    AlbumSheet sheet = new AlbumSheet(this,"按来源选择 · 每个来源显示最近一张");
+                    for (java.util.Map.Entry<Uri,PhotoSource> entry : samples.entrySet()) {
+                        PhotoSource item = entry.getValue();
+                        LinearLayout row = new LinearLayout(this);
+                        row.setGravity(Gravity.CENTER_VERTICAL);
+                        row.setPadding(ui.dp(12),ui.dp(10),ui.dp(12),ui.dp(10));
+                        ImageView image = new ImageView(this);
+                        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                        image.setBackground(ui.bg(ui.pale,10));
+                        image.setClipToOutline(true);
+                        row.addView(image,ui.dp(64),ui.dp(64));
+                        ui.gap(row,12);
+                        row.addView(ui.text(item.label(this),15,false),new LinearLayout.LayoutParams(0,-2,1));
+                        sheet.actionView(row,() -> confirmSource(item));
+                        ExportSync.work.execute(() -> {
+                            try {
+                                android.graphics.Bitmap thumb = getContentResolver().loadThumbnail(
+                                        entry.getKey(),new android.util.Size(192,192),null);
+                                image.post(() -> image.setImageBitmap(thumb));
+                            } catch (IOException | RuntimeException ignored) { }
+                        });
+                    }
+                    if (samples.isEmpty()) sheet.add(ui.text("没有可识别来源的近期照片",15,false));
+                    sheet.group();
+                    sheet.action("找不到来源？直接选择文件夹",0,this::chooseFolder);
+                    sheet.show("取消",null);
+                });
+            } catch (RuntimeException error) {
+                runOnUiThread(() -> toast("未能识别来源，可改选专用文件夹"));
+            }
+        });
+    }
+
+    private void confirmSource(PhotoSource source) {
+        new AlertDialog.Builder(this).setTitle("同步这个来源的新照片？")
+                .setMessage(source.label(this) + "\n\n只传这个应用今后存入该目录的图片，包含它保存的所有新图。"
+                        + "样片和旧图不传。接收电脑 " + prefs.getString("host","")
+                        + (prefs.getInt("pending",0) > 0 ? "\n更换来源将清空待传记录。" : ""))
+                .setNegativeButton("取消",null).setPositiveButton("开启",(d,w) -> enable(source.key)).show();
     }
 
     private void pair(String host) {
@@ -171,7 +244,7 @@ public final class SyncActivity extends Activity {
     private void toast(String message) { Toast.makeText(this,message,Toast.LENGTH_LONG).show(); }
 
     private void release(String old) {
-        if (old == null || old.equals(getSharedPreferences("folders",0).getString("tree",null))) return;
+        if (old == null || !"content".equals(Uri.parse(old).getScheme()) || old.equals(getSharedPreferences("folders",0).getString("tree",null))) return;
         try { getContentResolver().releasePersistableUriPermission(Uri.parse(old),Intent.FLAG_GRANT_READ_URI_PERMISSION); }
         catch (SecurityException ignored) { }
     }
@@ -196,8 +269,9 @@ public final class SyncActivity extends Activity {
 
     private void enable(Uri tree) {
         String old = prefs.getString("tree",null);
-        try { getContentResolver().takePersistableUriPermission(tree,Intent.FLAG_GRANT_READ_URI_PERMISSION); }
-        catch (SecurityException ex) { toast("请允许持续读取这个文件夹"); return; }
+        if (!PhotoSource.isSource(tree)) try {
+            getContentResolver().takePersistableUriPermission(tree,Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (SecurityException ex) { toast("请允许持续读取这个文件夹"); return; }
         ExportSync.pause(this);
         page.removeAllViews();
         line("正在跳过已有照片…",true);
@@ -210,7 +284,7 @@ public final class SyncActivity extends Activity {
                 SyncJob.refresh(this);
             } catch (IOException | RuntimeException e) {
                 release(tree.toString());
-                runOnUiThread(() -> toast("无法读取文件夹，请重新选择"));
+                runOnUiThread(() -> toast("无法读取成片来源，请检查授权并重新选择"));
             }
             runOnUiThread(() -> { if (!isDestroyed()) render(); });
         });

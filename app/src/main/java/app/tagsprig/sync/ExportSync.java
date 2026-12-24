@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.BooleanSupplier;
 
-/** Only direct image children of one explicitly granted local export folder. */
+/** Only the user-selected folder or app and directory pair. */
 final class ExportSync {
     static final int PERIODIC = 4156, CHANGE = 4157, RETRY = 4158;
     static final ExecutorService work = Executors.newSingleThreadExecutor();
@@ -24,6 +24,7 @@ final class ExportSync {
 
     static void schedule(Context c) {
         if (!settings(c).getBoolean("on",false)) return;
+        SyncJob.observe(c);
         JobScheduler jobs = c.getSystemService(JobScheduler.class);
         ComponentName service = new ComponentName(c, SyncJob.class);
         if (jobs.getPendingJob(PERIODIC) == null)
@@ -54,6 +55,7 @@ final class ExportSync {
     static void pause(Context c) {
         settings(c).edit().putBoolean("on",false).putString("run",UUID.randomUUID().toString()).apply();
         JobScheduler jobs = c.getSystemService(JobScheduler.class);
+        SyncJob.stopObserving(c);
         jobs.cancel(PERIODIC);
         jobs.cancel(CHANGE);
         jobs.cancel(RETRY);
@@ -73,6 +75,13 @@ final class ExportSync {
         final String id, version;
         final Uri uri;
         final long size, modified;
+        Entry(Uri image, long size, long modified, long generation) {
+            id = image.toString();
+            uri = image;
+            this.size = size;
+            this.modified = modified;
+            version = generation + "/" + modified + "/" + size;
+        }
         Entry(Uri tree,String id,long size,long modified) {
             this.id = id;
             uri = DocumentsContract.buildDocumentUriUsingTree(tree,id);
@@ -101,6 +110,10 @@ final class ExportSync {
     }
 
     static void baseline(Context c, Uri tree) throws IOException {
+        if (PhotoSource.isSource(tree)) {
+            PhotoSource.from(tree).start(c,ledger(c));
+            return;
+        }
         List<Entry> existing = list(c,tree);
         SharedPreferences.Editor update = ledger(c).edit().clear().putString("@tree",tree.toString());
         for (Entry e : existing) update.putString(e.id,e.version);
@@ -146,7 +159,8 @@ final class ExportSync {
             if (!tree.equals(seen.getString("@tree",""))) throw new SecurityException();
             String pin = prefs.getString("pin",null);
             if (pin == null) throw new SecurityException();
-            List<Entry> items = list(c,Uri.parse(tree));
+            List<Entry> items = PhotoSource.isSource(Uri.parse(tree))
+                    ? PhotoSource.from(Uri.parse(tree)).sinceStart(c,seen) : list(c,Uri.parse(tree));
             items.removeIf(e -> e.version.equals(seen.getString(e.id,null)));
             pending = items.size();
             int sent = 0;
@@ -175,7 +189,9 @@ final class ExportSync {
             if (skipped > 0) status += " · " + skipped + " 张暂不可读或超出限制";
             if (pending > skipped) status += " · 等待文件写完";
         } catch (RuntimeException ex) {
-            status = "请重新选择并授权导出文件夹";
+            status = PhotoSource.isSource(Uri.parse(tree))
+                    ? "无法读取成片。请检查相册权限或重新选择来源"
+                    : "请重新选择并授权导出文件夹";
             return false;
         } catch (IOException | GeneralSecurityException ex) {
             status = "传输未完成，请检查 Wi-Fi、电脑接收和文件。稍后自动重试";

@@ -57,6 +57,11 @@ public final class AlbumSheet {
         group.addView(view, -1, -2);
     }
 
+    public void actionView(View item, Runnable callback) {
+        item.setOnClickListener(v -> { dialog.dismiss(); callback.run(); });
+        add(item);
+    }
+
     public void action(String text, int icon, Runnable callback) {
         TextView item = ui.text(text, 16, false);
         item.setGravity(Gravity.CENTER_VERTICAL);
@@ -68,8 +73,7 @@ public final class AlbumSheet {
             item.setCompoundDrawablesRelativeWithIntrinsicBounds(d, null, null, null);
             item.setCompoundDrawablePadding(ui.dp(12));
         }
-        item.setOnClickListener(v -> { dialog.dismiss(); callback.run(); });
-        add(item);
+        actionView(item, callback);
     }
 
     public void show(String done, Runnable callback) {
