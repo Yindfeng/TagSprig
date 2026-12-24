@@ -49,6 +49,11 @@ internal sealed partial class MainWindow
     private void TileMenu(Button target, bool pointer)
     {
         if (target.DataContext is not Tile tile) return;
+        TileMenu(target, pointer, tile);
+    }
+
+    private void TileMenu(FrameworkElement target, bool pointer, Tile tile)
+    {
         string path = tile.Path;
         var menu = MenuFor(target);
         if (pointer) menu.Placement = PlacementMode.MousePoint;

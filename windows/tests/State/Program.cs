@@ -17,7 +17,7 @@ var legacy = JsonSerializer.Deserialize<LibraryState>("{}")!;
 Check(!legacy.ReceivePhone && legacy.Inbox.Length == 0, "legacy installs do not enable the receiver");
 var previous = JsonSerializer.Deserialize<LibraryState>("""{"Theme":3,"Queue":["a.jpg"],"ReceivePhone":true,"Inbox":"test"}""")!;
 Check(previous.DarkMode == null && previous.ReceivePhone && previous.Inbox == "test", "legacy settings keep phone pairing");
-var state = new LibraryState { ReceivePhone = true, Inbox = @"C:\Inbox", DarkMode = true };
+var state = new LibraryState { ReceivePhone = true, Inbox = @"C:\Inbox", PhotoDensity = 4, DarkMode = true };
 for (int i = 0; i < 103; i++) state.Record($"img{i}.jpg");
 state.Record("IMG50.JPG");
 Check(state.Recent.Count == 100 && state.Recent[0] == "IMG50.JPG" &&
@@ -25,6 +25,7 @@ Check(state.Recent.Count == 100 && state.Recent[0] == "IMG50.JPG" &&
       "100 most recent distinct paths, newest first");
 var loaded = JsonSerializer.Deserialize<LibraryState>(JsonSerializer.Serialize(state))!;
 Check(loaded.ReceivePhone && state.Inbox == loaded.Inbox, "receiver settings round trip");
+Check(loaded.PhotoDensity == 4 && legacy.PhotoDensity == 1, "grid density round trip and legacy default");
 Check(loaded.DarkMode == true && loaded.Recent.SequenceEqual(state.Recent), "appearance and history round trip");
 
 var temp = Directory.CreateTempSubdirectory("TagSprigState-");

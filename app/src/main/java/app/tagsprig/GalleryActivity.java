@@ -67,6 +67,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     private TextView count, emptyTitle, emptyBody;
     private Button access;
     private RecyclerView grid;
+    private PhotoGrid timeline;
     private Button importButton;
     private String consentCopy;
     private boolean copying;
@@ -149,6 +150,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         }
         buildHeader();
         buildResults();
+        timeline.restore(saved);
         albums = new AlbumUi(this).scroll();
         albumList = column();
         pad(albumList, AlbumUi.PAGE, 4);
@@ -189,7 +191,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         bell.setMarginStart(dp(7));
         masthead.addView(calendar.reminder, bell);
         pick = new AlbumUi(this).button("筛选", false,
-                () -> filter.show(this, unfiltered, () -> { applyFilter(); grid.scrollToPosition(0); }));
+                () -> filter.show(this, unfiltered, () -> { applyFilter(); timeline.startOver(); }));
         android.graphics.drawable.Drawable sliders = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_filter).mutate();
         sliders.setBounds(0,0,dp(20),dp(20));
         sliders.setTint(ACCENT);
@@ -316,6 +318,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         calendar.save(out);
+        timeline.save(out);
         out.putBundle("filter", filter.values);
         out.putString("section", section.name());
         out.putString("consentCopy", consentCopy);
@@ -324,7 +327,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     @Override public void onBackPressed() {
         if (section == GallerySection.CALENDAR && calendar.expandMonth()) return;
         if (section != GallerySection.PHOTOS) switchSection(GallerySection.PHOTOS);
-        else if (!filter.values.isEmpty()) { filter.values.clear(); applyFilter(); }
+        else if (!filter.values.isEmpty()) { filter.values.clear(); applyFilter(); timeline.startOver(); }
         else super.onBackPressed();
     }
 
@@ -467,6 +470,17 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             });
         });
         content.addView(grid);
+        View menuAnchor = new View(this);
+        timeline = new PhotoGrid(this, prefs, previews, new PhotoGrid.Actions() {
+            public void open(Photo photo) { openPhoto(photo); }
+            public void options(Photo photo, int x, int y) {
+                menuAnchor.setX(x);
+                menuAnchor.setY(y);
+                photoOptions(menuAnchor, photo);
+            }
+        });
+        content.addView(timeline);
+        content.addView(menuAnchor, 1, 1);
         empty = column();
         empty.setGravity(Gravity.CENTER);
 
@@ -547,6 +561,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     protected void onPause() {
         active = false;
+        timeline.clear();
         unfiltered = Collections.emptyList();
         revision++;
         source.cancel();
@@ -569,6 +584,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         if (!active) return;
         revision++;
         source.cancel();
+        timeline.clear();
         unfiltered = Collections.emptyList();
         if (section == GallerySection.CALENDAR) {
             if (observing) {
@@ -578,7 +594,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             main.removeCallbacks(refresh);
             int oldCount = visible.size();
             visible = Collections.emptyList();
-            if (oldCount > 0) tiles.notifyItemRangeRemoved(0, oldCount);
+            if (oldCount > 0) tiles.notifyDataSetChanged();
             cache.evictAll();
             calendar.refresh();
             return;
@@ -645,6 +661,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             albumRow(name, n + " 张", () -> {
                 filter.values.clear();
                 filter.values.putString("相册", name);
+                timeline.startOver();
                 switchSection(GallerySection.PHOTOS);
             });
         }
@@ -671,8 +688,11 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             pick.setText(filter.values.isEmpty() ? "筛选" : "筛选 " + filter.values.size());
             pick.setBackground(filter.values.isEmpty() ? null : shape(LIGHT,AlbumUi.RADIUS,0));
         }
-        updateColumns();
-        tiles.notifyDataSetChanged();
+        if (photos) timeline.show(visible);
+        else {
+            updateColumns();
+            tiles.notifyDataSetChanged();
+        }
         render();
     }
 
@@ -690,13 +710,13 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             boolean compact = getResources().getConfiguration().screenWidthDp < 365
                     || getResources().getConfiguration().fontScale > 1.25f;
             String summary = filter.summary(false);
-            if (summary.isEmpty()) {
+            if (summary.isEmpty() && !compact) {
                 long newest = visible.get(0).time;
                 long oldest = visible.get(visible.size()-1).time;
                 if (oldest > 0 && newest > 0) {
                     LocalDate from = Instant.ofEpochMilli(oldest).atZone(ZoneId.systemDefault()).toLocalDate();
                     LocalDate to = Instant.ofEpochMilli(newest).atZone(ZoneId.systemDefault()).toLocalDate();
-                    DateTimeFormatter stamp = DateTimeFormatter.ofPattern(compact ? "MM.dd" : "yyyy.MM.dd", Locale.CHINA);
+                    DateTimeFormatter stamp = DateTimeFormatter.ofPattern("yyyy.MM.dd", Locale.CHINA);
                     summary = from.equals(to) ? to.format(stamp) : from.getYear() == to.getYear()
                             ? from.getYear() + " 年" : from.getYear() + " – " + to.getYear();
                 }
@@ -708,7 +728,9 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         importButton.setVisibility(section == GallerySection.PHOTOS && !loading
                 && !hasMatches ? View.VISIBLE : View.GONE);
         empty.setVisibility(hasMatches ? View.GONE : View.VISIBLE);
-        grid.setVisibility(hasMatches ? View.VISIBLE : View.GONE);
+        boolean browsing = section == GallerySection.PHOTOS;
+        timeline.setVisibility(hasMatches && browsing ? View.VISIBLE : View.GONE);
+        grid.setVisibility(hasMatches && !browsing ? View.VISIBLE : View.GONE);
         if (hasMatches) return;
         if (loadError) setEmpty("相册读取失败", "请检查照片权限，或重新连接照片文件夹。");
         else if (loading) setEmpty("正在读取相册", "");
@@ -984,7 +1006,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     }
 
     private class Tiles extends RecyclerView.Adapter<PhotoCard> {
-        @Override public int getItemCount() { return visible.size(); }
+        @Override public int getItemCount() { return section == GallerySection.PHOTOS ? 0 : visible.size(); }
         @Override public PhotoCard onCreateViewHolder(ViewGroup parent, int type) { return new PhotoCard(column()); }
         @Override public void onBindViewHolder(PhotoCard card, int position) { card.bind(visible.get(position)); }
         @Override public void onViewRecycled(PhotoCard card) {

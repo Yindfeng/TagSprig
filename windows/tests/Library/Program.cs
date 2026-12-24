@@ -14,6 +14,22 @@ static void Check(bool condition, string description)
 }
 
 var today = DateTime.Today;
+var dates = Enumerable.Range(0,10003).Select(i => today.AddDays(-i/47)).ToArray();
+foreach (int n in new[]{3,5,8,12,18})
+{
+    var rows = new PhotoRows(dates,n,true,n>=12);
+    foreach (double width in new[]{644,951,2186})
+    {
+        double cell=width/n;
+        Check(Enumerable.Range(0,dates.Length).All(i =>
+            rows.Hit((rows.Column(i)+.5)*cell,rows.Y(i,cell)+cell/2,cell,false)==i),
+            $"photo hit targets at {width} / {n} columns");
+        Check(rows.Hit(2,2,cell,false)==-1 && rows.Hit(0,rows.Height(cell)+10,cell,false)==-1,
+            "date and trailing space are not photos");
+    }
+}
+Check(new PhotoRows([],3,true,false).Hit(0,0,200,true)==-1,"empty grid");
+Check(new PhotoRows(dates,5,false,false).Groups.Count==1,"filename order stays ungrouped");
 Check(IsPhoto("sample.JFIF") && IsPhoto("sample.jpe"), "JPEG extension aliases");
 
 static bool Origin(PhotoSource expected, params string[] paths) =>

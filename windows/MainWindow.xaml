@@ -83,7 +83,8 @@
           <StackPanel x:Name="LayoutTools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
             <Button x:Name="FilterButton" Click="ToggleFilters" Content="筛选" Padding="12,7" Foreground="{DynamicResource Accent}"/>
             <Button x:Name="SortButton" Padding="10,7" Click="SortMenu" ToolTip="排序方式"/>
-            <Button x:Name="Density" Click="ToggleDensity" Padding="9,7" ToolTip="切换缩略图大小"><TextBlock Style="{StaticResource Icon}" Text="&#xE80A;"/></Button>
+            <Button x:Name="AllPhotos" Content="全部照片" Click="ViewAll" Padding="10,7" Visibility="Collapsed"/>
+            <Button x:Name="Density" Click="ToggleDensity" Padding="9,7" ToolTip="缩略图密度 · 双指缩放或 Ctrl + 滚轮" AutomationProperties.Name="缩略图密度"><TextBlock Style="{StaticResource Icon}" Text="&#xE80A;"/></Button>
           </StackPanel>
           <StackPanel>
             <TextBlock x:Name="Heading" Text="全部照片" FontSize="34" Foreground="{DynamicResource Ink}" FontFamily="{StaticResource TitleFace}" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
@@ -198,6 +199,10 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+        <ScrollViewer x:Name="WallScroll" Visibility="Collapsed" VerticalScrollBarVisibility="Hidden"
+                      HorizontalScrollBarVisibility="Disabled" CanContentScroll="False" Margin="6,0,4,0">
+          <local:PhotoWall x:Name="Wall" VerticalAlignment="Top" MinHeight="{Binding ViewportHeight, ElementName=WallScroll}" ToolTipService.InitialShowDelay="1100" />
+        </ScrollViewer>
         <ScrollViewer x:Name="PanelScroll" Margin="6,0,6,0" VerticalScrollBarVisibility="Hidden" Visibility="Collapsed">
           <StackPanel x:Name="Panel" Margin="0,0,5,22"/>
         </ScrollViewer>

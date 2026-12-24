@@ -13,6 +13,7 @@ internal sealed class LibraryState
 {
     public string Inbox { get; set; } = "";
     public bool ReceivePhone { get; set; }
+    public int PhotoDensity { get; set; } = 1;
     public bool? DarkMode { get; set; }
     public bool AllDrives { get; set; } = true;
     public List<string> Folders { get; set; } = [];

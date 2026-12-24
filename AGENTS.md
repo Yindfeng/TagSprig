@@ -20,7 +20,7 @@ TagSprig 的 Android、Windows 客户端共享许可与样片署名，分别保�
 
 | 修改内容 | 找哪些文件 | 依赖与边界 |
 | --- | --- | --- |
-| 页面入口、导航、照片列表 | `GalleryActivity`、`GallerySection`、`GalleryLibrary` | Activity 处理页面切换与系统回调。Library 在后台读取列表，视图按需加载缩略图。 |
+| 页面入口、导航、照片列表 | `GalleryActivity`、`GallerySection`、`GalleryLibrary` | Activity 处理页面切换与系统回调。Library 在后台读取列表。照片在 `PhotoGrid` 中按视口绘制，`PhotoRows` 管理日期、位置与命中测试。最近访问和回收仍使用 RecyclerView。 |
 | 挑片 | `PickActivity`、`PickGroups`、`PickDetails`、`SwipePhoto`、`PickTrash` | 仅在主动进入时按批次分组，每批最多 200 张。单张人脸提示在设备上完成，不建立全库索引。左滑保留，右滑待删除，结果页确认后才回收。 |
 | 文件夹、导入与回收 | `PhotoFolder`、`LocalPhotos`、`PhotoViewProvider` | 分别负责已授权文件夹、本机副本与状态、向外部查看器共享文件。权限丢失与已确认删除要分开处理。 |
 | 日历和日记 | `calendar/PhotoCalendar`、`CalendarDay`、`CalendarPhotos`、`JournalEditor` | 页面处理周月手势，日期计算与存储分离。包根的 `CalendarReminders` 是系统广播入口，通知回到选中日。 |
@@ -34,7 +34,7 @@ TagSprig 的 Android、Windows 客户端共享许可与样片署名，分别保�
 
 ### Windows
 
-- `MainWindow.xaml` 与 `MainWindow.xaml.cs` 负责导航和窗口状态。`Gallery/` 管理照片与组合筛选，`PhotoVision` 按需调用系统人脸、OCR 与本地模型，许可见 `Models/MobileNet.txt`。
+- `MainWindow.xaml` 与 `MainWindow.xaml.cs` 负责导航和窗口状态。`Gallery/PhotoWall` 负责缩放和可见区域缩略图，`PhotoRows` 管理日期和命中测试。`Gallery/` 还管理组合筛选，`PhotoVision` 按需调用系统人脸、OCR 与本地模型，许可见 `Models/MobileNet.txt`。
 - `Library/` 负责枚举、路径归类、缩略图和本机状态。`PhotoIndex` 管理文件列表，`PhotoSource` 定义来源规则，`LibraryState` 维护访问和恢复记录。
 - `Sync/` 管理接收页面和局域网服务。两端协议变动要同步更新 `tests/Sync/`，复测首次配对、离线补传、校验与重复接收。
 - `Assets/` 存图标，`Samples/` 存公开样例。`tests/Library/` 和 `tests/State/` 直接编译对应源码，移动文件时检查两个测试工程的引用。

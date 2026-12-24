@@ -38,6 +38,10 @@ Build both apps from source. On Windows, open **手机同步** (Phone sync), sta
 
 On Android, tap **选一张成片识别来源** (Choose a sample) to send new images from the same app and directory. If the source is unavailable or several editors share a dedicated output folder, tap **直接选择文件夹** (Choose folder) to send new or changed photos directly in that folder. Existing photos are skipped. Leave TagSprig running on the PC. Keep pending exports on the phone until the PC receives them. Background checks can take time. Tap **立即检查** (Check now) to retry. Deleting a photo on the phone leaves the PC copy intact.
 
+## Zoom the gallery
+
+Pinch on the photo grid to change tile size. On Windows open **全部照片** (All photos) or a collection. Ctrl + mouse wheel and the grid menu also change density. Each device remembers its own setting. The grid crops thumbnails only. Select a photo to open the original in the system viewer.
+
 ## Share a photo
 
 Long-press a photo and choose **分享** (Share). The selected app receives temporary read access. Save a copy in your export folder to sync it.

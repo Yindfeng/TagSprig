@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../Gallery/PhotoRows.cs" Link="PhotoRows.cs" />
     <Compile Include="../../Gallery/PhotoFilter.cs" Link="PhotoFilter.cs" />
     <Compile Include="../../Gallery/PhotoVision.cs" Link="PhotoVision.cs" />
     <Content Include="../../Models/mobilenetv2-7.onnx" Link="Models/mobilenetv2-7.onnx" CopyToOutputDirectory="PreserveNewest" />

@@ -37,7 +37,7 @@ internal sealed partial class MainWindow
     }
 
     private sealed record Tile(string Path, string Title, string Detail, double Height, Recycled? Recovery = null,
-        PhotoSource Source = PhotoSource.Unknown, bool Preview = false)
+        PhotoSource Source = PhotoSource.Unknown, bool Preview = false, DateTime Taken = default)
     {
         public Visibility CaptionVisibility => Preview ? Visibility.Collapsed : Visibility.Visible;
     }
@@ -82,7 +82,25 @@ internal sealed partial class MainWindow
         menu.IsOpen = true;
     }
 
-    private void ToggleDensity(object sender, RoutedEventArgs e) { compact = !compact; DrawRows(); }
+    private void ToggleDensity(object sender, RoutedEventArgs e)
+    {
+        var menu = MenuFor(Density);
+        for (int i = 0; i < Wall.Densities.Count; i++)
+        {
+            int chosen = i;
+            Option(menu, $"每行 {Wall.Densities[i]} 张", () => Wall.Choose(chosen), Wall.Level == i);
+        }
+        menu.IsOpen = true;
+    }
+
+    private void ViewAll(object sender, RoutedEventArgs e)
+    {
+        allPhotos = true;
+        Heading.Text = "全部照片";
+        DrawRows(true);
+        Empty.Visibility = tiles.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (tiles.Count == 0) RefreshGallery();
+    }
 
     private async void RefreshGallery(bool reset = true)
     {
@@ -127,12 +145,12 @@ internal sealed partial class MainWindow
                     token.ThrowIfCancellationRequested();
                     Photo p = entry.Photo;
                     return new Tile(p.Path, Path.GetFileNameWithoutExtension(p.Name),
-                        p.Date.ToString("yyyy.MM.dd") + "    ·    " + p.Kind, 0, Source: entry.Source);
+                        p.Date.ToString("yyyy.MM.dd") + "    ·    " + p.Kind, 0, Source: entry.Source, Taken: p.Date);
                 }).ToList();
             }, token);
             if (token.IsCancellationRequested || closed || index != current || page != selected) return;
             Counter.Text = $"{found.Count:N0} 张";
-            bool empty = found.Count == 0 && !(page == Page.Photos && scope == "" && allowed == null);
+            bool empty = found.Count == 0 && !(page == Page.Photos && scope == "" && !allPhotos && allowed == null);
             Empty.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
             if (empty)
             {
@@ -146,9 +164,9 @@ internal sealed partial class MainWindow
                     _ => ("暂时没有照片", "添加照片文件夹，或将文件夹拖到此窗口。")
                 };
             }
-            if (!reset && Gallery.ItemsSource != null && tiles.SequenceEqual(found)) return;
+            if (!reset && (Gallery.ItemsSource != null || Wall.HasPhotos) && tiles.SequenceEqual(found)) return;
             tiles = found;
-            DrawRows();
+            DrawRows(reset);
             if (reset && Gallery.Items.Count > 0) Gallery.ScrollIntoView(Gallery.Items[0]);
         }
         catch (OperationCanceledException) { }
@@ -170,16 +188,29 @@ internal sealed partial class MainWindow
 
     private void ResizeGallery(object sender, SizeChangedEventArgs e)
     {
-        if (IsLoaded && e.WidthChanged) DrawRows();
+        if (IsLoaded && e.WidthChanged && Gallery.Visibility == Visibility.Visible) DrawRows();
     }
 
-    private void DrawRows()
+    private void DrawRows(bool reset = false)
     {
-        if (Body.ActualWidth <= 0 || Gallery.Visibility != Visibility.Visible) return;
-        double available = Body.ActualWidth;
-        if (page == Page.Photos && folder == "" && applied == null)
+        if (Body.ActualWidth <= 0 || page == Page.Sync) return;
+        bool overview = page == Page.Photos && folder == "" && !allPhotos && applied == null;
+        bool wall = page == Page.Photos && !overview;
+        AllPhotos.Visibility = overview ? Visibility.Visible : Visibility.Collapsed;
+        Density.Visibility = wall ? Visibility.Visible : Visibility.Collapsed;
+        WallScroll.Visibility = wall ? Visibility.Visible : Visibility.Collapsed;
+        Gallery.Visibility = wall ? Visibility.Collapsed : Visibility.Visible;
+        if (wall)
         {
-            int perGroup = Math.Max(3, (int)Math.Round(available / (compact ? 148 : 201)));
+            Gallery.ItemsSource = null;
+            Wall.SetPhotos(tiles.Select(t => t.Path).ToArray(), tiles.Select(t => t.Taken).ToArray(), order != 2, reset);
+            return;
+        }
+        if (Wall.HasPhotos) Wall.SetPhotos([], [], false, true);
+        double available = Body.ActualWidth;
+        if (overview)
+        {
+            int perGroup = Math.Max(3, (int)Math.Round(available / 201));
             double thumbHeight = Math.Max(88, Math.Round((available / perGroup - 12) * 0.64));
             var groups = new List<Row>();
             foreach (var (kind, _, _) in Collections)
@@ -192,7 +223,7 @@ internal sealed partial class MainWindow
             Gallery.ItemsSource = groups;
             return;
         }
-        int columns = Math.Max(2, (int)Math.Round(available / (compact ? 200 : 312)));
+        int columns = Math.Max(2, (int)Math.Round(available / 312));
         double height = Math.Max(96, Math.Round((available / columns - 12) * 0.65));
         Gallery.ItemsSource = tiles.Select(t => t with { Height = height }).Chunk(columns).Select(t => new Row(t, columns)).ToList();
     }

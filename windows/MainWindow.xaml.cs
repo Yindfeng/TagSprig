@@ -23,7 +23,7 @@ internal sealed partial class MainWindow : Window
     private readonly DispatcherTimer pulse = new() { Interval = TimeSpan.FromMilliseconds(1250) };
     private PhotoIndex index = null!;
     private string folder = "";
-    private bool compact;
+    private bool allPhotos;
     private int order;
     private readonly string data;
     private bool closed;
@@ -45,6 +45,10 @@ internal sealed partial class MainWindow : Window
             BrandIcon.Source = new System.Windows.Media.Imaging.IconBitmapDecoder(icon,
                 System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,
                 System.Windows.Media.Imaging.BitmapCacheOption.OnLoad).Frames.MaxBy(f => f.PixelWidth);
+        Wall.Attach(WallScroll,state.PhotoDensity);
+        Wall.Open = i => OpenPath(tiles[i].Path);
+        Wall.Menu = i => TileMenu(Wall, true, tiles[i]);
+        Wall.Changed = n => { state.PhotoDensity=n; Save(); };
         Width = Math.Min(Width, SystemParameters.WorkArea.Width - 20);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height - 20);
         ApplyMode(state.DarkMode ?? (Registry.GetValue(
@@ -181,6 +185,9 @@ internal sealed partial class MainWindow : Window
             EndFilter();
             FilterPanel.Visibility = Visibility.Collapsed;
         }
+        allPhotos = false;
+        WallScroll.Visibility = Visibility.Collapsed;
+        if (Wall.HasPhotos) Wall.SetPhotos([], [], false, true);
         page = next;
         folder = dir;
         Sidebar();
@@ -318,6 +325,7 @@ internal sealed partial class MainWindow : Window
         bool dark = !darkMode;
         state.DarkMode = dark;
         ApplyMode(dark);
+        Wall.InvalidateVisual();
         Save();
     }
 
