@@ -4,13 +4,34 @@
 
 本页记录素材来源、署名和加工方式。各项素材沿用各自的许可或公有领域标记。[代码与第三方声明](../../THIRD_PARTY.md)
 
+## 官网互动样片
+
+[网页版](https://yindfeng.github.io/TagSprig/) 使用 22 张公开照片和 2 张项目截图。[样片清单](../showcase/photos.js)里的日期、文件名和文件夹均为演示设置。文字摘录和三语关键词由我们编写，用于在网页上演示筛选和查找。样片按原比例缩放并转为 WebP，网页用小图浏览、用大图查看细节。照片、插画和截图不随代码采用 MIT 许可。
+
+- 富士山、河口湖、桂川及樱花系列共 7 张，来源见下方[短片照片表](#照片)。山湖、花甸、山羊和瀑布共 6 张，来源见[美国国家公园管理局照片表](#windows-界面)。
+- 两张屏幕截图取自本项目的[元旦日记](calendar-week.png)和[挑片分组](pick-groups.png)。截图保留拍摄时的界面，仅作为图中文字与截图筛选的样本。
+
+另 9 张的摄影署名与授权如下。表中的 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 状态来自 Wikimedia Commons 原始记录。其余作品沿用 [Unsplash 许可](https://unsplash.com/license)，用于演示照片整理，不能把这些照片单独出售或汇编成与 Unsplash 竞争的图库服务。
+
+| 样片 | 摄影署名 | 来源记录与许可 |
+| --- | --- | --- |
+| 海边的日落 | Grace Caadiang | [Ocean coast at sunset · CC0](https://commons.wikimedia.org/wiki/File:Ocean_coast_at_sunset_%28Unsplash%29.jpg) |
+| 京都小巷 | Floodmfx | [Japanese street Kyoto · CC0](https://commons.wikimedia.org/wiki/File:Japanese_street_Kyoto.jpg) |
+| 木椅上的午睡 | Jeromi Mikhael | [Sleeping white and orange cat · CC0](https://commons.wikimedia.org/wiki/File:Sleeping_white_and_orange_cat.jpg) |
+| 一杯拿铁 | Sticker Mule | [Love you a Latte · CC0](https://commons.wikimedia.org/wiki/File:Love_you_a_Latte_%28Unsplash%29.jpg) |
+| 手冲咖啡 | Karl Fredrickson | [Brewing coffee in a jug · CC0](https://commons.wikimedia.org/wiki/File:Brewing_coffee_in_a_jug_%28Unsplash%29.jpg) · [样片记录](https://picsum.photos/id/1060/info) |
+| 夜色里的两个人 | Greg Rakozy | [Backlit by snow · CC0](https://commons.wikimedia.org/wiki/File:Backlit_by_snow_%28Unsplash%29.jpg) · [样片记录](https://picsum.photos/id/1004/info) |
+| 山上的旅人 | Danka & Peter | [Unsplash · 作者、原图与来源记录](https://picsum.photos/id/177/info) |
+| 猫的鼻尖 | Ryan Mcguire | [Unsplash · 作者、原图与来源记录](https://picsum.photos/id/40/info) |
+| 阳光里的花瓣 | Cas Cornelissen | [Unsplash · 作者、原图与来源记录](https://picsum.photos/id/360/info) |
+
 ## 挑片
 
 [浅色分组页](pick-groups.png)和[深色单张页](pick-photo.png)来自 Android 17 模拟器。使用下方列出的湖面倒影、桂川与富士山、樱花公开样例，每张导入两个副本演示分组。日期来自测试设备。
 
 ## 照片日历
 
-首页的[周视图](calendar-week.png)与[月视图](calendar-month.png)来自 Android 17 模拟器。两张截图选中同一天，使用下方列出的河口湖云景、湖面倒影、桂川与富士山、樱花、樱花步道和公园樱花。日期和日记为演示设置。
+仓库首页的[周视图](calendar-week.png)与[月视图](calendar-month.png)来自 Android 17 模拟器。两张截图选中同一天，使用下方列出的河口湖云景、湖面倒影、桂川与富士山、樱花、樱花步道和公园樱花。日期和日记为演示设置。
 
 ## 再拍一次（历史版本）
 
@@ -24,7 +45,7 @@
 
 影片、封面及网页中的[湖景](../showcase/lake.webp)和[樱花](../showcase/cherry.webp)取自下列 Wikimedia Commons 照片，按展示区域对原图裁切、缩放和转码。各来源页均标注 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。
 
-[网页体验](https://yindfeng.github.io/TagSprig/)使用[湖面倒影](../showcase/dawn.webp)和[河口湖云景](../showcase/day.webp)演示日历中的「往年今天」。[桂川与富士山](../showcase/river.webp)、[樱花步道](../showcase/path.webp)和[公园樱花](../showcase/garden.webp)用于日历与修图队列。日期均为演示设定。网页以交互控件模拟操作，不记录访客的照片或拍摄时间。
+[网页体验](https://yindfeng.github.io/TagSprig/)使用[湖面倒影](../showcase/dawn.webp)和[河口湖云景](../showcase/day.webp)演示日历中的「往年今天」。[桂川与富士山](../showcase/river.webp)、[樱花步道](../showcase/path.webp)和[公园樱花](../showcase/garden.webp)用于网页相册和旧版短片。日期均为演示设定。网页以交互控件模拟操作，不记录访客的照片或拍摄时间。
 
 | 画面 | 摄影署名 | 原始记录 |
 | --- | --- | --- |

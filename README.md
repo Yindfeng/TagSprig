@@ -19,7 +19,11 @@
 
 [下载 Android 1.1 APK](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk) · [更新说明与校验值](https://github.com/Yindfeng/TagSprig/releases/tag/v1.1) · [安装指南](docs/getting-started.md#在手机上试用) · [Windows 桌面版](docs/getting-started.md#在-windows-上试用)
 
-支持 Android 11 及以上。可从 [0.8.1 正式版](https://github.com/Yindfeng/TagSprig/releases/tag/v0.8.1) 直接升级。升级前请留意，1.1 已移除旧版悬浮参考图、待修队列及多色主题。Windows 版仍需从源码构建。
+支持 Android 11 及以上。可从 [0.8.1 正式版](https://github.com/Yindfeng/TagSprig/releases/tag/v0.8.1) 直接升级。升级前请留意，1.1 已移除旧版悬浮参考图、待修队列及多色主题。[下载 Windows 1.1 x64 便携包](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/tagsprig-Windows-v1.1-x64.zip)，完整解压后运行 `TagSprig.exe`。
+
+## 让照片，回到生活里。
+
+[打开摄影空间](https://yindfeng.github.io/TagSprig/)，把散落的照片卷进手机，左滑留下喜欢的一张。可以用同一组样片[建智能相册](https://yindfeng.github.io/TagSprig/#zh/albums)、[按画面查找](https://yindfeng.github.io/TagSprig/#zh/search)，或[试一次离线补传](https://yindfeng.github.io/TagSprig/#zh/sync)。网页使用公开样片，不会读取你的设备或执行真实识别。
 
 ## 成片同步到 Windows
 
@@ -59,7 +63,7 @@ Android 1.1 在「相册 → 智能筛选组」里可用日期、截图、文件
 
 每天可以贴一张照片、写一篇日记，也可以只选其中一项，或单纯看看阳历、农历和节日。照片副本和文字分开保存在本机。点铃铛，还能给将来的拍摄设一次提醒。
 
-[在线试试日历](https://yindfeng.github.io/TagSprig/#zh/journal) · [旧版悬浮修图演示](https://yindfeng.github.io/TagSprig/#zh/edit) · [使用指南](docs/getting-started.md#照片日历)
+[在线试试日历](https://yindfeng.github.io/TagSprig/#zh/journal) · [在线试试挑片](https://yindfeng.github.io/TagSprig/#zh/pick) · [使用指南](docs/getting-started.md#照片日历)
 
 截图来自 Android 17 模拟器，使用[公开示例照片](docs/media/credits.md)。
 

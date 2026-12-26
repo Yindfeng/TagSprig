@@ -11,16 +11,16 @@
 </p>
 
 <p align="center">
-  <a href="https://yindfeng.github.io/TagSprig/#en/edit"><strong>Try the earlier edit workflow</strong></a> ·
+  <a href="https://yindfeng.github.io/TagSprig/#en/pick"><strong>Pick your keepers</strong></a> ·
   <a href="https://yindfeng.github.io/TagSprig/#en/journal"><strong>Try the calendar</strong></a>
 </p>
 
 | Where to start | What you get |
 | --- | --- |
-| [Web demo](https://yindfeng.github.io/TagSprig/#en) | Try both demos in English with sample photos. Refresh to start over. |
+| [Web demo](https://yindfeng.github.io/TagSprig/#en) | Explore seven scenes with public photos, from [smart albums](https://yindfeng.github.io/TagSprig/#en/albums) to [offline catch-up](https://yindfeng.github.io/TagSprig/#en/sync). The demo uses sample metadata. It never reads your own library. |
 | [Android 1.1 APK](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk) | Photo filters, culling, a photo calendar and journal, smart groups, and optional PC sync. Requires Android 11 or later. |
 | [Android from source](#build-for-android) | Build a development copy in Android Studio. Use an emulator if you have the signed app on your phone. |
-| [Windows desktop](#windows-desktop) | Browse folders, combine filters, recognize subjects and text on demand, and receive exports from Android. |
+| [Windows 1.1 x64 ZIP](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/tagsprig-Windows-v1.1-x64.zip) | Browse folders, combine filters, recognize subjects and text on demand, and receive exports from Android. |
 
 You can upgrade directly from the official 0.8.1 APK. Version 1.1 removes the floating reference, editing queue, and accent color selector. [Release notes and checksum](https://github.com/Yindfeng/TagSprig/releases/tag/v1.1)
 
@@ -36,7 +36,7 @@ The apps use Chinese labels. You’ll find the key ones alongside the English in
 
 ## Sync finished photos to Windows
 
-Use Android 1.1 and build the Windows app from source. On Windows, open **手机同步** (Phone sync), start pairing and select a destination. On Android, open **相册 → 电脑同步** (Albums → PC sync). Connect to the same local network over Wi-Fi, enter the PC address and confirm matching codes on both screens.
+Use Android 1.1 and the Windows 1.1 desktop app. On Windows, open **手机同步** (Phone sync), start pairing and select a destination. On Android, open **相册 → 电脑同步** (Albums → PC sync). Connect to the same local network over Wi-Fi, enter the PC address and confirm matching codes on both screens.
 
 On Android, tap **选一张成片识别来源** (Choose a sample) to send new images from the same app and directory. If the source is unavailable or several editors share a dedicated output folder, tap **直接选择文件夹** (Choose folder) to send new or changed photos directly in that folder. Existing photos are skipped. Leave tagsprig running on the PC. Keep pending exports on the phone until the PC receives them. Background checks can take time. Tap **立即检查** (Check now) to retry. Deleting a photo on the phone leaves the PC copy intact.
 
@@ -68,7 +68,7 @@ To restore a photo, open **照片 → ⋯ → 最近回收**. Use the half-fille
 
 Open **日历** (Calendar) on Android 1.1. Pick a date and add one photo, one journal entry, or both. Replacing the photo leaves your writing intact. Tap the bell to set a one-time reminder for a future shoot.
 
-Swipe down to see the whole month. Swipe up on the dates to return to the same week. Under **往年今天** (On this day), tap a year to revisit that date. In the [calendar demo](https://yindfeng.github.io/TagSprig/#en/journal), try the 25th.
+Swipe down to see the whole month. Swipe up on the dates to return to the same week. Under **往年今天** (On this day), tap a year to revisit that date. In the [calendar demo](https://yindfeng.github.io/TagSprig/#en/journal), try April 12.
 
 The calendar works without access to your entire library. It stores entries and reduced-size JPEG copies on your phone, leaving the originals unchanged. **Clearing app data or uninstalling tagsprig removes journal entries, calendar photos, and local recovery copies.**
 
@@ -84,7 +84,7 @@ On Windows, you can also install the debug build from the repository root with a
 
 ## Windows desktop
 
-On Windows 10 version 2004 or later (x64), install the .NET 10 SDK and run [`TagSprig-Windows.cmd`](TagSprig-Windows.cmd) from the repository root. It builds the app on first launch. Drag a folder into the window or pick one directly. Use the plus next to 智能相册 to combine filename, folder, date, source, size and format rules. Image and text recognition run on demand. Removing an album leaves the original files intact.
+On Windows 10 version 2004 or later (x64), extract the entire ZIP and run `TagSprig.exe`. To build from source, install the .NET 10 SDK and run [`TagSprig-Windows.cmd`](TagSprig-Windows.cmd) from the repository root. It builds the app on first launch. Drag a folder into the window or pick one directly. Use the plus next to 智能相册 to combine filename, folder, date, source, size and format rules. Image and text recognition run on demand. Removing an album leaves the original files intact.
 
 In the 1.1 source build, select a folder to get started. Existing users keep their sources. Both apps offer a photo calendar, a journal and reminders. Use the aperture to switch between light and dark appearances.
 

@@ -2,11 +2,18 @@
 
 ## 当前源码和已发布版本
 
-打开[照片日历演示](https://yindfeng.github.io/TagSprig/#zh/journal)，点日期切到周视图，向下滑动日期区展开整月，向上滑动收回一周。点一张示例照片贴到选中日，再点一次取下。点 25 日的「往年今天」可回看上一年。在[旧版悬浮修图演示](https://yindfeng.github.io/TagSprig/#zh/edit)拖动参考图，再从队列换图。网页只用公开示例，刷新后恢复初始状态。
+打开[摄影空间](https://yindfeng.github.io/TagSprig/)，点照片看大图，左右滑动换图，双击放大，按 Esc 返回。向下滚动让照片进入手机，也可以从「体验」直接选章节。右上角可切换外观与语言。
 
-Android 1.1 和 Windows 1.1 源码版按需加载缩略图。普通浏览默认不扫描全库。Android 的智能筛选组可按用户设置的条件在本机识别画面和文字。
+- [浏览与挑片](https://yindfeng.github.io/TagSprig/#zh/gallery)　改变网格密度后进入下一屏。左滑保留，右滑待删，也可点按钮或用左右方向键。Z 撤销。待删只是演示标记。
+- [智能相册](https://yindfeng.github.io/TagSprig/#zh/albums)　输入名称，组合条件后保存。可到 [Windows 演示](https://yindfeng.github.io/TagSprig/#zh/windows)查看相同规则。[智能查找](https://yindfeng.github.io/TagSprig/#zh/search)使用预设的样片标签与相似度，不在浏览器里运行模型。
+- [照片日历](https://yindfeng.github.io/TagSprig/#zh/journal)　选一天再点照片，或把照片拖到日期上。4 月 12 日可以回看去年。演示日记只保留在当前浏览器标签页会话内，手机与电脑演示的日记各自独立。
+- [成片同步](https://yindfeng.github.io/TagSprig/#zh/sync)　选择来源并确认配对，模拟离线，新增成片后恢复连接。网页只演示队列变化，不连接设备。原有重拍和悬浮修图链接指向[历史短片](https://yindfeng.github.io/TagSprig/#demo)。
 
-[下载 Android 1.1 正式版](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk) · [发布说明和 SHA-256](https://github.com/Yindfeng/TagSprig/releases/tag/v1.1)。可直接覆盖 0.8.1 正式版。升级前请留意，1.1 已移除悬浮参考图、待修队列和多种强调色。Windows 版使用下方的源码构建步骤。
+要在本机预览，直接打开 `docs/index.html` 可用轻量版。完整 WebGL 体验可在仓库根目录运行 `python -m http.server 8000 --bind 127.0.0.1 --directory docs`，访问 `http://127.0.0.1:8000/`。官网使用相对路径，无需打包。
+
+Android 1.1 和 Windows 1.1 按需加载缩略图。普通浏览默认不扫描全库。Android 的智能筛选组可按用户设置的条件在本机识别画面和文字。
+
+[下载 Android 1.1 正式版](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk) · [发布说明和 SHA-256](https://github.com/Yindfeng/TagSprig/releases/tag/v1.1)。可直接覆盖 0.8.1 正式版。升级前请留意，1.1 已移除悬浮参考图、待修队列和多种强调色。[下载 Windows 1.1 x64 便携包](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/tagsprig-Windows-v1.1-x64.zip)，完整解压后运行 `TagSprig.exe`。
 
 ## 1.1 外观与验证范围
 
@@ -155,7 +162,7 @@ Android 1.1 提供此功能。Windows 桌面版没有挑片入口。
 
 ## 手机成片同步到 Windows
 
-手机安装 Android 1.1，电脑使用 Windows 1.1 源码构建。默认关闭，只向一台配对电脑发送，不同步日记、相册标签或删除操作。建议在可信的家庭局域网使用。
+手机安装 Android 1.1，电脑使用 Windows 1.1。默认关闭，只向一台配对电脑发送，不同步日记、相册标签或删除操作。建议在可信的家庭局域网使用。
 
 1. Windows 正常启动 tagsprig，点「手机同步 → 开始配对」，选择本机接收位置。保留程序运行。如系统询问防火墙权限，只对可信的专用网络开放。接收端使用 TCP 48561。
 2. 手机接入同一局域网的 Wi-Fi，点「相册 → 电脑同步」，在三分钟内输入电脑显示的局域网 IPv4 地址。地址有多个时选择与手机在同一网络的那个。核对两边的十位号码，一致才在电脑允许，再在手机确认。地址变化时可点「更新电脑地址」。

@@ -1,0 +1,41 @@
+#pairing{height:calc(2.17 * max(100svh,750px));position:relative}
+#pairing .sticky{height:max(100svh,750px);background:radial-gradient(ellipse at 50% 75%,var(--soft),transparent 73%);perspective:1700px}
+#sync,#windows{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:66px 3vw 20px}
+#pairing h2{font-size:clamp(34px,3.4vw,76px)}
+#sync .kicker,#windows .kicker{margin-bottom:8px}
+#sync .setup{display:flex;align-items:center;justify-content:space-evenly;gap:min(10vw,180px);perspective:1200px;transform-style:preserve-3d;margin:3vh auto 5vh;width:min(85vw,1280px);height:max(35svh,290px)}
+#sync .phone{width:clamp(144px,16svh,270px);min-width:0;transform:rotateY(24deg) rotateZ(-4deg);flex-shrink:0}
+#sync .phone .glass{display:grid;grid-template-rows:auto 1fr auto;border-width:3px;padding-bottom:9%;font-size:5.3cqw}
+#sync .phone img{width:100%;height:100%;min-height:0;object-fit:cover;padding:7% 4%}
+#sync .screen{transform:rotateY(-17deg);width:clamp(450px,50svh,880px);aspect-ratio:1.68;--r:4% / 7%;padding:3px}
+.screen:before,.screen:after{position:absolute;content:"";left:35%;height:25%;bottom:-21%;width:30%;background:linear-gradient(175deg,#576258,#e4e9e3 80%,#939b92);clip-path:polygon(18% 0,82% 0,99% 100%,1% 100%);transform:translateZ(-13px)}
+.screen:after{height:4%;width:39%;left:30.5%;bottom:-23%;clip-path:none;border-radius:5px;background:linear-gradient(#e6ece7,#636a64)}
+#sync .wall{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:1.4%;padding:3%;border-width:8px}
+.wall>*{min-width:0;min-height:0;object-fit:cover;width:100%;height:100%;border-radius:6px}
+.wall span{background:var(--soft);display:grid;place-items:center;color:var(--green)}
+.wire{position:absolute;left:26%;top:48%;width:24%;height:1px;border-top:2px dashed var(--muted);z-index:-1;opacity:.6}
+.wire b{display:block;width:12px;height:12px;background:var(--green);border-radius:100%;margin-top:-7px}
+.setup.connected b{animation:signal 2s ease-in-out infinite}
+@keyframes signal{to{transform:translateX(min(21vw,310px))}}
+#flow{font-weight:600;color:var(--green);margin-block:2vh 14px;min-height:24px}
+#sync-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+#sync-controls select{background:var(--panel);color:var(--ink);border:0;padding:9px 14px;border-radius:24px;cursor:pointer;font-size:14px;max-width:240px;min-height:44px}
+#conditions{font-size:14px;line-height:1.7;color:var(--muted);text-wrap:balance;max-width:720px;margin-top:15px}
+#crossing{position:absolute;pointer-events:none;z-index:8;object-fit:cover;border:4px solid #fff;box-shadow:0 18px 40px #1810044d;border-radius:4px}
+#windows{perspective:1400px}
+#desktop{width:min(94vw,1380px);height:clamp(490px,69svh,950px);margin-top:3vh;text-align:left;box-shadow:0 24px 68px #223d2c2b;transform-origin:center}
+@media(max-width:760px){
+#sync .setup{gap:7vw;width:96vw;height:clamp(184px,36svh,290px);margin-block:8px 12px}
+#sync .screen{width:64vw;border-radius:10px}
+#sync .wall{border-width:4px;gap:2%}
+#sync .phone{width:min(24vw,15svh);padding:1px}
+#sync .phone .glass{border-width:2px}
+#sync-controls{max-width:360px;gap:6px}
+#sync-controls :is(button,select){font-size:13px;padding:8px 12px;min-height:39px}
+#flow{font-size:14px}
+#conditions{font-size:13px;max-width:90vw}
+#pairing h2{font-size:28px}
+#pairing{height:calc(2.17 * max(100svh,668px))}
+#pairing .sticky{height:max(100svh,668px)}
+#desktop{height:max(500px,72svh)}
+}
