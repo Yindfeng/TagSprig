@@ -18,9 +18,11 @@
 | Where to start | What you get |
 | --- | --- |
 | [Web demo](https://yindfeng.github.io/TagSprig/#en) | Try both demos in English with sample photos. Refresh to start over. |
-| [Android APK 0.8.1](https://github.com/Yindfeng/TagSprig/releases/tag/v0.8.1) | Floating reference, edit queue, and accent colors on Android 11 or later. This release still has the older gallery and search. |
-| [Android from source](#build-for-android) | Build this version for the new gallery, photo filters, culling, calendar, PC sync, and light and dark modes. These features are unavailable in the 0.8.1 APK. |
+| [Android 1.1 APK](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk) | Photo filters, culling, a photo calendar and journal, smart groups, and optional PC sync. Requires Android 11 or later. |
+| [Android from source](#build-for-android) | Build a development copy in Android Studio. Use an emulator if you have the signed app on your phone. |
 | [Windows desktop](#windows-desktop) | Browse folders, combine filters, recognize subjects and text on demand, and receive exports from Android. |
+
+You can upgrade directly from the official 0.8.1 APK. Version 1.1 removes the floating reference, editing queue, and accent color selector. [Release notes and checksum](https://github.com/Yindfeng/TagSprig/releases/tag/v1.1)
 
 The apps use Chinese labels. You’ll find the key ones alongside the English instructions below.
 
@@ -34,7 +36,7 @@ The apps use Chinese labels. You’ll find the key ones alongside the English in
 
 ## Sync finished photos to Windows
 
-Build both apps from source. On Windows, open **手机同步** (Phone sync), start pairing and select a destination. On Android, open **相册 → 电脑同步** (Albums → PC sync). Connect to the same local network over Wi-Fi, enter the PC address and confirm matching codes on both screens.
+Use Android 1.1 and build the Windows app from source. On Windows, open **手机同步** (Phone sync), start pairing and select a destination. On Android, open **相册 → 电脑同步** (Albums → PC sync). Connect to the same local network over Wi-Fi, enter the PC address and confirm matching codes on both screens.
 
 On Android, tap **选一张成片识别来源** (Choose a sample) to send new images from the same app and directory. If the source is unavailable or several editors share a dedicated output folder, tap **直接选择文件夹** (Choose folder) to send new or changed photos directly in that folder. Existing photos are skipped. Leave tagsprig running on the PC. Keep pending exports on the phone until the PC receives them. Background checks can take time. Tap **立即检查** (Check now) to retry. Deleting a photo on the phone leaves the PC copy intact.
 
@@ -54,7 +56,7 @@ Android and Windows include basic recognition. **智能查找** (Smart search) o
 
 In Android 1.1, open **相册 → 智能筛选组** to combine dates, folders, screenshots, image categories and text in photos. Recognition runs locally. Choose **扫描旧照片** to include existing images.
 
-In the Android source build, use **筛选** (Filter) to narrow your selection, then tap **挑片** (Cull) in the bottom bar. tagsprig groups similar shots on your device in batches of up to 200. It only analyzes a batch when you start culling.
+On Android 1.1, use **筛选** (Filter) to narrow your selection, then tap **挑片** (Cull) in the bottom bar. tagsprig groups similar shots on your device in batches of up to 200. It only analyzes a batch when you start culling.
 
 **Swipe left to keep a shot. Swipe right to mark it for deletion.** Double-tap to inspect details and again to resume swiping. tagsprig can point out when someone may have blinked or a face looks blurry. You make the final call.
 
@@ -64,7 +66,7 @@ To restore a photo, open **照片 → ⋯ → 最近回收**. Use the half-fille
 
 ## Keep a photo journal
 
-Open **日历** (Calendar) in the Android source build. Pick a date and add one photo, one journal entry, or both. Replacing the photo leaves your writing intact. Tap the bell to set a one-time reminder for a future shoot.
+Open **日历** (Calendar) on Android 1.1. Pick a date and add one photo, one journal entry, or both. Replacing the photo leaves your writing intact. Tap the bell to set a one-time reminder for a future shoot.
 
 Swipe down to see the whole month. Swipe up on the dates to return to the same week. Under **往年今天** (On this day), tap a year to revisit that date. In the [calendar demo](https://yindfeng.github.io/TagSprig/#en/journal), try the 25th.
 

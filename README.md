@@ -6,7 +6,7 @@
 
 <h1 align="center">tagsprig</h1>
 
-**源码 1.1** · 两端都能贴照片、写日记和设置提醒。Windows 首次打开时由你选择文件夹，已有来源继续沿用。右上角光圈切换昼夜，关于应用可查看版本、许可和反馈邮箱。下方 0.8.1 是已发布的旧版。
+**Android 1.1 正式版** · 从一组连拍中挑出喜欢的照片，贴在日历上，写下这一天。点右上角光圈切换浅色和深色。
 
 <p align="center">手机挑片、记录每一天，修好的照片自动传到电脑。</p>
 
@@ -17,9 +17,9 @@
   <a href="https://yindfeng.github.io/TagSprig/#en">English</a>
 </p>
 
-[下载 Android 0.8.1](https://github.com/Yindfeng/TagSprig/releases/tag/v0.8.1) · [从源码安装](docs/getting-started.md#在手机上试用) · [Windows 桌面版](docs/getting-started.md#在-windows-上试用)
+[下载 Android 1.1 APK](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk) · [更新说明与校验值](https://github.com/Yindfeng/TagSprig/releases/tag/v1.1) · [安装指南](docs/getting-started.md#在手机上试用) · [Windows 桌面版](docs/getting-started.md#在-windows-上试用)
 
-已发布的 Android 版可以悬浮显示参考图、切换待修照片。下方的筛选、挑片、照片日历和电脑同步需要从源码安装。
+支持 Android 11 及以上。可从 [0.8.1 正式版](https://github.com/Yindfeng/TagSprig/releases/tag/v0.8.1) 直接升级。升级前请留意，1.1 已移除旧版悬浮参考图、待修队列及多色主题。Windows 版仍需从源码构建。
 
 ## 成片同步到 Windows
 
@@ -44,7 +44,7 @@ Android 1.1 在「相册 → 智能筛选组」里可用日期、截图、文件
   <img src="docs/media/pick-photo.png" width="40%" alt="深色模式下单张挑片，左滑保留，右滑删除">
 </p>
 
-分组在手机上完成，每批最多 200 张。打开单张时，应用可提示可能闭眼或面部细节偏少。点照片页右上角的半圆图标切换浅色或深色。Windows 标题栏有相同的按钮，两端各自保存偏好。
+分组在手机上完成，每批最多 200 张。打开单张时，应用可提示可能闭眼或面部细节偏少。手机和 Windows 各自保存外观偏好。
 
 [挑片操作指南](docs/getting-started.md#挑片) · [截图与样例来源](docs/media/credits.md#挑片)
 
