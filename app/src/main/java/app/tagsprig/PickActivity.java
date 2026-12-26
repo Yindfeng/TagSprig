@@ -1,5 +1,7 @@
 package app.tagsprig;
 
+import app.tagsprig.ui.Motion;
+
 import app.tagsprig.ui.AlbumDialog;
 import android.Manifest.permission;
 import android.app.Activity;
@@ -340,6 +342,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
             info.addView(progress);
             card.addView(info, MATCH_PARENT, ui.dp(50));
             card.addView(strip, MATCH_PARENT, ui.dp(124));
+            Motion.feedback(card);
             card.setOnClickListener(v -> {
                 for (Photo p : g.photos) if (!choices.containsKey(p.identity)) { showPhoto(g, p); return; }
                 showPhoto(g, g.photos.get(0));
@@ -389,6 +392,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
             state.append("    ·    同屏对比  ›");
             state.setTextColor(ui.accent);
             Photo other = g.photos.get(position + 1 < g.photos.size() ? position + 1 : position - 1);
+            Motion.feedback(state);
             state.setOnClickListener(v -> new PhotoCompare(this, ui, worker, photo, other,
                     chosen -> showPhoto(g, chosen)));
         }
@@ -530,6 +534,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
                 image.setContentDescription("撤回" + title + "标记 " + p.name);
                 image.setBackground(ui.bg(ui.pale, AlbumUi.PHOTO));
                 image.setClipToOutline(true);
+                Motion.feedback(image);
                 image.setOnClickListener(v -> {
                     change(p, null);
                     if (marked(batch) == 0) overview(); else summary();

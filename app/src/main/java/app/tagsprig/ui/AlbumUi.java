@@ -67,14 +67,19 @@ public final class AlbumUi {
         return view;
     }
 
+    private android.graphics.drawable.StateListDrawable inputFill(int normal) {
+        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_focused}, bg(pale,RADIUS));
+        states.addState(new int[]{android.R.attr.state_hovered}, bg(pale,RADIUS));
+        states.addState(new int[]{}, bg(normal,RADIUS));
+        if (Motion.enabled(context)) states.setEnterFadeDuration(120);
+        return states;
+    }
+
     public void styleInput(EditText field) {
         field.setVerticalScrollBarEnabled(false);
-        field.setBackground(bg(paper, 12));
-        field.setOnFocusChangeListener((v,active) -> {
-            GradientDrawable box = bg(active ? pale : paper, 12);
-            if (active) box.setStroke(dp(1),accent);
-            v.setBackground(box);
-        });
+        field.setDefaultFocusHighlightEnabled(false);
+        field.setBackground(inputFill(paper));
         field.setPadding(dp(12), dp(8), dp(12), dp(8));
         field.setMinHeight(dp(TARGET));
         field.setHintTextColor(muted);
@@ -83,23 +88,19 @@ public final class AlbumUi {
     public LinearLayout searchBox(EditText input, String label, int color) {
         LinearLayout row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackground(bg(color, RADIUS));
+        row.setAddStatesFromChildren(true);
+        row.setBackground(inputFill(color));
         styleInput(input);
         input.setBackground(null);
         input.setContentDescription(label);
         input.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_search, 0, 0, 0);
         input.setCompoundDrawablePadding(dp(10));
-        input.setOnFocusChangeListener((v, focused) -> {
-            GradientDrawable shape = bg(color, RADIUS);
-            if (focused) shape.setStroke(dp(1), accent);
-            row.setBackground(shape);
-            if (focused) Motion.enter(row, 2);
-        });
         row.addView(input, new LinearLayout.LayoutParams(0, -2, 1));
         ImageButton clear = new ImageButton(context);
         clear.setContentDescription("清除" + label);
         clear.setImageResource(R.drawable.ic_clear_query);
         clear.setBackground(null);
+        Motion.press(clear);
         clear.setOnClickListener(v -> {
             input.getText().clear();
             input.requestFocus();

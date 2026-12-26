@@ -57,6 +57,8 @@ internal sealed class PhotoWall : FrameworkElement
         };
         scroll = viewer;
         Focusable = true;
+        FocusVisualStyle = (Style)FindResource("KeyboardCue");
+        LostKeyboardFocus += (_, _) => InvalidateVisual();
         level = Math.Clamp(saved, 0, Steps.Length - 1);
         scroll.ScrollChanged += (_, e) =>
         {
@@ -251,7 +253,6 @@ internal sealed class PhotoWall : FrameworkElement
             if (cache.TryGetValue(path, out var item))
                 stack.Children.Add(new Border {
                     Width=56, Height=52, Background=item.Value.Brush, CornerRadius=new CornerRadius(6),
-                    BorderBrush=Brushes.White, BorderThickness=new Thickness(3),
                     Margin=new Thickness(stack.Children.Count==0 ? 0 : -27,4,4,4)
                 });
         var preview = new System.Windows.Controls.Primitives.Popup {
@@ -491,7 +492,12 @@ internal sealed class PhotoWall : FrameworkElement
                     if (f>1d/3) dc.DrawLine(pen,b,b+(c-b)*((3*f-1)/2));
                 }
                 if (i == selected && IsKeyboardFocused && !zoom)
-                    dc.DrawRectangle(null, new Pen((Brush)FindResource("Accent"), 3), rect);
+                {
+                    var cue = new Rect(rect.Left + rect.Width * .36, rect.Bottom - 10, rect.Width * .28, 5);
+                    dc.DrawRoundedRectangle(Brushes.Black, null, cue, 3, 3);
+                    cue.Offset(0, -2);
+                    dc.DrawRoundedRectangle(Brushes.White, null, cue, 3, 3);
+                }
                 if (node == null || (!zoom && (node.Value.Edge < edge || node.Value.Edge > edge * 1.3 && bytes > Budget * .8)))
                     pending.Enqueue((path, zoom ? Math.Min(192, edge) : edge));
             }

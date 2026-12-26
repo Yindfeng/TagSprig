@@ -41,6 +41,7 @@ final class AboutApp {
         brand.setPadding(0, ui.dp(24), 0, ui.dp(22));
         app.tagsprig.ui.Robin bird = new app.tagsprig.ui.Robin(host);
         bird.setContentDescription("知更鸟，点按重播");
+        Motion.feedback(bird);
         bird.setOnClickListener(v -> bird.replay());
         brand.addView(bird, ui.dp(84), ui.dp(84));
         ui.gap(brand, 12);
@@ -61,6 +62,7 @@ final class AboutApp {
         email.setPadding(ui.dp(18), 0, ui.dp(18), 0);
         email.setMinHeight(ui.dp(48));
         email.setContentDescription("复制邮箱 " + EMAIL);
+        Motion.feedback(email);
         email.setOnClickListener(v -> copy());
         page.add(email);
         page.group();

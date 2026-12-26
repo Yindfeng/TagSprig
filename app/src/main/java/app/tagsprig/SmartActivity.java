@@ -60,6 +60,7 @@ public final class SmartActivity extends Activity implements GalleryLibrary.List
         back.setColorFilter(ui.ink);
         back.setBackground(null);
         back.setContentDescription("返回");
+        Motion.feedback(back);
         back.setOnClickListener(v -> onBackPressed());
         bar.addView(back,ui.dp(AlbumUi.TARGET),ui.dp(AlbumUi.TARGET));
         title = ui.heading("智能筛选组",26);
@@ -204,6 +205,7 @@ public final class SmartActivity extends Activity implements GalleryLibrary.List
             card.addView(row);
             ui.gap(card,6);
             card.addView(note(rule.summary()));
+            Motion.feedback(card);
             card.setOnClickListener(v -> { selected=rule.id; render(); });
             list.addView(card);
             ui.gap(list,6);
@@ -319,6 +321,7 @@ public final class SmartActivity extends Activity implements GalleryLibrary.List
     private void showResults(SmartRule group) {
         title.setText(group.name);
         TextView criteria = note(group.summary() + "   ·   编辑 ›");
+        Motion.feedback(criteria);
         criteria.setOnClickListener(v -> edit(group));
         criteria.setMinHeight(ui.dp(AlbumUi.TARGET));
         criteria.setGravity(Gravity.CENTER_VERTICAL);

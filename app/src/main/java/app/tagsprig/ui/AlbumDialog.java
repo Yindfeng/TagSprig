@@ -70,7 +70,6 @@ public final class AlbumDialog extends Dialog {
     public Button getButton(int which) { return actions[-which-1]; }
 
     public void setView(View view) {
-        if (view instanceof EditText) view.setBackground(ui.bg(ui.paper,12));
         if (view instanceof EditText || view instanceof ScrollView || view instanceof ListView ||
                 view instanceof ImageView) {
             body.addView(view,-1,-2);
@@ -106,7 +105,8 @@ public final class AlbumDialog extends Dialog {
                          DialogInterface.OnClickListener pick, DialogInterface.OnMultiChoiceClickListener toggle) {
         list = new ListView(ui.context);
         list.setDivider(null);
-        list.setSelector(android.R.color.transparent);
+        list.setSelector(ui.bg(ui.pale, 12));
+        list.setDefaultFocusHighlightEnabled(false);
         list.setVerticalScrollBarEnabled(false);
         list.setAdapter(new BaseAdapter() {
             public int getCount() { return labels.length; }

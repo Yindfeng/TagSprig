@@ -44,7 +44,7 @@
                   <TextBlock x:Name="AttachLabel" Text="贴照片" VerticalAlignment="Center" Margin="14,0,0,0" FontSize="15"/>
                 </StackPanel>
               </Button>
-              <Button x:Name="Cover" Visibility="Collapsed" Height="214" Padding="0" BorderBrush="#F5EAD6" Click="Enlarge" ToolTip="查看大图"
+              <Button x:Name="Cover" Visibility="Collapsed" Height="214" Padding="0" Click="Enlarge" ToolTip="查看大图"
                       AutomationProperties.Name="查看大图" AllowDrop="True" Drop="DropPhoto" DragOver="DragPhoto"
                       VerticalContentAlignment="Top" HorizontalContentAlignment="Center">
                 <Border Background="#D9E9D5AE" Width="84" Height="14" Margin="0,-5,0,0" IsHitTestVisible="False">

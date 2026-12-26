@@ -51,8 +51,28 @@ public final class Motion {
                 .setInterpolator(new android.view.animation.OvershootInterpolator(1.2f)).start();
     }
 
+    /** A foreground tint leaves the underlying photo, ripple and selected state intact. */
+    public static void feedback(View v) {
+        if (v.getForeground() != null) return;
+        AlbumUi ui = new AlbumUi(v.getContext());
+        android.graphics.drawable.StateListDrawable wash = new android.graphics.drawable.StateListDrawable();
+        int ink = ui.ink & 0xffffff;
+        wash.addState(new int[]{-android.R.attr.state_enabled}, ui.bg(0, AlbumUi.RADIUS));
+        wash.addState(new int[]{android.R.attr.state_pressed}, ui.bg(ink | 0x24000000, AlbumUi.RADIUS));
+        wash.addState(new int[]{android.R.attr.state_focused}, ui.bg((ui.accent & 0xffffff) | 0x46000000, AlbumUi.RADIUS));
+        wash.addState(new int[]{android.R.attr.state_hovered}, ui.bg(ink | 0x16000000, AlbumUi.RADIUS));
+        wash.addState(new int[]{}, ui.bg(0, AlbumUi.RADIUS));
+        if (enabled(v.getContext())) {
+            wash.setEnterFadeDuration(100);
+            wash.setExitFadeDuration(140);
+        }
+        v.setDefaultFocusHighlightEnabled(false);
+        v.setForeground(wash);
+    }
+
     @android.annotation.SuppressLint("ClickableViewAccessibility") // Observe only, always defer clicks to the control.
     public static void press(View v) {
+        feedback(v);
         v.setOnTouchListener((view, e) -> {
             int a = e.getActionMasked();
             if (a != 0 && a != 1 && a != 3) return false;

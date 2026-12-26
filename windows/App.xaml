@@ -17,7 +17,7 @@
     <Style x:Key="Action" TargetType="Button">
       <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
       <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardCue}"/>
       <Setter Property="Padding" Value="12,8"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -25,13 +25,13 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Box" CornerRadius="12" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"
-                    BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
-              <ContentPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
-            </Border>
+            <Grid x:Name="Box" Background="Transparent">
+              <Border CornerRadius="12" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                <ContentPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+              </Border>
+              <Border x:Name="Wash" Style="{StaticResource HoverWash}"/>
+            </Grid>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
               <Trigger Property="IsPressed" Value="True"><Setter TargetName="Box" Property="Opacity" Value="0.78"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value="0.42"/></Trigger>
             </ControlTemplate.Triggers>
@@ -46,7 +46,7 @@
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style x:Key="Chip" TargetType="Button" BasedOn="{StaticResource Action}">
-      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="Background" Value="{DynamicResource Surface}"/>
       <Setter Property="Margin" Value="0,0,8,0"/>
       <Setter Property="Padding" Value="10,7"/>
     </Style>
@@ -60,14 +60,15 @@
       <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-    <Style x:Key="QueryField" TargetType="TextBox">
+    <Style x:Key="QueryField" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
       <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
       <Setter Property="CaretBrush" Value="{DynamicResource Ink}"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="TextBox">
-            <Border x:Name="Field" Background="{DynamicResource Surface}" CornerRadius="11" BorderThickness="1" BorderBrush="Transparent">
+            <Border x:Name="Field" Background="{DynamicResource Surface}" CornerRadius="11">
+              <Grid>
               <DockPanel>
                 <TextBlock Style="{StaticResource Icon}" Foreground="{DynamicResource Muted}" Text="&#xE721;" Margin="12,0,4,0"/>
                 <Button x:Name="Clear" DockPanel.Dock="Right" Click="ClearQuery" ToolTip="清除输入"
@@ -76,10 +77,13 @@
                 </Button>
                 <ScrollViewer x:Name="PART_ContentHost" Margin="6,7,8,7" VerticalScrollBarVisibility="Hidden"/>
               </DockPanel>
+              <Border x:Name="Wash" Style="{StaticResource HoverWash}"/>
+              </Grid>
             </Border>
             <ControlTemplate.Triggers>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".5"/></Trigger>
               <Trigger Property="Text" Value=""><Setter TargetName="Clear" Property="Visibility" Value="Collapsed"/></Trigger>
-              <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="Background" Value="{DynamicResource Tint}"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>

@@ -221,6 +221,7 @@ final class PhotoFilter {
                 row.setSelected(draft.containsKey(key));
             };
             update.run();
+            Motion.feedback(row);
             row.setOnClickListener(v -> new AlbumDialog.Builder(host).setTitle(key)
                     .setSingleChoiceItems(options.toArray(new String[0]),options.indexOf(draft.getString(key,"全部")),
                             (dialog,index) -> {

@@ -105,6 +105,7 @@ public final class PhotoCalendar {
         reminder.setTextColor(ui.accent);
         reminder.setMinWidth(dp(48));
         reminder.setBackground(null);
+        Motion.feedback(reminder);
         reminder.setOnClickListener(v -> { Motion.pulse(v,-16); editReminder(); });
         view.setVerticalScrollBarEnabled(false);
         LinearLayout page = ui.column();
@@ -115,6 +116,7 @@ public final class PhotoCalendar {
         LinearLayout bar = row();
         bar.setPadding(dp(6), 0, 0, 0);
         heading = ui.heading("", 23);
+        Motion.feedback(heading);
         heading.setOnClickListener(v -> datePicker(selected, this::show));
         heading.setGravity(Gravity.CENTER_VERTICAL);
         heading.setSingleLine();
@@ -145,6 +147,7 @@ public final class PhotoCalendar {
         toggle.setImageResource(R.drawable.ic_back);
         toggle.setColorFilter(muted);
         toggle.setBackgroundColor(Color.TRANSPARENT);
+        Motion.feedback(toggle);
         toggle.setOnClickListener(v -> setCompact(!compact));
         handle = new FrameLayout(host);
         handle.addView(toggle, new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER));
@@ -161,6 +164,7 @@ public final class PhotoCalendar {
         details.addView(dateInfo);
         LinearLayout dateLink = link(details);
         dateLink.setPadding(dp(6), 0, dp(6), dp(10));
+        Motion.feedback(dateLink);
         dateLink.setOnClickListener(v -> datePicker(selected, this::show));
         page.addView(dateLink, -1, -2);
 
@@ -178,6 +182,7 @@ public final class PhotoCalendar {
         journal.setPadding(dp(16), dp(10), dp(12), dp(10));
         journal.setMinimumHeight(dp(56));
         journal.setBackground(ui.bg(ui.surface, AlbumUi.RADIUS));
+        Motion.feedback(journal);
         journal.setOnClickListener(v -> {
             if (!ready) return;
             String text = entries.getOrDefault(selected, "");
@@ -322,6 +327,7 @@ public final class PhotoCalendar {
         button.setScaleX(-step);
         button.setColorFilter(ui.accent);
         button.setContentDescription(step < 0 ? "上个月" : "下个月");
+        Motion.feedback(button);
         button.setOnClickListener(v -> {
             LocalDate date = compact ? selected.plusWeeks(step) : selected.plusMonths(step);
             if (date.getYear() < 1900 || date.getYear() > 2100) return;
@@ -457,6 +463,7 @@ public final class PhotoCalendar {
                 if (!month.equals(YearMonth.from(day))) adjacentDays.add(cell);
                 week.addView(cell, slot);
                 drawDay(day);
+                Motion.feedback(cell);
                 cell.setOnClickListener(v -> {
                     if (!ready) return;
                     if (!month.equals(YearMonth.from(day))) {
@@ -498,11 +505,6 @@ public final class PhotoCalendar {
         FrameLayout.LayoutParams inset = new FrameLayout.LayoutParams(-1, -1);
         inset.setMargins(dp(2), dp(3), dp(2), dp(3));
         cell.addView(tile, inset);
-        if (chosen) {
-            GradientDrawable outline = ui.bg(Color.TRANSPARENT, 10);
-            outline.setStroke(dp(1), ui.accent);
-            tile.setForeground(outline);
-        }
         if (image != null) {
             tile.addView(photo(image), -1, -1);
         }
@@ -521,7 +523,10 @@ public final class PhotoCalendar {
         tag.setGravity(Gravity.CENTER);
         tag.setAutoSizeTextTypeUniformWithConfiguration(8, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         if (image != null) {
-            number.setShadowLayer(dp(3),0,1,Color.BLACK);
+            if (chosen) {
+                number.setBackground(ui.bg(ui.accent, 9));
+                number.setTextColor(ui.paper);
+            } else number.setShadowLayer(dp(3),0,1,Color.BLACK);
             tag.setShadowLayer(dp(3),0,1,Color.BLACK);
         }
         stacked.addView(tag, -1, dp(16));
@@ -598,6 +603,7 @@ public final class PhotoCalendar {
             add.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.calendar_print,0,0,0);
             add.setCompoundDrawablePadding(dp(12));
             cover.addView(add,-1,-1);
+            Motion.feedback(cover);
             cover.setOnClickListener(v -> pick(day));
             if (lost) cover.setOnLongClickListener(v -> { if (ready) actions(day); return true; });
             return;
@@ -621,11 +627,13 @@ public final class PhotoCalendar {
         options.setImageResource(R.drawable.ic_more);
         options.setColorFilter(Color.WHITE);
         options.setBackground(ui.bg(0x66000000, 24));
+        Motion.feedback(options);
         options.setOnClickListener(v -> { if (ready) actions(day); });
         FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP | Gravity.END);
         corner.setMargins(0, dp(10), dp(10), 0);
         cover.addView(options, corner);
         featured.setContentDescription("放大查看 " + day);
+        Motion.feedback(featured);
         featured.setOnClickListener(v -> {
             if (!ready || !day.equals(selected)) return;
             ImageView full = photo(large == null ? image : large);

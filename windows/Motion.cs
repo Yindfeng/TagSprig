@@ -32,17 +32,22 @@ internal static class Motion
                 scale.BeginAnimation(ScaleTransform.ScaleXProperty,Curve(.96,1,155));
                 scale.BeginAnimation(ScaleTransform.ScaleYProperty,Curve(.92,1,155));
             }));
-        EventManager.RegisterClassHandler(typeof(MenuItem), MenuItem.MouseEnterEvent,
-            new System.Windows.Input.MouseEventHandler((sender,_) => {
-                if (Enabled && sender is MenuItem item && item.Template?.FindName("Fill",item) is Border layer)
-                    layer.BeginAnimation(UIElement.OpacityProperty,Curve(0,1,115));
-            }));
+        // Keep hit geometry and base brushes intact, including image buttons and destructive actions.
+        foreach (var type in new[] { typeof(Button), typeof(CheckBox), typeof(TextBox), typeof(ComboBox), typeof(ComboBoxItem) })
+        {
+            EventManager.RegisterClassHandler(type, UIElement.MouseEnterEvent, new System.Windows.Input.MouseEventHandler(Hover));
+            EventManager.RegisterClassHandler(type, UIElement.MouseLeaveEvent, new System.Windows.Input.MouseEventHandler(Hover));
+        }
+        EventManager.RegisterClassHandler(typeof(MenuItem), UIElement.MouseEnterEvent,
+            new System.Windows.Input.MouseEventHandler(MenuHover));
+        EventManager.RegisterClassHandler(typeof(MenuItem), UIElement.MouseLeaveEvent,
+            new System.Windows.Input.MouseEventHandler(MenuHover));
         void Refresh() => Application.Current.Resources["FlyMotion"] = Enabled ? PopupAnimation.Fade : PopupAnimation.None;
         Refresh();
         SystemParameters.StaticPropertyChanged += (_,_) => Refresh();
         EventManager.RegisterClassHandler(typeof(ButtonBase), UIElement.PreviewMouseLeftButtonDownEvent,
             new System.Windows.Input.MouseButtonEventHandler((sender, _) => {
-                if (sender is Button b && Enabled && b.Template?.FindName("Box", b) is Border border) {
+                if (sender is ButtonBase b && Enabled && b.Template?.FindName("Box", b) is FrameworkElement border) {
                     var offset = new TranslateTransform();
                     border.RenderTransform = offset;
                     offset.BeginAnimation(TranslateTransform.YProperty, Curve(1.8, 0, 140));
@@ -53,6 +58,24 @@ internal static class Motion
                 if (sender is TextBox input && input.Template?.FindName("Field", input) is Border box)
                     Fade(box);
             }));
+    }
+
+    private static void MenuHover(object sender, System.Windows.Input.MouseEventArgs args)
+    {
+        if (!Enabled || sender is not MenuItem item || !item.IsEnabled || item.IsSubmenuOpen ||
+            item.Template?.FindName("Fill", item) is not Border fill) return;
+        // IsHighlighted owns the resting state, including keyboard selection.
+        bool entering = args.RoutedEvent == UIElement.MouseEnterEvent;
+        fill.BeginAnimation(UIElement.OpacityProperty, entering ? Curve(0,1,115) : Curve(1,0,145));
+    }
+
+    private static void Hover(object sender, System.Windows.Input.MouseEventArgs args)
+    {
+        if (sender is not Control control || control.Template?.FindName("Wash", control) is not Border layer) return;
+        double from = layer.Opacity;
+        double to = control.IsEnabled && control.IsMouseOver ? .085 : 0;
+        layer.Opacity = to;
+        layer.BeginAnimation(UIElement.OpacityProperty, Enabled ? Curve(from, to, to == 0 ? 170 : 125) : null);
     }
 
     internal static void Fade(UIElement element)

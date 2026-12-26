@@ -144,24 +144,19 @@ internal sealed partial class CalendarPage : UserControl
         AutomationProperties.SetName(cell, $"{date:yyyy-MM-dd}" + (active ? " 已选" : "")
             + (image == null ? "" : " 已贴照片") + (written ? " 有日记" : ""));
         cell.Opacity = date.Month != selected.Month && !week ? .48 : 1;
-        if (image == null) cell.SetResourceReference(BackgroundProperty, active ? "Accent" : "Surface");
+        if (image == null) cell.SetResourceReference(BackgroundProperty, active ? "Tint" : "Surface");
         else cell.Background = new ImageBrush(image) { Stretch = Stretch.UniformToFill };
         var box = new Grid { Height = Math.Max(44, Days.Height / Days.Rows - 9) };
-        if (active && image != null) {
-            var frame = new Border { BorderThickness = new Thickness(3), CornerRadius = new CornerRadius(9) };
-            frame.SetResourceReference(Border.BorderBrushProperty, "Accent");
-            box.Children.Add(frame);
-        }
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         var number = new TextBlock { Text = date.Day.ToString(), FontSize = 17, FontWeight = FontWeights.Medium,
             HorizontalAlignment = HorizontalAlignment.Center };
         text.Children.Add(number);
         if (image == null)
         {
-            number.SetResourceReference(ForegroundProperty, active ? "Surface" : today ? "Accent" : "Ink");
+            number.SetResourceReference(ForegroundProperty, active || today ? "Accent" : "Ink");
             var tag = new TextBlock { Text = label.Holiday.Length > 0 ? label.Holiday.Split(' ')[0] : label.Short,
                 FontSize = 11, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-            tag.SetResourceReference(ForegroundProperty, active ? "Surface" : label.Holiday.Length > 0 ? "Accent" : "Muted");
+            tag.SetResourceReference(ForegroundProperty, active || label.Holiday.Length > 0 ? "Accent" : "Muted");
             text.Children.Add(tag);
             box.Children.Add(text);
         }
@@ -169,9 +164,15 @@ internal sealed partial class CalendarPage : UserControl
         {
             number.Foreground = Brushes.White;
             number.FontSize = 12;
-            box.Children.Add(new Border { Background = new SolidColorBrush(Color.FromArgb(155,31,32,35)),
+            var dateBadge = new Border { Background = new SolidColorBrush(Color.FromArgb(155,31,32,35)),
                 CornerRadius = new CornerRadius(8), HorizontalAlignment = HorizontalAlignment.Left,
-                VerticalAlignment = VerticalAlignment.Top, Padding = new Thickness(5,1,5,1), Margin = new Thickness(4), Child = text });
+                VerticalAlignment = VerticalAlignment.Top, Padding = new Thickness(5,1,5,1), Margin = new Thickness(4), Child = text };
+            if (active) {
+                dateBadge.SetResourceReference(BackgroundProperty, "Accent");
+                number.SetResourceReference(ForegroundProperty, "Surface");
+                number.FontWeight = FontWeights.Bold;
+            }
+            box.Children.Add(dateBadge);
         }
         if (today) Mark(false);
         if (written) Mark(true);
@@ -181,7 +182,7 @@ internal sealed partial class CalendarPage : UserControl
                 HorizontalAlignment = dot ? HorizontalAlignment.Right : HorizontalAlignment.Center,
                 VerticalAlignment = dot ? VerticalAlignment.Top : VerticalAlignment.Bottom, Margin = new Thickness(5) };
             if (image != null) mark.Background = Brushes.White;
-            else mark.SetResourceReference(BackgroundProperty, active ? "Surface" : "Accent");
+            else mark.SetResourceReference(BackgroundProperty, "Accent");
             box.Children.Add(mark);
         }
         cell.Content = box;

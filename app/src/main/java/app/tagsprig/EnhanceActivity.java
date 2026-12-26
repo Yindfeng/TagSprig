@@ -1,5 +1,7 @@
 package app.tagsprig;
 
+import app.tagsprig.ui.Motion;
+
 import app.tagsprig.ui.AlbumDialog;
 import android.app.Activity;
 import android.content.ClipData;
@@ -76,6 +78,7 @@ public final class EnhanceActivity extends Activity {
         back.setColorFilter(ui.ink);
         back.setBackground(null);
         back.setContentDescription("返回");
+        Motion.feedback(back);
         back.setOnClickListener(v -> onBackPressed());
         bar.addView(back, ui.dp(56), ui.dp(AlbumUi.TARGET));
         TextView title = ui.heading("智能查找", 25);

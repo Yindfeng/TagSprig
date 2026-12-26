@@ -93,6 +93,7 @@ final class SmartEditor {
             TextView field = ui.text(text,15,false);
             field.setMinHeight(ui.dp(AlbumUi.TARGET));
             field.setGravity(Gravity.CENTER_VERTICAL);
+            Motion.feedback(field);
             field.setOnClickListener(v -> choose(part.substring(0,part.indexOf(':')),part));
             row.addView(field,new LinearLayout.LayoutParams(0,-2,1));
             Button remove = ui.button("×",false,() -> { rule.conditions.remove(part); render(); });

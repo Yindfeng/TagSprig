@@ -85,11 +85,10 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     private Tiles tiles;
 
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
-    private GradientDrawable shape(int color, int radius, int border) {
+    private GradientDrawable shape(int color, int radius) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
         d.setCornerRadius(dp(radius));
-        if (border != 0) d.setStroke(dp(1), border);
         return d;
     }
     private TextView label(String value, int size, int color, boolean bold) {
@@ -219,6 +218,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         appearance = new Aperture(this, dark);
         appearance.setContentDescription(dark ? "切换到浅色模式" : "切换到深色模式");
         appearance.setTooltipText(appearance.getContentDescription());
+        Motion.feedback(appearance);
         appearance.setOnClickListener(v -> appearance.close(() -> {
             if (isFinishing() || isDestroyed()) return;
             mode.edit().putBoolean(AlbumPalette.DARK,!dark).apply();
@@ -528,7 +528,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         access = new Button(this);
         access.setTextSize(15);
         access.setTextColor(PAPER);
-        access.setBackground(shape(ACCENT, AlbumUi.RADIUS, 0));
+        access.setBackground(shape(ACCENT, AlbumUi.RADIUS));
+        Motion.feedback(access);
         access.setOnClickListener(v -> requestAccess());
         LinearLayout.LayoutParams foot = new LinearLayout.LayoutParams(-1, dp(48));
         foot.setMargins(dp(10),dp(8),dp(10),dp(8));
@@ -734,7 +735,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             pageTitle.setMaxLines(album ? 2 : 1);
             pageTitle.setText(filter.values.getString("相册","照片"));
             pick.setText(filter.values.isEmpty() ? "筛选" : "筛选 " + filter.values.size());
-            pick.setBackground(filter.values.isEmpty() ? null : shape(LIGHT,AlbumUi.RADIUS,0));
+            pick.setBackground(filter.values.isEmpty() ? null : shape(LIGHT,AlbumUi.RADIUS));
         }
         if (photos) timeline.show(visible);
         else {
@@ -981,10 +982,10 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             StaggeredGridLayoutManager.LayoutParams lp = new StaggeredGridLayoutManager.LayoutParams(-1, -2);
             lp.setMargins(dp(3), dp(3), dp(3), dp(3));
             card.setLayoutParams(lp);
-            card.setBackground(shape(getColor(R.color.surface), AlbumUi.PHOTO, 0));
+            card.setBackground(shape(getColor(R.color.surface), AlbumUi.PHOTO));
             image = new ImageView(GalleryActivity.this);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            image.setBackground(shape(LIGHT, AlbumUi.PHOTO, 0));
+            image.setBackground(shape(LIGHT, AlbumUi.PHOTO));
             image.setClipToOutline(true);
             card.addView(image);
             meta = row();
@@ -994,9 +995,11 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             detail = label("", 11, MUTED, false);
             meta.addView(date, weight());
             meta.addView(detail);
+            Motion.feedback(detail);
             detail.setOnClickListener(v -> {
                 if (section == GallerySection.TRASH && bound != null) trashRequest(bound, false);
             });
+            Motion.feedback(card);
             card.setOnClickListener(v -> {
                 if (bound == null) return;
                 openPhoto(bound);
