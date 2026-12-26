@@ -1,88 +1,213 @@
-**简体中文** · [English](README.en.md)
+**简体中文**　·　[English](README.en.md)
+
+<h1 align="center"><img src="app/src/main/res/drawable-nodpi/bird_portrait.webp" width="82" height="82" alt="抱着照片的知更鸟"><br>tagsprig</h1>
 
 <p align="center">
-  <img src="app/src/main/res/drawable-nodpi/bird_portrait.webp" alt="小鸟抱着一张照片" width="80" height="80">
+  <strong>让照片，回到生活里。</strong><br>
+  在手机上挑片、写日记，把新成片传到电脑，按自己的规则自动归类。<br>
+  <sub>免费 · 本地相册整理助手 · v1.1 · Android 11 及以上 / Windows 10（2004）及以上 x64</sub>
 </p>
-
-<h1 align="center">tagsprig</h1>
-
-**Android 1.1 正式版** · 从一组连拍中挑出喜欢的照片，贴在日历上，写下这一天。点右上角光圈切换浅色和深色。
-
-<p align="center">手机挑片、记录每一天，修好的照片自动传到电脑。</p>
 
 <p align="center">
-  <a href="https://yindfeng.github.io/TagSprig/"><strong>在线体验</strong></a> ·
-  <a href="https://yindfeng.github.io/TagSprig/#zh">中文</a> ·
-  <a href="https://yindfeng.github.io/TagSprig/#ja">日本語</a> ·
-  <a href="https://yindfeng.github.io/TagSprig/#en">English</a>
+  <a href="https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk"><img src="docs/media/readme/buttons/android-zh.svg" width="280" alt="下载安卓版 1.1 · Android 11 及以上 · 87.8 MB APK"></a>
+  <a href="https://github.com/Yindfeng/TagSprig/releases/download/v1.1/tagsprig-Windows-v1.1-x64.zip"><img src="docs/media/readme/buttons/windows-zh.svg" width="280" alt="下载电脑版 1.1 · Windows 10 版本 2004 及以上 x64 · 86.3 MB ZIP"></a>
 </p>
-
-[下载 Android 1.1 APK](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk) · [更新说明与校验值](https://github.com/Yindfeng/TagSprig/releases/tag/v1.1) · [安装指南](docs/getting-started.md#在手机上试用) · [Windows 桌面版](docs/getting-started.md#在-windows-上试用)
-
-支持 Android 11 及以上。可从 [0.8.1 正式版](https://github.com/Yindfeng/TagSprig/releases/tag/v0.8.1) 直接升级。升级前请留意，1.1 已移除旧版悬浮参考图、待修队列及多色主题。Windows 版仍需从源码构建。
-
-## 成片同步到 Windows
-
-在 Windows 版「手机同步」选择接收位置，手机从「相册 → 电脑同步」配对，点「选一张成片识别来源」指定保存照片的应用和目录。也可以直接选专用文件夹，让多个应用往里面存图。此后在同一局域网保存新成片，电脑运行 tagsprig 时就能接收。默认关闭，开启时跳过已有照片。离线时请保留待传文件，恢复连接后会补传。手机删图不影响电脑副本。
-
-[配对和导出步骤](docs/getting-started.md#手机成片同步到-windows) · [设计任务书](docs/photo-flow-brief.md)
-
-## 智能查找
-
-Android 和 Windows 的基础识别随应用提供。打开「智能查找」可自选安装约 191 MB 的 Chinese-CLIP 增强包，用中文描述画面，或选一张参考图找相似照片。可直接下载，也可由已配对的 Windows 电脑通过局域网提供。查找在本机分批执行，照片和查询内容留在设备上。[获取和移除增强包](docs/getting-started.md#智能查找)
-
-## 智能筛选组
-
-Android 1.1 在「相册 → 智能筛选组」里可用日期、截图、文件夹、画面内容和图片中的文字组合规则。例如把「截图」和「图片文字包含取件」放在一起。识别在本机进行，已有照片需要主动点「扫描旧照片」。[使用方法和范围](docs/getting-started.md#智能筛选组)
-
-## 挑片
-
-在「照片」点 **筛选**，按时间、文件夹、格式、画幅或大小缩小范围。进入底栏 **挑片**，按相似程度或拍摄场次分组。**左滑保留，右滑标记待删除**，双击可放大看细节。同屏对比时可以同步缩放。保留项能批量分享或存入「已挑选」，回收要再确认。
 
 <p align="center">
-  <img src="docs/media/pick-groups.png" width="40%" alt="浅色模式下按画面相似度分组的照片">
-  <img src="docs/media/pick-photo.png" width="40%" alt="深色模式下单张挑片，左滑保留，右滑删除">
+  <a href="https://yindfeng.github.io/TagSprig/#zh"><img src="docs/media/readme/buttons/try-zh.svg" width="127" alt="在线体验"></a>
+  <a href="docs/getting-started.md"><img src="docs/media/readme/buttons/guide-zh.svg" width="127" alt="使用教程"></a>
+  <a href="https://github.com/Yindfeng/TagSprig/releases/tag/v1.1"><img src="docs/media/readme/buttons/notes-zh.svg" width="127" alt="更新日志与文件校验"></a>
+  <a href="https://github.com/Yindfeng/TagSprig/issues"><img src="docs/media/readme/buttons/issue-zh.svg" width="127" alt="反馈问题"></a>
+  <a href="https://github.com/Yindfeng/TagSprig/releases"><img src="docs/media/readme/buttons/history-zh.svg" width="127" alt="历史版本"></a>
 </p>
 
-分组在手机上完成，每批最多 200 张。打开单张时，应用可提示可能闭眼或面部细节偏少。手机和 Windows 各自保存外观偏好。
+<a href="https://yindfeng.github.io/TagSprig/#zh">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/banners/night.webp">
+    <img src="docs/media/readme/banners/day.webp" width="100%" alt="在线体验 tagsprig。左侧是 Android 照片页，右侧是 Windows 照片页，两端浏览樱花和富士山。">
+  </picture>
+</a>
 
-[挑片操作指南](docs/getting-started.md#挑片) · [截图与样例来源](docs/media/credits.md#挑片)
+## 选择你的设备
 
-## 照片日历
+只装一端也能用。需要把手机照片传到电脑时，再分别下载两端。
 
-在 Android 版点 **日历**，选一天看大图。**向下滑展开整月，在日期区向上滑收回一周**，刚才选的日期会一直保留。想看看去年这一天的风景，点「往年今天」里的年份。
+### Android 手机 · 挑片和记录生活
 
-<p align="center">
-  <a href="https://yindfeng.github.io/TagSprig/#zh/journal"><img src="docs/media/calendar-week.png" width="42%" alt="周视图，元旦的富士山照片、日记和往年今天"></a>
-  <a href="https://yindfeng.github.io/TagSprig/#zh/journal"><img src="docs/media/calendar-month.png" width="42%" alt="下滑后的整月视图，仍选中元旦"></a>
-</p>
+适用于 **Android 11 及以上**。v1.1 · APK · 87.8 MB
 
-每天可以贴一张照片、写一篇日记，也可以只选其中一项，或单纯看看阳历、农历和节日。照片副本和文字分开保存在本机。点铃铛，还能给将来的拍摄设一次提醒。
+<img src="docs/media/readme/icons/download.svg" width="26" height="26" align="absmiddle" alt=""> **1.** [下载安卓版](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk)，得到一个 APK，无需解压。
 
-[在线试试日历](https://yindfeng.github.io/TagSprig/#zh/journal) · [旧版悬浮修图演示](https://yindfeng.github.io/TagSprig/#zh/edit) · [使用指南](docs/getting-started.md#照片日历)
+<img src="docs/media/readme/icons/open.svg" width="26" height="26" align="absmiddle" alt=""> **2.** 打开下载的 APK，核对应用名称和来源，按系统提示安装。
 
-截图来自 Android 17 模拟器，使用[公开示例照片](docs/media/credits.md)。
+<img src="docs/media/readme/icons/folder.svg" width="26" height="26" align="absmiddle" alt=""> **3.** 打开 tagsprig，点「连接照片文件夹」选一个文件夹，或授权访问照片。
 
-最近访问和最近回收可以从「相册」打开，也能在「底栏设置」里分别打开。
+### Windows 电脑 · 归类和接收照片
 
-## Windows 智能相册
+适用于 **Windows 10 版本 2004 及以上的 x64 电脑**，包括 Windows 11 x64。v1.1 · ZIP · 86.3 MB
 
-把文件夹拖进窗口，再点「智能相册」旁的 ＋。例如在文件名中填「冰川，秋色」，两种关键词都能命中。也可以组合日期、路径、画幅和排除条件。画面和文字识别由你主动开启。相册保存规则，同一张照片可以出现在多个相册里，删除相册保留原图。[规则与使用范围](docs/getting-started.md#从文件夹到智能相册)
+<img src="docs/media/readme/icons/download.svg" width="26" height="26" align="absmiddle" alt=""> **1.** [下载电脑版](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/tagsprig-Windows-v1.1-x64.zip)，得到一个 ZIP 压缩包。
 
-## 我为什么做 tagsprig
+<img src="docs/media/readme/icons/unpack.svg" width="26" height="26" align="absmiddle" alt=""> **2.** 右键 ZIP，选择「全部解压」。**不要直接在压缩包里运行。**
 
-照片散在不同设备和目录里，我希望能靠拍摄时间、照片内容或一句记得的文字找到它。长按手机里的照片可以分享，电脑上右键照片可以查看所在文件夹。
+<img src="docs/media/readme/icons/launch.svg" width="26" height="26" align="absmiddle" alt=""> **3.** 打开解压后的 `tagsprig` 文件夹，双击 `TagSprig.exe`，点「添加文件夹」。
 
-我想把相册里最多的空间留给照片。双指可以切换照片网格密度，电脑上也能按住 Ctrl 滚动滚轮。缩略图居中裁切，点开查看完整原图。浅色用暖白，深色用炭灰，绿色标示主要操作和选中项。在 Windows 上，添加一个文件夹后，点「智能相册」旁的 ＋ 就能按自己的规则整理照片。修图和导出交给你惯用的编辑器。
+## 用照片做这六件事
 
-## 参与开发
+### 01　从连拍里挑出喜欢的那张
 
-从[目录与架构](AGENTS.md#目录与架构)找到功能对应的源码和测试，再按[开发指南](docs/getting-started.md#在-windows-上继续开发)运行 Android 或[构建 Windows 桌面版](docs/getting-started.md#从源码构建桌面版)。
+在手机「挑片」里，**左滑保留，右滑标记待删除**。拿不准就撤销或并排比较，最后确认后才回收。
 
-## 开源与授权
+<a href="docs/getting-started.md#挑片"><img src="docs/media/readme/features/pick.webp" width="100%" alt="挑片教程。依次为 Android 相似照片分组、单张查看和左滑保留。"></a>
 
-tagsprig 的自有代码采用 [MIT 许可证](LICENSE)。欢迎修改、再发布和商用。分发代码副本或其中的实质性部分时，请保留版权声明和完整许可文本。
+### 02　让照片自己归入智能相册
 
-小鸟图标、照片和演示音视频不随代码一并授权。第三方组件各有使用条款，详见[第三方声明](THIRD_PARTY.md)与[素材署名](docs/media/credits.md)。
+在电脑上建一个「樱花季」相册，设置文件夹路径包含「樱花季」、格式为 JPG。以后把新照片放进去，刷新后就能看到符合规则的照片。手机上用「相册 → 智能筛选组」。
+
+<a href="docs/getting-started.md#从文件夹到智能相册"><img src="docs/media/readme/features/albums.webp" width="100%" alt="智能相册教程。左图设置文件夹与格式规则，右图是匹配到的六张照片。"></a>
+
+### 03　记得画面，就能找照片
+
+找带有「作业」的截图，用手机「智能筛选组」或电脑「筛选」里的图片文字。想输入「山羊」描述画面，或拿一张照片找相似图，打开**智能查找**并选装增强包。
+
+<a href="docs/getting-started.md#智能查找"><img src="docs/media/readme/features/search.webp" width="100%" alt="查找教程。在 Windows 输入「山羊」，10 张照片中优先显示了崖上的山羊。"></a>
+
+<details>
+<summary>哪些功能需要增强包？</summary>
+
+基础分类和图片文字识别可单独使用。Windows 识别文字需要系统支持对应语言。语义找图和以图搜图使用约 191 MB 的 Chinese-CLIP 增强包，每台设备各存一份。可从 Hugging Face 下载，也可从已配对的电脑导入。下载后在本机分批查找，结果可能有遗漏。
+
+</details>
+
+### 04　把那一天贴进照片日历
+
+选一天，贴一张照片，或者只写几句话。还可以翻看「往年今天」，给下一次拍摄设提醒。两端的日记分别保存在本机。
+
+<a href="docs/getting-started.md#照片日历"><img src="docs/media/readme/features/calendar.webp" width="100%" alt="日历教程。手机周视图和电脑月视图展示 4 月 18 日的同一篇示例日记。"></a>
+
+### 05　手机修好，电脑接收
+
+**电脑选接收文件夹 → 手机配对 → 选成片来源并开启同步**。两端接入同一局域网，电脑保持应用运行。只发送开启后符合条件的新成片，手机删除不会联动删除电脑副本。
+
+<a href="docs/getting-started.md#手机成片同步到-windows"><img src="docs/media/readme/features/sync.webp" width="100%" alt="连接教程。手机输入电脑显示的地址，电脑在手机同步页开始配对并选择接收文件夹。"></a>
+
+### 06　从一个文件夹开始
+
+只想整理这次旅行？先选旅行文件夹。识别在本机进行，配对传输默认关闭。你可以主动分享选中的照片，或让指定来源的新成片传给已配对的电脑。
+
+<a href="docs/getting-started.md#在手机上试用"><img src="docs/media/readme/features/private.webp" width="100%" alt="手机首次打开时，可选择连接照片文件夹，或按系统提示授权访问照片。"></a>
+
+## 常见问题
+
+<details>
+<summary>我应该下载哪个文件？</summary>
+
+安卓手机选 [APK](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk)，Windows x64 电脑选 [便携 ZIP](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/tagsprig-Windows-v1.1-x64.zip)。GitHub 列出的 Source code 是程序源码，安装时用不到。以 .sha256 结尾的是校验文件。
+
+</details>
+
+<details>
+<summary>为什么下载下来的是压缩包？</summary>
+
+Windows 版把程序、基础识别模型和许可打包在一起。若你用的是安卓手机，请重新选择「下载安卓版」。
+
+</details>
+
+<details>
+<summary>Windows 版需要安装吗？</summary>
+
+不用。完整解压就可以运行，所需的 .NET 运行环境已随包提供。系统文字识别可能需要额外的语言组件。
+
+</details>
+
+<details>
+<summary>为什么不能直接在压缩包里运行？</summary>
+
+直接打开可能只临时取出一个程序文件，找不到同目录的模型和其他资源。请先选择「全部解压」，保留整个文件夹。
+
+</details>
+
+<details>
+<summary>Android 安装时为什么出现系统提示？</summary>
+
+来自浏览器或文件管理器的 APK 可能需要你允许该来源安装应用。确认来自本项目正式发布页，再决定是否允许。设备策略禁止时请遵守系统提示。
+
+</details>
+
+<details>
+<summary>为什么 Windows 提示未知发布者？</summary>
+
+当前 Windows 程序没有发布者数字签名。请从本仓库下载，对照[发布说明](https://github.com/Yindfeng/TagSprig/releases/tag/v1.1)里的 SHA-256 核实文件。来源不明或校验不符时不要运行。
+
+</details>
+
+<details>
+<summary>软件是否收费？</summary>
+
+目前 Android 和 Windows 客户端都可以免费下载和使用。下载应用和增强包可能产生网络流量费用。
+
+</details>
+
+<details>
+<summary>支持其他操作系统吗？</summary>
+
+目前提供 Android 和 Windows x64 两个安装包。iPhone、iPad、macOS 和 Linux 用户可以先[在线体验](https://yindfeng.github.io/TagSprig/#zh)，网页使用示例照片。
+
+</details>
+
+<details>
+<summary>我的照片会上传到服务器吗？</summary>
+
+相册浏览和本机识别无需把照片发到云端。主动分享会把所选照片交给你选择的应用。开启同步后，符合条件的新成片会发给配对电脑。
+
+</details>
+
+<details>
+<summary>智能查找为什么需要额外下载？</summary>
+
+描述画面和以图搜图需要较大的模型，单独提供可以节省安装空间。普通浏览、挑片、日记和基础筛选都能独立使用。
+
+</details>
+
+<details>
+<summary>手机和电脑如何连接？</summary>
+
+在同一可信 Wi-Fi 上，电脑点「手机同步 → 开始配对」，手机点「相册 → 电脑同步」。输入电脑显示的地址，核对两边的号码再确认。换了地址可在手机上点「更新电脑地址」。[查看完整步骤](docs/getting-started.md#手机成片同步到-windows)
+
+</details>
+
+<details>
+<summary>删除智能相册会删除原图吗？</summary>
+
+不会。删除智能相册或智能筛选组只移除这组规则和归类。挑片里的回收操作需要另行确认。
+
+</details>
+
+<details>
+<summary>如何更新到新版本？</summary>
+
+安卓正式版可直接打开新版 APK 覆盖安装。若提示签名冲突，先核对旧包来源，别急着卸载，以免丢失日记和私有副本。电脑端退出旧版，把新版完整解压到新目录再启动。升级前先看[本版变更](https://github.com/Yindfeng/TagSprig/releases/tag/v1.1)。
+
+</details>
+
+<details>
+<summary>如何反馈问题？</summary>
+
+在[问题页](https://github.com/Yindfeng/TagSprig/issues)查看已有反馈或新建问题。写明设备、系统、应用版本和重现步骤。公开截图请遮住私人照片、文件路径、电脑地址和配对码。
+
+</details>
+
+## 开源与参与
+
+<details>
+<summary>开发、构建、测试与设计文档</summary>
+
+- [项目结构与贡献约定](AGENTS.md#目录与架构) · [设计任务书](docs/photo-flow-brief.md)
+- [Android 构建和测试](docs/getting-started.md#在-windows-上继续开发) · [Windows 构建和测试](docs/getting-started.md#从源码构建桌面版)
+- [模型、依赖和许可](THIRD_PARTY.md) · [设备验证记录](docs/getting-started.md#11-外观与验证范围)
+
+</details>
+
+tagsprig 自有代码采用 [MIT 许可证](LICENSE)。分发时请保留版权及许可声明。图标、摄影和媒体素材另有授权，详见[素材署名](docs/media/credits.md)和[第三方声明](THIRD_PARTY.md)。
 
 <sub>Android is a trademark of Google LLC.</sub>

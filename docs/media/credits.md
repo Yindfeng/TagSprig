@@ -4,6 +4,14 @@
 
 本页记录素材来源、署名和加工方式。各项素材沿用各自的许可或公有领域标记。[代码与第三方声明](../../THIRD_PARTY.md)
 
+## 1.1 下载页与仓库首页
+
+[双端浅色横幅](readme/banners/day.webp)和[深色横幅](readme/banners/night.webp)展示 Android 1.1 正式版与 Windows 1.1 的照片页。手机画面来自 Android 17 模拟器，电脑画面来自同一发布提交的 WPF 控件与隔离示例资料库。截图使用示例日期、公开相片和演示日记。手机与电脑上的同一篇日记分别录入，日记不会跨设备传输。
+
+[挑片](readme/features/pick.webp)、[智能相册](readme/features/albums.webp)、[智能查找](readme/features/search.webp)、[日历](readme/features/calendar.webp)、[电脑同步](readme/features/sync.webp)和[初次授权](readme/features/private.webp)保留实际控件与操作状态。画面做了裁切、排版与缩放，另加设备边框、背景、方向箭头和相纸。示例照片沿用本页的[富士山和樱花照片来源](#照片)与[美国国家公园管理局照片署名](#windows-界面)。同步输入框中显示的是应用自带的地址示例。
+
+下载及导航用静态矢量图标。Android 机器人图形依照 [Google 的 Android 品牌规范](https://developer.android.com/distribute/marketing-tools/brand-guidelines)改绘。The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/). Windows 为 Microsoft 的商标，平台标识用于说明兼容性。
+
 ## 挑片
 
 [浅色分组页](pick-groups.png)和[深色单张页](pick-photo.png)来自 Android 17 模拟器。使用下方列出的湖面倒影、桂川与富士山、樱花公开样例，每张导入两个副本演示分组。日期来自测试设备。
