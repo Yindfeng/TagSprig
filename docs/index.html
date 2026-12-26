@@ -1,126 +1,115 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111921">
-  <title>tagsprig · 安卓相册整理助手</title>
-  <meta name="description" content="挑选喜欢的照片，贴到日历上，写下这一天。">
-  <link rel="icon" type="image/webp" href="showcase/bird.webp">
-  <link rel="stylesheet" href="showcase/site.css?v=8">
-  <script defer src="showcase/captions.js?v=6"></script>
-  <script defer src="showcase/site.js?v=10"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f7f1">
+<title>tagsprig · 让照片，回到生活里。</title>
+<meta name="description" content="在手机上挑片、写日记，在电脑上整理成片。用一组公开照片试试 tagsprig。">
+<link rel="preload" href="showcase/photos/day.webp" as="image" fetchpriority="high">
+<link rel="preload" href="showcase/photos/cherry.webp" as="image" fetchpriority="high">
+<link rel="preload" href="showcase/photos/portrait.webp" as="image" fetchpriority="high">
+<link rel="preload" href="showcase/photos/street.webp" as="image" fetchpriority="high">
+<link rel="preload" href="showcase/photos/macro.webp" as="image" fetchpriority="high">
+<link rel="icon" href="showcase/bird.webp">
+<link rel="stylesheet" href="showcase/site.css?v=12">
+<link rel="stylesheet" href="showcase/stage.css">
+<link rel="stylesheet" href="showcase/smart.css">
+<link rel="stylesheet" href="showcase/book.css">
+<link rel="stylesheet" href="showcase/link.css">
+<script defer src="showcase/photos.js"></script>
+<script defer src="showcase/captions.js"></script>
+<script defer src="showcase/site.js?v=12"></script>
+<script defer src="showcase/paper.js"></script>
+<script defer src="showcase/stage.js"></script>
+<script defer src="showcase/smart.js"></script>
+<script defer src="showcase/book.js"></script>
+<script defer src="showcase/link.js"></script>
 </head>
 <body>
-  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-    <symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-    <symbol id="album" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-6 4 5"/></symbol>
-  </svg>
-  <main class="stage" data-scene="journal">
-    <div class="landscape" aria-hidden="true">
-      <img class="paper" src="showcase/day.webp" fetchpriority="high" alt="">
-    </div>
-    <header>
-      <a class="brand" href="./"><img src="showcase/bird.webp" width="42" height="42" alt="">tagsprig</a>
-      <div class="links">
-        <a class="github" href="https://github.com/Yindfeng/TagSprig">GitHub <svg><use href="#external"/></svg></a>
-        <div class="language">
-          <button id="locale" aria-expanded="false" aria-controls="languages">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/></svg>
-            <span>中文</span><svg><use href="#down"/></svg>
-          </button>
-          <nav id="languages" aria-label="语言 / 言語 / Language" hidden>
-            <a href="#zh" lang="zh-CN" aria-current="true">中文</a>
-            <a href="#ja" lang="ja">日本語</a>
-            <a href="#en" lang="en">English</a>
-          </nav>
-        </div>
-        <button class="get"><span data-text="get">获取应用</span>
-          <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <div class="content">
-      <section class="intro">
-        <div class="eyebrow"><svg><use href="#album"/></svg><span data-text="preview">Android 交互演示</span></div>
-        <div aria-live="polite" aria-atomic="true">
-          <h1>这一天，<br>留一张。</h1>
-          <p class="summary">点日期贴照片，下滑展开整月。</p>
-        </div>
-      </section>
-      <div class="tools">
-        <section class="calendar">
-          <div class="month"><strong></strong><button class="past"></button></div>
-          <div class="period">
-            <div class="week"></div>
-            <div class="dates" id="dates"></div>
-            <button class="fold" aria-controls="dates" aria-expanded="true"><svg><use href="#down"/></svg></button>
-          </div>
-          <div class="memory">
-            <img src="showcase/day.webp" alt="">
-            <span></span>
-          </div>
-          <div class="stickers"><span data-text="stick">贴照片</span></div>
-        </section>
-        <section class="studio" hidden>
-          <button class="reference" data-label="drag">
-            <img src="showcase/cherry.webp" draggable="false" alt="">
-            <span><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16M9 7l3-3 3 3M9 17l3 3 3-3M7 9l-3 3 3 3m10-6 3 3-3 3"/></svg><span data-text="reference">参考图</span></span>
-          </button>
-          <div class="queue glass"><span data-text="queue">待修队列</span></div>
-        </section>
-      </div>
-    </div>
-
-    <div class="rail">
-      <div class="choices" role="group" data-label="features">
-        <button data-scene="journal" aria-pressed="true">
-          <span class="thumb"><img src="showcase/path.webp" fetchpriority="low" alt=""></span>
-          <span data-text="journal">照片日历</span>
-        </button>
-        <button data-scene="edit" aria-pressed="false">
-          <span class="thumb"><img src="showcase/cherry.webp" alt=""></span>
-          <span data-text="edit">旧版修图</span>
-        </button>
-      </div>
-    </div>
-  </main>
-
-  <footer>
-    <span>© <a href="https://github.com/Yindfeng/TagSprig">Yindfeng</a> · <a href="https://github.com/Yindfeng/TagSprig/blob/codex/quick-reference/LICENSE" data-text="license">代码 MIT</a></span>
-    <a href="https://github.com/Yindfeng/TagSprig/blob/codex/quick-reference/docs/getting-started.md" data-text="guide">使用指南</a>
-    <a href="https://github.com/Yindfeng/TagSprig/blob/codex/quick-reference/docs/media/credits.md" data-text="credits">素材来源</a>
-    <a href="#demo" data-start="0" data-text="archive">旧版短片 · 6627f13</a>
-    <small lang="en">Android is a trademark of Google LLC.</small>
-  </footer>
-
-  <noscript><p>旧版短片（6627f13），旧照重拍已移除。</p><video id="demo" controls playsinline preload="none" src="media/TagSprig-revisit.mp4?v=6"></video></noscript>
-  <dialog class="film" aria-labelledby="demo-title">
-    <div class="player-bar">
-      <strong id="demo-title" data-text="demo">旧版短片（6627f13）· 旧照重拍已移除</strong>
-      <button data-label="close"><svg><use href="#close"/></svg></button>
-    </div>
-    <video controls controlslist="nodownload" playsinline preload="none" aria-labelledby="demo-title"></video>
-    <p class="subtitle" hidden></p>
-    <button class="fallback" data-text="fallback" hidden>重试播放</button>
-    <div class="chapters">
-      <a href="#demo/zh/9" data-start="9" data-text="journal">照片日历</a>
-      <a href="#demo/zh/14" data-start="14" data-text="past">往年今天</a>
-      <a href="#demo/zh/28" data-start="28" data-text="edit">旧版修图</a>
-    </div>
-  </dialog>
-  <dialog class="app" aria-labelledby="app-title">
-    <div class="player-bar">
-      <strong class="brand" id="app-title"><img src="showcase/bird.webp" width="38" height="38" alt="">tagsprig</strong>
-      <button data-label="close"><svg><use href="#close"/></svg></button>
-    </div>
-    <p data-text="version">本页用示例照片演示日历和旧版修图队列。1.1 支持挑片、日记和电脑同步。</p>
-    <a href="https://github.com/Yindfeng/TagSprig/blob/codex/quick-reference/docs/getting-started.md#在手机上试用"><span data-text="build">查看安装指南</span><svg><use href="#external"/></svg></a>
-    <p data-text="requirements">适用于 Android 11 及以上。1.1 已移除旧版悬浮参考图和待修队列。</p>
-    <a href="https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk" data-text="download">下载 Android™ 版 · 1.1</a>
-  </dialog>
+<a href="#zh/download" data-go="download" class="skip" data-tr="跳到获取应用|Skip to downloads|入手方法へ">跳到获取应用</a>
+<header id="head">
+<a class="logo" href="#zh" data-go="home"><img class="robin" src="showcase/bird.webp" alt="" width="38" height="38">tagsprig</a>
+<nav class="nav" aria-label="章节 · Chapters · 目次">
+<button class="browse" aria-expanded="false"><span data-tr="体验|Explore|体験">体验</span><i data-icon="down"></i></button>
+<a data-go="albums" href="#zh/albums" data-tr="智能相册|Smart albums|スマートアルバム">智能相册</a>
+<a data-go="journal" href="#zh/journal" data-tr="照片日历|Journal|写真日記">照片日历</a>
+<a data-go="sync" href="#zh/sync" data-tr="设备同步|Sync|デバイス同期">设备同步</a>
+</nav>
+<div class="rightside">
+<button id="theme" class="disc"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="rays" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></g><g class="blades" fill="currentColor"></g><path class="moon" fill="currentColor" d="M18 5a11 11 0 1 0 9 16A12 12 0 0 1 18 5m7 0 1.3 3.7L30 10l-3.7 1.2L25 15l-1.3-3.8L20 10l3.7-1.3Z"/></svg></button>
+<button id="language" class="disc" aria-label="语言 / Language / 言語" aria-expanded="false"><i data-icon="globe"></i><span>中文</span></button>
+<a class="github" aria-label="GitHub" href="https://github.com/Yindfeng/TagSprig">GitHub<i data-icon="external"></i></a>
+<a class="btn get" data-go="download" href="#zh/download"><span data-tr="获取应用|Get the app|アプリを入手">获取应用</span><i data-icon="download"></i></a>
+<button class="browse smallnav disc" aria-label="菜单 / Menu / 目次" aria-expanded="false"><i data-icon="menu"></i></button>
+</div>
+<div id="locales" class="flyout" hidden><a href="#zh" lang="zh-CN">简体中文</a><a href="#en" lang="en">English</a><a href="#ja" lang="ja">日本語</a></div>
+<div id="toc" class="flyout" hidden></div>
+</header>
+<main>
+<section id="voyage">
+<div class="sticky">
+<div id="light"></div>
+<div id="hero">
+<h1 aria-label="tagsprig">
+<svg viewBox="0 0 547 148" aria-hidden="true" class="wordmark" fill="none" stroke="currentColor" stroke-width="17">
+<path d="M24 20v64q0 24 27 17M2 41h48"/>
+<circle cx="96" cy="71" r="33"/><path d="M129 32v78"/>
+<g id="letter"><circle cx="182" cy="70" r="32"/><path d="M214 32v65c0 42-39 51-62 29"/></g>
+<g transform="translate(8 0)"><path d="M282 48c-13-22-52-15-46 5 5 16 53 11 49 35-3 20-40 24-54 3"/>
+<circle cx="337" cy="71" r="32"/><path d="M305 33v105M390 33v77M390 67q3-29 30-28M437 35v75"/>
+<use href="#letter" x="314"/>
+<g class="sprout" fill="var(--leaf)" stroke="none"><path d="M438 27Q432 5 461 4q-2 21-23 23M435 27q-19-1-21-18 22 0 21 18"/></g></g>
+</svg></h1>
+<p data-tr="让照片，回到生活里。|A place for the photos you live in.|写真を、暮らしのなかへ。">让照片，回到生活里。</p>
+</div>
+<a data-go="gallery" class="explore" href="#zh/gallery"><span data-tr="向下探索|Scroll to explore|スクロールで体験">向下探索</span><i data-icon="arrow"></i></a>
+<div id="browsePhone"></div>
+<div id="space"><canvas aria-hidden="true"></canvas></div>
+<div id="pickZone"></div>
+</div>
+</section>
+<section id="albums" class="scene"></section>
+<section id="search" class="scene"></section>
+<section id="journal" class="scene"></section>
+<div id="pairing"><div class="sticky">
+<section id="sync"></section>
+<section id="windows"><div class="kicker">07 / 07　Windows</div>
+<h2 data-tr="在大屏上慢慢看。|More room to look closer.|大きな画面で、じっくりと。">在大屏上慢慢看。</h2>
+<div id="desktop"></div></section></div></div>
+<section id="download" class="scene">
+<div class="finish"><img class="robin" src="showcase/bird.webp" width="70" height="70" alt=""></div>
+<h2 data-tr="下一张，留给你。|The next one is yours.|次の一枚は、あなたに。">下一张，留给你。</h2>
+<div id="platforms">
+<div><a class="btn" id="apk" href="https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk"><i data-icon="download"></i>Android™ APK · 1.1</a>
+<p id="apkinfo">Android 11+ · 83.7 MiB</p>
+<a class="under" id="release" href="https://github.com/Yindfeng/TagSprig/releases/tag/v1.1" data-tr="版本说明与校验|Release notes & verification|リリース情報と検証">版本说明与校验</a></div>
+<div><a class="soft" id="winzip" href="https://github.com/Yindfeng/TagSprig/releases/download/v1.1/tagsprig-Windows-v1.1-x64.zip"><i data-icon="download"></i>Windows ZIP · 1.1</a>
+<p>Windows 10 2004+ · x64 · 82.3 MiB</p>
+<a class="under" href="https://github.com/Yindfeng/TagSprig/blob/codex/quick-reference/docs/getting-started.md#在-windows-上试用" data-tr="完整解压，运行 TagSprig.exe|Extract all, then run TagSprig.exe|すべて展開して TagSprig.exe を起動">完整解压，运行 TagSprig.exe</a></div>
+</div>
+<p id="versionNote" data-tr="手机端下载 APK 后打开安装。升级到 1.1 将移除旧版悬浮修图和多色主题。|Open the APK on your phone to install. Upgrading to 1.1 removes floating editing and multicolor themes.|スマホで APK を開いてインストール。1.1 への更新で旧編集小窓と多色テーマがなくなります。">手机端下载 APK 后打开安装。升级到 1.1 将移除旧版悬浮修图和多色主题。</p>
+<a class="under" href="https://github.com/Yindfeng/TagSprig/blob/codex/quick-reference/docs/getting-started.md#在手机上试用" data-tr="Android 安装指南|Android installation (Chinese)|Android の導入方法（中国語）">Android 安装指南</a>
+</section>
+</main>
+<footer>
+<div class="footlinks">
+<a href="https://github.com/Yindfeng/TagSprig">GitHub</a>
+<a href="https://github.com/Yindfeng/TagSprig/blob/codex/quick-reference/docs/getting-started.md" data-tr="使用指南|Guide (Chinese)|ガイド（中国語）">使用指南</a>
+<a href="https://github.com/Yindfeng/TagSprig/releases" data-tr="版本记录|Releases|リリース">版本记录</a>
+<a href="https://github.com/Yindfeng/TagSprig/issues" data-tr="问题反馈|Feedback|フィードバック">问题反馈</a>
+<a href="https://github.com/Yindfeng/TagSprig/blob/codex/quick-reference/LICENSE" data-tr="开源许可|MIT License|ライセンス">开源许可</a>
+<a href="https://github.com/Yindfeng/TagSprig/blob/codex/quick-reference/docs/media/credits.md" data-tr="素材来源|Credits|クレジット">素材来源</a>
+<button id="privacy" data-tr="隐私说明|Privacy|プライバシー">隐私说明</button>
+<a href="#demo" id="archive"><i data-icon="play"></i><span data-tr="历史短片 · 旧功能|Archive · Retired features|旧機能の映像">历史短片 · 旧功能</span></a>
+</div>
+<div class="signature"><span>© Yindfeng · tagsprig</span><small lang="en">Android is a trademark of Google LLC.</small><a class="disc" href="#zh" data-go="home" aria-label="回到顶部 / Back to top / トップへ"><i data-icon="up"></i></a></div>
+</footer>
+<dialog id="reader"><button class="disc exit"><i data-icon="close"></i></button><button class="disc prev"><i data-icon="left"></i></button><figure><img draggable="false" alt=""><figcaption aria-live="polite"></figcaption></figure><button class="disc next"><i data-icon="right"></i></button></dialog>
+<dialog id="details"><button class="disc exit"><i data-icon="close"></i></button>
+<h2 data-tr="照片在哪里？|Where do photos go?|写真はどこへ？">照片在哪里？</h2>
+<p data-tr="网页只使用公开样片。挑片、搜索与传输均为演示，不会访问相册、相机或局域网。演示日记仅留在当前标签页会话中。|This demo uses public photos. It never accesses your camera, gallery or local network. Demo journal entries stay in this tab’s session.|デモは公開写真のみを使い、カメラ、アルバム、LAN にはアクセスしません。日記はこのタブのセッション内にだけ残ります。"></p>
+<p data-tr="客户端在本机识别。可选模型需要单独获取。配对并开启同步后，仅向指定电脑发送所选来源的新成片。日记不随照片传输。|The apps process photos locally. The optional model is obtained separately. After pairing and enabling sync, only new exports from your chosen source go to your computer. Journals stay on each device.|アプリは端末内で認識します。拡張モデルは別途取得します。ペアリングして同期を有効にすると、選んだ保存元の新しい写真のみが PC に届きます。日記は転送しません。"></p></dialog>
+<dialog id="film"><button class="disc exit"><i data-icon="close"></i></button><p data-tr="旧版短片 · 6627f13 · 重拍与悬浮修图已移除|Archive · 6627f13 · Retake and floating editing were removed|旧版映像 · 6627f13 · 再撮影と編集小窓は廃止"></p><video playsinline controls preload="none" poster="media/revisit.jpg"></video><div id="subtitles"></div></dialog>
 </body>
 </html>

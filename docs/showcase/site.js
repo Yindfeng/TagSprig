@@ -1,386 +1,227 @@
 'use strict';
-
-const find = selector => document.querySelector(selector);
-const all = selector => Array.from(document.querySelectorAll(selector));
-const stage = find('.stage');
-const dialog = find('.film');
-const video = dialog.querySelector('video');
-const closeButton = dialog.querySelector('button');
-const app = find('.app');
-const languages = all('nav a');
-const messages = all('[data-text]');
-const choices = all('.choices button');
-const menu = find('#languages');
-const locale = find('#locale');
-const translations = {
-  zh: {
-    ...Object.fromEntries(messages.map(node => [node.dataset.text, node.textContent])),
-    title: document.title, description: find('meta[name="description"]').content,
-    features: '试用功能', close: '关闭', expand: '展开整月', collapse: '收起为一周',
-    drag: '拖动参考图，或用方向键移动', week: '一 二 三 四 五 六 日', back: '回到今年',
-    photo: '照片', empty: '选一张照片贴在这天', pin: '贴上', unpin: '取下',
-    journalCopy: ['这一天，\n留一张。','点日期贴照片，下滑展开整月。'],
-    editCopy: ['换张照片，\n参考图留着。','拖动参考小窗，从队列选下一张照片。'],
-  },
-  ja: {
-    title: 'tagsprig · Android™ の写真整理アプリ', description: '写真を選び、カレンダーに貼って日記を書けます。',
-    get:'アプリを入手', preview:'Android 体験デモ', archive:'過去の映像 · 6627f13',
-    journal:'カレンダー', edit:'旧版の編集', stick:'写真を貼る', past:'過去のこの日',
-    expand:'月表示に戻す', collapse:'週表示にする',
-    reference:'参考写真', queue:'編集待ち', drag:'参考写真をドラッグ、または矢印キーで移動',
-    features:'機能を試す', close:'閉じる', week:'月 火 水 木 金 土 日', back:'今年に戻る',
-    photo:'写真', empty:'この日に写真を貼ってみよう', pin:'貼る', unpin:'外す',
-    journalCopy:['一日に、\n一枚を。','日付を選んで写真を貼ろう。下にスワイプすると月表示に戻ります。'],
-    editCopy:['次の一枚も、\nお手本と。','小窓を動かして、次に編集する写真を選んでみよう。'],
-    guide:'使い方（中国語）', license:'コードは MIT', credits:'クレジット', demo:'旧版（6627f13）· 再撮影機能は終了しました', fallback:'再生をやり直す',
-    version:'写真カレンダーと旧版の編集キューのデモです。1.1 では写真の選別、日記、PC 同期が使えます。',
-    build:'インストール方法（中国語）', requirements:'Android 11 以上に対応。1.1 では旧版の参考写真の小窓と編集キューを廃止しました。',
-    download:'Android™ 版を入手 · 1.1',
-  },
-  en: {
-    title:'tagsprig · Photo organizer for Android™', description:'Pick a photo, pin it to a date, and write a journal entry.',
-    get:'Get the app', preview:'Android interactive demo', archive:'Archive film · 6627f13',
-    journal:'Calendar', edit:'Legacy edit', stick:'Pin a photo', past:'On this day',
-    expand:'Show the full month', collapse:'Show one week',
-    reference:'Reference', queue:'Edit queue', drag:'Drag the reference photo or use the arrow keys',
-    features:'Try a feature', close:'Close', week:'M T W T F S S', back:'This year',
-    photo:'Photo', empty:'Pin a photo to this date', pin:'Pin', unpin:'Remove',
-    journalCopy:['One day.\nOne photo.','Pick a date and pin a photo. Swipe down on the week to see the full month.'],
-    editCopy:['Next shot.\nSame guide.','Drag the reference photo. Pick another shot from the queue.'],
-    guide:'Guide (Chinese)', license:'Code under MIT', credits:'Credits', demo:'Archive (6627f13) · Retake has been removed', fallback:'Retry playback',
-    version:'This demo shows the calendar and an earlier editing workflow. Version 1.1 includes culling, a journal, and PC sync.',
-    build:'Installation guide (Chinese)', requirements:'Requires Android 11 or later. Version 1.1 removes the floating reference and editing queue.',
-    download:'Get for Android™ · 1.1',
-  },
+(() => {
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
+const symbols={
+ arrow:'M3 12h18m-7-7 7 7-7 7',left:'m15 5-7 7 7 7',right:'m9 5 7 7-7 7',up:'M12 21V3m-7 7 7-7 7 7',down:'m6 9 6 6 6-6',
+ close:'M5 5l14 14M5 19 19 5',plus:'M4 12h16M12 4v16',minus:'M4 12h16',external:'M6 18 18 6M7 6h11v11',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ image:'M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M15 8h.2',
+ album:'M4 7h16v14H4zM7 3h10M4 19l6-6 4 4 2-2 4 4',
+ calendar:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h1m3 0h1',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
+ check:'M4 12l5 5L20 6',download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+ trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',reset:'M4 10a8 8 0 1 1 1 7M4 4v6h6',undo:'M4 10h10a6 6 0 0 1 6 6v3M9 5l-5 5 5 5',
+ sync:'M4 8a9 9 0 0 1 16 0m0-5v5h-5m5 8a9 9 0 0 1-16 0m0 5v-5h5',
+ monitor:'M2 4h20v13H2zM12 17v4m-5 0h10',phone:'M6 2h12v20H6zM11 19h2',
+ heart:'M12 21C0 13 1 7 5 5q4-2 7 2 3-4 7-2c4 2 5 8-7 16Z',
+ compare:'M3 5h18v14H3zM12 2v20M8 10l-2 2 2 2m8-4 2 2-2 2',
+ menu:'M3 8h18M3 16h18',globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
+ play:'M6 4v16l13-8z',aperture:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M3 8h10l6 10M7 20l6-12M10 2l6 10M5 17h12l4-8',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2'
 };
-
-let text = translations.zh;
-let language = 'zh';
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const narrow = matchMedia('(max-width:760px)');
-const backdrop = find('.paper');
-narrow.addEventListener('change', () => {
-  reference.style.removeProperty('left');
-  reference.style.removeProperty('top');
-});
-
-const urlFor = photo => 'showcase/' + photo + '.webp';
-const photos = ['day','garden','river','path'];
-const queue = ['garden','path','river'];
-let activePhoto = queue[0];
-function picture(name) {
-  const img = new Image();
-  img.src = urlFor(name);
-  img.alt = '';
-  return img;
-}
-function photoButtons(selector, names, choose) {
-  return names.map(name => {
-    const button = document.createElement('button');
-    button.append(picture(name));
-    button.onclick = () => choose(name);
-    find(selector).append(button);
-    return button;
-  });
-}
-const queueButtons = photoButtons('.queue', queue, photo => {
-  activePhoto = photo;
-  updateQueue();
-});
-function updateQueue() {
-  queueButtons.forEach((button,i) => {
-    button.setAttribute('aria-label', text.photo + ' ' + (i + 1));
-    button.setAttribute('aria-pressed', queue[i] === activePhoto);
-  });
-  if (stage.dataset.scene === 'edit') backdrop.src = urlFor(activePhoto);
-}
-
-// Local sample calendar. Dates refer to the same December shown in the film.
-const entries = {2:'path',4:'lake',7:'cherry',11:'river',16:'garden',21:'dawn',25:'day'};
-const previous = {2:'garden',4:'day',7:'path',11:'lake',16:'cherry',21:'river',25:'dawn'};
-let day = 25;
-let past = false;
-let compact = false;
-const period = find('.period');
-const fold = find('.fold');
-fold.onclick = () => { compact = !compact; calendar(); };
-
-// Only a vertical drag on the date grid changes views. Other touches scroll the page.
-let swipe;
-period.onpointerdown = e => {
-  if (!e.isPrimary || e.button !== 0) { swipe = null; return; }
-  swipe = {id:e.pointerId, x:e.clientX, y:e.clientY};
+const codes=['zh','en','ja'];
+const S=window.S={
+ lang:'zh',received:[],get motion(){return !matchMedia('(prefers-reduced-motion:reduce)').matches},
+ t:(...values)=>values[codes.indexOf(S.lang)]??values[0],
+ icon:(name,size=20)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${symbols[name]||symbols.image}"/></svg>`,
+ title:p=>S.t(...p.title),
+ image:(p,cls='')=>`<img class="${cls}" src="${p.src}" alt="${S.title(p)}" draggable="false" loading="lazy">`,
 };
-period.onpointermove = e => {
-  if (swipe?.id === e.pointerId && Math.abs(e.clientY - swipe.y) > 10) {
-    // Keep the drag when it leaves the grid, without activating the start date.
-    period.setPointerCapture(e.pointerId);
+const {t}=S;
+const labels={
+ home:['首页','Home','ホーム'],gallery:['照片浏览','Photo library','写真一覧'],pick:['挑片','Culling','写真選び'],albums:['智能相册','Smart albums','スマートアルバム'],search:['智能查找','Find a photo','スマート検索'],journal:['照片日历','Photo journal','写真日記'],sync:['设备同步','Sync','デバイス同期'],windows:['Windows','Windows','Windows'],download:['获取应用','Get the app','アプリを入手']
+};
+const header=$('#head'),theme=$('#theme');
+all('[data-icon]').forEach(i=>i.innerHTML=S.icon(i.dataset.icon));
+for(let i=0;i<8;i++){
+  $('.rays').insertAdjacentHTML('beforeend','<path d="M16 1v3" transform="rotate('+i*45+' 16 16)"/>');
+  $('.blades').insertAdjacentHTML('beforeend','<path d="M16 6.8A9.2 9.2 0 0 1 22 9L17 14.3 12.6 13Z" transform="rotate('+i*45+' 16 16)"/>');
+}
+let iris;
+function labelTheme(){
+  const dark=document.documentElement.classList.contains('dark');
+  theme.setAttribute('aria-label',dark?t('切换浅色','Light mode','ライトモード'):t('切换深色','Dark mode','ダークモード'));
+  $('meta[name=theme-color]').content=dark?'#191e1b':'#f8f7f1';
+}
+S.theme=theme.onclick=()=>{
+  const toggle=()=>{
+    document.documentElement.classList.toggle('dark');
+    labelTheme();window.dispatchEvent(new Event('sprigtheme'));
+  };
+  iris?.skipTransition();
+  if(!S.motion)return toggle();
+  theme.classList.add('switching');
+  if(document.startViewTransition){
+    const r=theme.getBoundingClientRect();
+    iris=document.startViewTransition(toggle);
+    iris.ready.then(()=>document.documentElement.animate({clipPath:['circle(0 at '+r.x+'px '+r.y+'px)','circle(150vmax at '+r.x+'px '+r.y+'px)']},{duration:650,easing:'cubic-bezier(.3,.6,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+  }else toggle();
+};
+theme.addEventListener('animationend',()=>theme.classList.remove('switching'));
+const reader=$('#reader'),photo=reader.querySelector('img'),caption=reader.querySelector('figcaption');
+let list=[],current=0,zoom=1,dx=0,dy=0,drag,lastTap=-1000;
+const media=$('#film video');
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)media.pause();
+});
+function paint(){
+  photo.style.transform='translate('+dx+'px,'+dy+'px) scale('+zoom+')';
+  photo.style.cursor=zoom===1?'zoom-in':'grab';
+}
+function show(n,source){
+  const backwards=n<current;
+  current=(n+list.length)%list.length;
+  const p=list[current];
+  zoom=1;dx=dy=0;paint();
+  photo.alt=S.title(p);photo.src=p.full||p.src;
+  caption.textContent=S.title(p)+'　·　'+(current+1)+' / '+list.length;
+  if(!S.motion)return;
+  photo.getAnimations().forEach(a=>a.cancel());
+  const r=source?.isConnected?source.getBoundingClientRect():null;
+  const from=r?`translate(${r.x+r.width/2-innerWidth/2}px,${r.y+r.height/2-innerHeight/2}px) scale(.25) rotateY(18deg) rotate(-6deg)`:'translateX('+(backwards?-10:10)+'%) scale(.93)';
+  photo.animate([{transform:from,opacity:.4},{transform:'none',opacity:1}],{duration:r?490:270,easing:'cubic-bezier(.16,.78,.21,1)'});
+}
+S.open=(p,items=photos,el)=>{
+  list=items.includes(p)?items:[p];
+  if(!reader.open)reader.showModal();
+  show(list.indexOf(p),el||document.activeElement.closest('button'));
+};
+reader.querySelector('.prev').onclick=()=>show(current-1);
+reader.querySelector('.next').onclick=()=>show(current+1);
+reader.onkeydown=e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight')show(current+(e.key==='ArrowLeft'?-1:1));
+  if(e.key==='+'||e.key==='-'){zoom=e.key==='+'?2:1;dx=dy=0;paint();}
+};
+photo.onpointerdown=e=>{
+  if(!e.isPrimary)return;
+  photo.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,dx,dy};
+};
+photo.onpointermove=e=>{
+  if(!drag||!e.isPrimary)return;
+  dx=drag.dx+e.clientX-drag.x;dy=zoom===1?0:drag.dy+e.clientY-drag.y;
+  if(zoom>1){
+    dx=Math.max(-photo.width/2,Math.min(photo.width/2,dx));
+    dy=Math.max(-photo.height/2,Math.min(photo.height/2,dy));
   }
+  paint();
 };
-period.onpointercancel = () => { swipe = null; };
-period.onpointerup = e => {
-  if (swipe?.id !== e.pointerId) return;
-  const dy = e.clientY - swipe.y;
-  const dx = e.clientX - swipe.x;
-  swipe = null;
-  if (Math.abs(dy) < 24 || Math.abs(dy) < Math.abs(dx) * 1.4) return;
-  if ((compact && dy > 0) || (!compact && dy < 0)) fold.click();
-};
-
-const dates = Array.from({length:31}, (_,i) => {
-  const button = document.createElement('button');
-  button.onclick = () => { day = i+1; compact = true; past = false; calendar(); };
-  find('.dates').append(button);
-  return button;
-});
-const stickers = photoButtons('.stickers', photos, photo => {
-  if (entries[day] === photo) delete entries[day];
-  else entries[day] = photo;
-  past = false;
-  calendar();
-});
-find('.past').onclick = () => { past = !past; calendar(); };
-function calendar() {
-  const date = (d, options) => new Date(2026,11,d).toLocaleDateString(document.documentElement.lang, options);
-  const selected = (past ? previous : entries)[day];
-  find('.month strong').textContent = date(day,{year:'numeric',month:'long'});
-  find('.past').textContent = past ? text.back : text.past;
-  find('.past').hidden = !previous[day];
-  find('.memory img').hidden = !selected;
-  if (selected) find('.memory img').src = urlFor(selected);
-  find('.memory span').textContent = selected ?
-    new Date(past ? 2025 : 2026,11,day).toLocaleDateString(document.documentElement.lang,{dateStyle:'long'}) : text.empty;
-  find('.week').replaceChildren(...text.week.split(' ').map(label => {
-    const span = document.createElement('span');
-    span.textContent = label;
-    return span;
-  }));
-  find('.calendar').classList.toggle('compact', compact);
-  fold.setAttribute('aria-expanded', !compact);
-  fold.setAttribute('aria-label', compact ? text.expand : text.collapse);
-  // This example month starts on Tuesday. Keep the selected date in its weekday column.
-  dates.forEach((button,i) => {
-    const n = i+1;
-    button.hidden = compact && Math.floor(n/7) !== Math.floor(day/7);
-    button.setAttribute('aria-pressed', day === n);
-    button.setAttribute('aria-label', date(n,{month:'short', day:'numeric'}) + (entries[n] ? ' · ' + text.photo : ''));
-    const number = document.createElement('span');
-    number.textContent = n;
-    button.replaceChildren(number);
-    if (entries[n]) button.prepend(picture(entries[n]));
-  });
-  stickers.forEach((button,i) => {
-    const pinned = photos[i] === entries[day];
-    button.setAttribute('aria-pressed', pinned);
-    button.setAttribute('aria-label', (pinned ? text.unpin : text.pin) + ' ' + (i+1));
-  });
-  if (stage.dataset.scene === 'journal') backdrop.src = urlFor(selected || 'path');
-}
-
-const reference = find('.reference');
-let drag;
-function moveReference(x,y) {
-  const top = find('header').offsetHeight;
-  const bottom = find('.queue').getBoundingClientRect().top - stage.getBoundingClientRect().top;
-  const left = Math.max(6, Math.min(x,stage.clientWidth - reference.offsetWidth - 6));
-  const yPos = Math.max(top, Math.min(y,bottom - reference.offsetHeight - 10));
-  reference.style.left = left / stage.clientWidth * 100 + '%';
-  reference.style.top = yPos / stage.clientHeight * 100 + '%';
-}
-reference.onpointerdown = e => {
-  drag = {x:e.clientX-reference.offsetLeft, y:e.clientY-reference.offsetTop};
-  reference.setPointerCapture(e.pointerId);
-};
-reference.onpointermove = e => {
-  if (drag) moveReference(e.clientX-drag.x,e.clientY-drag.y);
-};
-reference.onlostpointercapture = () => { drag = null; };
-reference.onkeydown = e => {
-  const delta = {ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]}[e.key];
-  if (!delta) return;
-  e.preventDefault();
-  moveReference(reference.offsetLeft+delta[0],reference.offsetTop+delta[1]);
-};
-window.addEventListener('resize', () => {
-  if (stage.dataset.scene === 'edit') moveReference(reference.offsetLeft,reference.offsetTop);
-});
-
-const panels = {journal:'.calendar',edit:'.studio'};
-function renderScene(name) {
-  stage.dataset.scene = name;
-  for (const [scene,selector] of Object.entries(panels)) find(selector).hidden = scene !== name;
-  choices.forEach(button => button.setAttribute('aria-pressed', button.dataset.scene === name));
-  const [heading,summary] = text[name+'Copy'];
-  find('h1').textContent = heading;
-  find('.summary').textContent = summary;
-  if (name === 'edit') {
-    updateQueue();
-    moveReference(reference.offsetLeft,reference.offsetTop);
+photo.onpointerup=e=>{
+  if(!drag||!e.isPrimary)return;
+  const distance=e.clientX-drag.x;
+  if(zoom===1&&Math.abs(distance)>44)show(current-Math.sign(distance));
+  else if(Math.abs(distance)<8&&Math.abs(e.clientY-drag.y)<8){
+    if(performance.now()-lastTap<320){zoom=zoom===1?2:1;dx=dy=0;paint();lastTap=0}
+    else lastTap=performance.now();
   }
-  if (name === 'journal') calendar();
-  find('.brand').href = '#' + language;
+  drag=null;if(zoom===1){dx=0;paint()}
+};
+photo.onpointercancel=()=>{drag=null;dx=dy=0;paint()};
+$('#privacy').onclick=()=>$('#details').showModal();
+for(const d of all('dialog')){
+  const exit=d.querySelector('.exit');
+  if(!exit)continue;
+  exit.onclick=()=>d.close();
+  d.addEventListener('click',e=>{if(e.target===d)d.close()});
 }
-function switchScene(name) {
-  const previousScene = stage.dataset.scene;
-  renderScene(name);
-  if (!reduceMotion.matches && previousScene !== name) {
-    for (const el of [find('.intro'),find(panels[name])]) {
-      const offset = el.matches('.intro') ? 'translateY(12px)' : 'none';
-      el.animate([{opacity:0, transform:offset},{opacity:1,transform:'none'}],{duration:360,easing:'ease-out'});
+const film=$('#film'),video=$('#film video');
+function movie(time){
+  if(!film.open)film.showModal();
+  if(!video.src){
+    video.src='media/TagSprig-revisit.mp4';
+    video.preload='auto';
+    if(window.VTTCue&&typeof captions!=='undefined')for(const [i,lang] of codes.entries()){
+      const track=video.addTextTrack('subtitles',['中文','English','日本語'][i],lang);
+      captions.forEach(c=>track.addCue(new VTTCue(c[0],c[1]-.01,c[[2,4,3][i]])));
     }
   }
-  history.replaceState(null,'',pageHash());
+  Array.from(video.textTracks).forEach((track,i)=>track.mode=codes[i]===S.lang&&i!==0?'showing':'disabled');
+  video.currentTime=Number.isFinite(time)?Math.min(39,Math.max(0,time)):0;
+  video.play().catch(()=>{});
 }
-function pageHash() {
-  return '#' + language + '/' + stage.dataset.scene;
-}
-choices.forEach(button => button.onclick = () => switchScene(button.dataset.scene));
-function toggleMenu(open) {
-  menu.hidden = !open;
-  locale.setAttribute('aria-expanded',open);
-}
-locale.onclick = () => toggleMenu(menu.hidden);
-document.addEventListener('click', e => { if (!e.target.closest('.language')) toggleMenu(false); });
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !menu.hidden) { toggleMenu(false); locale.focus(); }
-});
-languages.forEach(link => link.onclick = e => {
-  e.preventDefault();
-  toggleMenu(false);
-  language = link.hash.slice(1);
-  history.replaceState(null,'',pageHash());
-  localize();
-  locale.focus({preventScroll:true});
-});
-find('.get').onclick = () => app.showModal();
-app.querySelector('button').onclick = () => app.close();
-app.onclick = e => { if (e.target === app && !app.matches(':hover')) app.close(); };
-// In-memory cues also work when the page is opened directly from disk.
-function createTracks() {
-  if (typeof captions === 'undefined' || !video.addTextTrack || !window.VTTCue) return [];
-  return languages.map((link, i) => {
-    const track = video.addTextTrack('subtitles', link.textContent, link.lang);
-    for (const row of captions) {
-      // Leave a frame between captions so seeking to a chapter never shows two.
-      track.addCue(new VTTCue(row[0], row[1] - 1 / 30, row[i + 2]));
-    }
-    return track;
-  });
-}
-const tracks = createTracks();
-const subtitle = dialog.querySelector('.subtitle');
-
-// Leave the on-screen slider unobstructed. Fullscreen uses the native captions.
-function showCaption() {
-  const track = tracks.find(item => item.mode === 'hidden');
-  subtitle.hidden = !track;
-  subtitle.textContent = track?.activeCues?.[0]?.text ?? '';
-}
-function syncSubtitles() {
-  const fullscreen = document.fullscreenElement === video || video.webkitDisplayingFullscreen;
-  tracks.forEach((track, i) => {
-    const active = i !== 0 && languages[i].lang === document.documentElement.lang;
-    track.mode = active ? (fullscreen ? 'showing' : 'hidden') : 'disabled';
-  });
-  showCaption();
-}
-tracks.forEach(track => track.addEventListener('cuechange', showCaption));
-document.addEventListener('fullscreenchange', syncSubtitles);
-video.addEventListener('webkitbeginfullscreen', syncSubtitles);
-video.addEventListener('webkitendfullscreen', syncSubtitles);
-
-function localize() {
-  const [page, arg, chapter] = location.hash.slice(1).split('/');
-  const selected = languages.find(link => link.hash === '#' + (page === 'demo' ? arg : page)) || languages[0];
-  language = selected.hash.slice(1);
-  text = translations[language];
-  document.documentElement.lang = selected.lang;
-  document.title = text.title;
-  find('meta[name="description"]').content = text.description;
-  messages.forEach(node => { node.textContent = text[node.dataset.text]; });
-  all('[data-label]').forEach(node => node.setAttribute('aria-label', text[node.dataset.label]));
-  locale.querySelector('span').textContent = selected.textContent;
-  languages.forEach(link => {
-    if (link === selected) link.setAttribute('aria-current','true');
-    else link.removeAttribute('aria-current');
-  });
-  all('[data-start]').forEach(link => {
-    const start = link.dataset.start;
-    link.hash = start === '0' && language === 'zh' ? 'demo' : 'demo/' + language + '/' + start;
-  });
-  syncSubtitles();
-  if (page === 'demo') {
-    renderScene(stage.dataset.scene);
-    // Original chapter links remain valid for the archived cut.
-    openPlayer([9,14,18,23,28].includes(Number(chapter)) ? Number(chapter) : 0);
-  } else {
-    if (dialog.open) dialog.close();
-    renderScene(Object.hasOwn(panels,arg) ? arg : 'journal');
+film.onclose=()=>{video.pause();if(location.hash.startsWith('#demo'))history.replaceState(null,'',hash('download'))};
+function menus(id=''){
+  for(const [name,trigger] of [['toc','.browse'],['locales','#language']]){
+    const menu=$('#'+name);
+    menu.hidden=name!==id||!menu.hidden;
+    all(trigger).forEach(button=>button.setAttribute('aria-expanded',String(!menu.hidden)));
   }
 }
-
-const chapters = all('.chapters a');
-video.addEventListener('timeupdate', () => {
-  const current = chapters.filter(link => video.currentTime >= Number(link.dataset.start)-.5).pop();
-  for (const link of chapters) {
-    if (link === current && (video.currentTime < 18 || video.currentTime >= 27.5 && video.currentTime < 35)) link.setAttribute('aria-current','true');
-    else link.removeAttribute('aria-current');
-  }
-});
-
-const retry = dialog.querySelector('.fallback');
-
-async function openPlayer(start) {
-  retry.hidden = true;
-  if (!dialog.open) dialog.showModal();
-  if (!video.src) {
-    video.poster = 'media/revisit.jpg?v=6';
-    video.preload = 'auto';
-    video.src = 'media/TagSprig-revisit.mp4?v=6';
-  }
-  video.currentTime = start;
-  try {
-    await video.play();
-  } catch (error) {
-    if (error.name === 'AbortError' || !dialog.open) return;
-    // A link from another site may not carry a gesture for playback with sound.
-    if (error.name === 'NotAllowedError' && !video.muted) {
-      video.muted = true;
-      try {
-        await video.play();
-      } catch {
-        // The native play button remains available if autoplay is disabled.
-      }
-    } else {
-      retry.hidden = false;
-    }
-  }
+all('.browse').forEach(el=>el.onclick=()=>menus('toc'));
+$('#language').onclick=()=>menus('locales');
+document.addEventListener('click',e=>{if(!e.target.closest('#language,.browse'))menus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menus()});
+let last=0;
+function bar(){
+  header.classList.toggle('scrolled',scrollY>20);
+  if(Math.abs(scrollY-last)<5)return;
+  header.classList.toggle('fold',scrollY>innerHeight*.55&&scrollY>last);
+  last=scrollY;
 }
-
-document.querySelectorAll('[data-start]').forEach(link => {
-  link.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    // Preserve the click gesture for playback, and make the URL shareable.
-    history[dialog.open ? 'replaceState' : 'pushState'](null, '', link.hash);
-    openPlayer(Number(link.dataset.start));
-  });
+window.addEventListener('scroll',bar,{passive:true});
+window.addEventListener('pointermove',e=>{if(e.clientY<60)header.classList.remove('fold')},{passive:true});
+function hash(id){return '#'+S.lang+(id==='home'?'':'/'+id)}
+function translate(lang){
+  S.lang=lang;
+  document.documentElement.lang=lang==='zh'?'zh-CN':lang;
+  document.title='tagsprig · '+t('让照片，回到生活里。','A place for your photos','写真を、暮らしのなかへ。');
+  $('#language span').textContent=t('中文','EN','日本語');
+  $('#toc').innerHTML=Object.entries(labels).map(([id,label])=>'<a data-go="'+id+'" href="'+hash(id)+'">'+t(...label)+'</a>').join('');
+  $('#archive').href='#demo/'+lang+'/0';
+  all('a[data-go]').forEach(a=>a.href=hash(a.dataset.go));
+  all('#locales a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+lang));
+  all('[data-tr]').forEach(e=>e.textContent=t(...e.dataset.tr.split('|')));
+  all('.exit').forEach(e=>e.setAttribute('aria-label',t('关闭','Close','閉じる')));
+  $('.prev').setAttribute('aria-label',t('上一张','Previous','前へ'));
+  $('.next').setAttribute('aria-label',t('下一张','Next','次へ'));
+  labelTheme();
+  reader.setAttribute('aria-label',t('大图查看','Photo viewer','写真表示'));
+  film.setAttribute('aria-label',t('历史短片','Archive film','旧版映像'));
+  $('#details').setAttribute('aria-label',t('隐私说明','Privacy','プライバシー'));
+  window.dispatchEvent(new Event('spriglang'));
+}
+const topOf=id=>document.getElementById(id).getBoundingClientRect().top+scrollY;
+function anchors(){
+  const vh=$('.sticky').offsetHeight;
+  return {home:0,gallery:vh,pick:2*vh,albums:topOf('albums'),search:topOf('search'),journal:topOf('journal'),sync:topOf('pairing'),windows:topOf('pairing')+$('#pairing').offsetHeight-$('#pairing .sticky').offsetHeight,download:topOf('download')};
+}
+function locate(){
+  const map=anchors(),id=Object.keys(map).reverse().find(k=>map[k]<=scrollY+innerHeight*.32)||'home';
+  return {id,delta:scrollY-map[id]};
+}
+S.go=(id,push=true)=>{
+  const pos=anchors()[id]||0;
+  if(push&&hash(id)!==location.hash)history.pushState(null,'',hash(id));
+  scrollTo({top:pos,behavior:push&&S.motion?'smooth':'instant'});
+};
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[data-go]');
+  if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();S.go(a.dataset.go);
 });
-video.addEventListener('error', () => { retry.hidden = false; });
-retry.addEventListener('click', () => {
-  video.load();
-  localize();
+all('#locales a').forEach(link=>link.onclick=e=>{
+  e.preventDefault();const {id,delta}=locate();
+  translate(link.hash.slice(1));history.replaceState(null,'',hash(id));
+  scrollTo(0,anchors()[id]+delta);$('#language').focus({preventScroll:true});
 });
-closeButton.addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', event => {
-  if (event.target === dialog) dialog.close();
-});
-dialog.addEventListener('close', () => {
-  video.pause();
-  if (location.hash.startsWith('#demo')) {
-    history.replaceState(null, '', pageHash());
-  }
-});
-
-localize();
-window.addEventListener('hashchange', localize);
+function route(){
+  const [page,arg,chapter]=location.hash.slice(1).split('/');
+  const lang=page==='demo'?arg:page;
+  if(film.open&&page!=='demo')film.close();
+  if(codes.includes(lang)&&lang!==S.lang)translate(lang);
+  if(page==='demo'){movie(Number(chapter));return}
+  if(['edit','compare','overlay'].includes(arg)){movie(arg==='edit'?28:arg==='compare'?23:18);return}
+  S.go(Object.hasOwn(labels,arg)?arg:'home',false);
+}
+const lang=location.hash.slice(1).split('/')[0];
+translate(codes.includes(lang)?lang:'zh');
+window.addEventListener('hashchange',route);
+document.addEventListener('DOMContentLoaded',()=>{if(location.hash)route();bar()});
+document.addEventListener('error',e=>{
+  const img=e.target;
+  if(!(img instanceof HTMLImageElement)||img.dataset.retry)return;
+  img.dataset.retry='true';
+  const item=photos.find(p=>img.src.endsWith(p.src)||img.src.endsWith(p.full));
+  img.src=item?(img.src.endsWith(item.src)?item.full:item.src):'showcase/day.webp';
+},true);
+})();

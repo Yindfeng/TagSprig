@@ -28,6 +28,15 @@
   </picture>
 </a>
 
+<details>
+<summary>Try the features online</summary>
+
+The demo uses public photos and preset matches. It does not access your library.
+
+[Pick photos](https://yindfeng.github.io/TagSprig/#en/pick) · [Create an album](https://yindfeng.github.io/TagSprig/#en/albums) · [Find photos](https://yindfeng.github.io/TagSprig/#en/search) · [Keep a journal](https://yindfeng.github.io/TagSprig/#en/journal) · [Catch up after reconnecting](https://yindfeng.github.io/TagSprig/#en/sync)
+
+</details>
+
 ## Choose your device
 
 Each app works on its own. Get both to send new photos from your phone to your PC. The apps currently use Chinese labels.

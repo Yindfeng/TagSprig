@@ -136,6 +136,15 @@ Android 1.1 提供此功能。Windows 桌面版没有挑片入口。
 
 **荣耀 Magic8 Pro Air 真机验证**。Android 17 与 Windows 桌面版在同一 Wi-Fi 上完成测试。用公开样片在醒图 16.6.0 调整亮度，导出至系统相机目录。选择样片来源后，tagsprig 在后台将下一张新图自动发到电脑，约 9 秒后收到，SHA-256 一致。同目录中由其他来源写入的对照图片没有发送。再选独立测试目录中的另一来源，用不同命名的新图验证接收，校验一致。时间为本机观察值，系统后台限制可能延迟传输。其他编辑器的导出路径、来源标记和覆盖行为需分别确认。
 
+## 在线体验
+
+打开[摄影空间](https://yindfeng.github.io/TagSprig/)，点照片看大图，左右滑动换图，双击放大，按 Esc 返回。向下滚动让照片进入手机，也可以从「体验」直接选章节。右上角可切换外观与语言。
+
+- [浏览与挑片](https://yindfeng.github.io/TagSprig/#zh/gallery)　改变网格密度后进入下一屏。左滑保留，右滑待删，也可点按钮或用左右方向键。Z 撤销。待删只是演示标记。
+- [智能相册](https://yindfeng.github.io/TagSprig/#zh/albums)　输入名称，组合条件后保存。可到 [Windows 演示](https://yindfeng.github.io/TagSprig/#zh/windows)查看相同规则。[智能查找](https://yindfeng.github.io/TagSprig/#zh/search)使用预设的样片标签与相似度，不在浏览器里运行模型。
+- [照片日历](https://yindfeng.github.io/TagSprig/#zh/journal)　选一天再点照片，或把照片拖到日期上。4 月 12 日可以回看去年。演示日记只保留在当前浏览器标签页会话内，手机与电脑演示的日记各自独立。
+- [成片同步](https://yindfeng.github.io/TagSprig/#zh/sync)　选择来源并确认配对，模拟离线，新增成片后恢复连接。网页只演示队列变化，不连接设备。原有重拍和悬浮修图链接指向[历史短片](https://yindfeng.github.io/TagSprig/#demo)。
+
 ## 1.1 外观与验证范围
 
 点右上角光圈切换浅色和深色。动效跟随系统的动画许可。Android 从照片页「⋯」进入关于应用，Windows 点光圈旁的信息图标。系统负责权限、选文件、外部查看与邮件发送。
@@ -185,6 +194,10 @@ $crt = Join-Path $env:VCToolsRedistDir 'x64\Microsoft.VC143.CRT'
 ```
 
 输出为独立的 Windows ZIP 和包内清单。发布前复核清单与归档内容，完整解压到新目录启动，并核对版本、许可和 SHA-256。正式 APK 单独签名上传，安装包均不进入 Git。
+
+## 预览官网
+
+要在本机预览，直接打开 `docs/index.html` 可用轻量版。完整 WebGL 体验可在仓库根目录运行 `python -m http.server 8000 --bind 127.0.0.1 --directory docs`，访问 `http://127.0.0.1:8000/`。官网使用相对路径，无需打包。
 
 ## 在 Windows 上继续开发
 

@@ -28,6 +28,15 @@
   </picture>
 </a>
 
+<details>
+<summary>打开网页试试这几个操作</summary>
+
+网页使用公开样片和预设的匹配结果，不会读取你的设备相册。
+
+[挑片](https://yindfeng.github.io/TagSprig/#zh/pick) · [建智能相册](https://yindfeng.github.io/TagSprig/#zh/albums) · [找照片](https://yindfeng.github.io/TagSprig/#zh/search) · [写日记](https://yindfeng.github.io/TagSprig/#zh/journal) · [离线补传](https://yindfeng.github.io/TagSprig/#zh/sync)
+
+</details>
+
 ## 选择你的设备
 
 只装一端也能用。需要把手机照片传到电脑时，再分别下载两端。
