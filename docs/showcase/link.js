@@ -16,8 +16,7 @@ function setup(){
   <div id="sync-controls">
   <select aria-label="${t('成片来源','Source','保存元')}">${srcs().map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select>
   <button class="btn send"></button><button class="soft unplug"></button>
-  <button class="disc restart" aria-label="${t('重来','Reset','リセット')}">${icon('reset')}</button></div>
-  <p id="conditions">${t('两端在同一局域网主动配对，只发送选定来源的新成片。离线时请保留文件，重连后补传。日记留在本机，手机删除照片不影响电脑副本。','Pair on the same LAN. Only new exports from the selected source are sent. Keep files while offline for catch-up. Journals stay local. Deleting a phone photo leaves the PC copy intact.','同じ LAN でペアリングし、指定した保存元の新しい写真だけを送信。オフライン中は元の写真を残してください。再接続後に転送します。日記は端末内に残り、スマホで削除しても PC の写真は残ります。')}</p>`;
+  <button class="disc restart" aria-label="${t('重来','Reset','リセット')}">${icon('reset')}</button></div>`;
   const select=$('#sync-controls select');select.value=source;
   select.onchange=()=>{source=+select.value;update()};
   $('.send').onclick=()=>{
@@ -47,10 +46,10 @@ function update(){
   const shots=[...['day','cherry','dawn','path','meadow','street','forest'].map(sample),...S.received].slice(-8);
   $('.wall').innerHTML=shots.map(p=>S.image(p)).join('')+(shots.length===7?'<span>'+icon('download')+'</span>':'');
   $('.setup').classList.toggle('connected',paired&&!offline&&busy);
-  $('#flow').textContent=!paired?t('选择来源，在电脑上确认配对。','Choose a source and confirm on the PC.','保存元を選び、PC で接続を承認。'):
+  $('#flow').textContent=!paired?t('未配对','Not paired','未接続'):
     offline?t('离线 · 待补传 '+n+' 张','Offline · '+n+' queued','オフライン・'+n+' 枚待機中'):
     busy?t('正在传输…','Sending…','転送中…'):n?t('已保存新成片','New export saved','新しい写真を保存しました'):
-    m?t('电脑已接收 '+m+' 张',m+' received on Windows','PC で '+m+' 枚受信'):t('已配对 · 试着保存一张成片','Paired · Try saving an export','接続済み・写真を保存してみよう');
+    m?t('电脑已接收 '+m+' 张',m+' received on Windows','PC で '+m+' 枚受信'):t('已配对','Paired','接続済み');
   $('.send').disabled=busy||n>=4&&offline;
   $('.send').textContent=!paired?t('确认配对','Confirm pairing','ペアリング'):n&&!offline?t('传输','Send','転送'):t('模拟新增照片','Save a new export','写真を追加');
   $('.unplug').disabled=!paired;$('.unplug').textContent=offline?t('恢复连接','Reconnect','再接続'):t('模拟离线','Go offline','オフライン');

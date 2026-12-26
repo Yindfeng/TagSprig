@@ -24,9 +24,8 @@ linear-gradient(124deg,#e5e7d9 1%,#faf8f2 24%,#eeeddf 65%,#e6e5d6)}
 .explore:hover i{transform:translateY(6px) rotate(90deg);background:var(--soft)}
 #browsePhone,#pickZone{display:flex;align-items:center;justify-content:space-evenly;gap:6vw;padding:var(--nav) 6vw 4vh;perspective:1250px}
 #browsePhone .description{width:39%;max-width:740px}
-.description p{font-size:clamp(16px,1.28vw,24px);line-height:1.8;color:var(--muted);text-wrap:balance;margin:25px 0}
 .densities,.pick-actions,.deck-tools,.phone-header,.phone-tabs,.statbar{display:flex;align-items:center;justify-content:space-between}
-.densities{justify-content:start;gap:5px}
+.densities{justify-content:start;gap:5px;margin-top:24px}
 .densities button{border-radius:50%;width:42px;height:42px;font-variant-numeric:tabular-nums}
 .densities button:is(:hover,[aria-pressed=true]){background:var(--soft);color:var(--green)}
 .densities [aria-pressed=true]{font-weight:bold;box-shadow:inset 0 -3px var(--leaf)}
@@ -82,9 +81,8 @@ linear-gradient(124deg,#e5e7d9 1%,#faf8f2 24%,#eeeddf 65%,#e6e5d6)}
 #browsePhone{flex-direction:column;padding:64px 10px 10px;justify-content:center;gap:14px}
 #browsePhone .description{width:100%;text-align:center}
 #browsePhone h2,#pickZone h2{font-size:clamp(25px,6.4vw,36px)}
-.description p{font-size:14px;line-height:1.55;margin:8px auto}
 .description .kicker{margin-bottom:6px}
-.densities{justify-content:center;gap:4px}
+.densities{justify-content:center;gap:4px;margin-top:14px}
 .densities button{width:35px;height:35px;font-size:14px}
 #browsePhone .phone{width:min(66vw,30svh);min-width:190px}
 .deck{width:min(81vw,60vh);aspect-ratio:1.02}
@@ -96,8 +94,8 @@ linear-gradient(124deg,#e5e7d9 1%,#faf8f2 24%,#eeeddf 65%,#e6e5d6)}
 @media(prefers-reduced-motion:reduce){#space button{will-change:auto}}
 .phone{height:auto;min-height:0;flex-shrink:0}
 .phone .glass{position:absolute;inset:4px;height:auto}
-@media(max-width:760px){.description p{max-width:30em}#browsePhone .phone{min-width:0;width:min(64vw,29svh,calc((100svh - 265px)*.48));min-width:172px}}
-@media(max-width:760px) and (max-height:710px){.description p{font-size:13px}.description .kicker{margin-bottom:3px}}
+@media(max-width:760px){#browsePhone .phone{min-width:0;width:min(64vw,29svh,calc((100svh - 265px)*.48));min-width:172px}}
+@media(max-width:760px) and (max-height:710px){.description .kicker{margin-bottom:3px}}
 
 .phone .library{min-height:0}
 

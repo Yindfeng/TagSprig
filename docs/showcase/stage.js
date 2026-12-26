@@ -26,7 +26,6 @@ function gallery(){
   const label=t('每行照片数','Columns','列数');
   phone.innerHTML=`<div class="description"><div class="kicker">01 / 07　${t('照片浏览','Library','写真一覧')}</div>
     <h2>${t('拉近一点看。','A closer look.','もっと近くで。')}</h2>
-    <p>${t('滑动相册，点开一张。两指缩放，或选每行想看的张数。','Scroll the library and open a photo. Pinch or choose how many fit in a row.','スクロールして、気になる一枚を開こう。ピンチか数字で列数を変更。')}</p>
     <div class="densities" role="group" aria-label="${label}">${icon('grid')}${[2,3,5,8,12].map(n=>'<button aria-pressed="'+(n===cols)+'" aria-label="'+label+' '+n+'">'+n+'</button>').join('')}</div></div>
     <div class="device phone">${S.shell()}<div class="glass">${S.stat()}
     <div class="phone-header"><strong>${t('照片','Photos','写真')}</strong><span>${library.length}</span>

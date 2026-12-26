@@ -30,7 +30,6 @@
 
     write: () => t('写日记','Write a note','日記を書く'),
     remove: () => t('取下照片','Remove photo','写真を外す'),
-    saved: () => t('仅保留在本次浏览中','Only for this session','このタブを閉じるまで保存'),
     done: () => t('完成','Done','完了'),
     past: () => t('往年今天','On this day','過去のこの日'),
     pin: () => t('贴照片','Pin a photo','写真を貼る'),
@@ -106,7 +105,7 @@
       </div>
       <div class="bk-text">
         ${b.writing ? `<textarea class="bk-note" spellcheck="false" autocomplete="off" autocorrect="off" maxlength="160" rows="3" placeholder="${labels.write()}" aria-label="${labels.write()}">${esc(note)}</textarea>
-          <div><small>${labels.saved()}</small>${btn('done',ico('check',15)+labels.done())}</div>` :
+          <div>${btn('done',ico('check',15)+labels.done())}</div>` :
           `${note ? '<p>'+esc(note)+'</p>' : ''}${btn('write',pencil+labels.write())}`}
       </div>`;
   }
@@ -120,7 +119,7 @@
         <div class="bk-cover">
           <div class="bk-left">${detail(book)}</div>
           <div class="bk-right">${tiles(book)}
-            <div class="bk-tray"><p>${t('点选照片，或拖到日期上','Tap a print or drag it to a day','タップするか、日付にドラッグ')}</p>${reel(book)}</div>
+            <div class="bk-tray">${reel(book)}</div>
           </div>
         </div>
         <div class="bk-pencil" aria-hidden="true"></div>
@@ -420,7 +419,7 @@
   }
   function pcSearch() {
     const {value,reference,picking}=search;
-    const hint = reference ? t('相似照片','Similar photos','似た写真') : t('描述画面','Describe a photo','写真を説明');
+    const hint = picking ? t('选择参考图','Choose a photo','参考写真を選ぶ') : reference ? t('相似照片','Similar photos','似た写真') : t('描述画面','Describe a photo','写真を説明');
     return `<div class="pc-find">
       <div>
         ${reference?image(reference):ico('search')}
@@ -428,8 +427,6 @@
         ${btn('similar',ico('image')+'<span>'+t('以图搜图','By photo','画像検索')+'</span>',t('选择参考图','Choose a reference','参考写真を選ぶ'),`aria-pressed="${picking}"`)}
         ${btn('search',ico('close'),words.close())}
       </div>
-      <small>${picking?t('从下方选择一张参考图','Pick a reference below','下から参考写真を選択'):
-        t('网页用样片标签匹配。客户端需要可选增强包。','Sample tags only. The app uses an optional model.','サンプルのタグを使用。アプリでは追加モデルが必要です。')}</small>
     </div>`;
   }
   function filterPanel() {
@@ -445,13 +442,11 @@
       ${select('kind',t('画面内容','Subject','被写体'),[['people',t('人像','People','人物')],['animal',t('动物','Animals','動物')],['landscape',t('风景','Scenery','風景')],['food',t('美食','Food','食べ物')]])}
       <label>${words.folder()}<input data-filter="path" value="${esc(draft.path)}" maxlength="64"></label>
       <label>${t('图片文字','Text in image','写真内の文字')}<input data-filter="text" value="${esc(draft.text)}" maxlength="64"></label>
-      <small>${t('演示使用样片标签与预置文字','Demo with sample tags and preset text','デモにはサンプルのタグと文字を使用')}</small>
       <div>${btn('clear',words.clear())}<button class="pc-primary" type="submit">${t('查看照片','Show photos','写真を表示')}</button></div>
     </form>`;
   }
   function foldersPanel() {
     return `<div class="pc-folders"><strong>${t('选择演示目录','Choose demo folders','デモ用フォルダーを選択')}</strong>
-      <p>${t('断开连接会隐藏目录里的照片，原图仍在原处。','Disconnect a folder to hide its photos. Files stay in place.','接続を解除しても元の写真は残ります。')}</p>
       ${paths.map((path,i)=>btn('connect:'+i,`<span>${esc(path)}</span>${connected.has(path)?ico('check'):ico('plus')}`,(connected.has(path)?words.removeFolder():words.add())+' · '+path,`aria-pressed="${connected.has(path)}"`)).join('')}
       ${btn('folders',labels.done(),'','class="pc-primary"')}</div>`;
   }
@@ -463,7 +458,6 @@
   }
   function receiverPanel() {
     return `<div class="pc-receiver">
-      <p>${t('在同一局域网内配对，只接收你选定来源的新成片。','Pair on the same local network to receive new exports from your chosen source.','同じネットワークでペアリングし、選んだ保存元の新しい写真だけを受け取ります。')}</p>
       ${btn('pair',ico('sync')+t('体验配对与接收','Try pairing and receiving','ペアリングと受信を試す'),'','class="pc-primary"')}
       <p>${t('已接收','Received','受信済み')} · ${labels.count((S.received||[]).length)}</p>
       ${pcTiles((S.received||[]).filter(p=>!hidden.has(p)))}
@@ -610,9 +604,9 @@
     const result=listPhotos();
     desktop.querySelector('.pc-tools small').textContent=labels.count(result.length);
     desktop.querySelector('.pc-results').innerHTML=result.length?pcTiles(result):`<div class="pc-empty">${words.empty()}</div>`;
+    e.target.placeholder=t('描述画面','Describe a photo','写真を説明');
     desktop.querySelector('.pc-find img')?.remove();
     desktop.querySelector('.pc-find [data-command=similar]').setAttribute('aria-pressed','false');
-    desktop.querySelector('.pc-find small').textContent=t('网页用样片标签匹配。客户端需要可选增强包。','Sample tags only. The app uses an optional model.','サンプルのタグを使用。アプリでは追加モデルが必要です。');
   });
   desktop.addEventListener('submit',e=>{
     e.preventDefault();

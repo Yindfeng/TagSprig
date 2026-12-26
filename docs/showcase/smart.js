@@ -235,7 +235,6 @@
         <div class="sm-intro">
           <p class="kicker">03 / 07　${t('智能相册','Smart albums','スマートアルバム')}</p>
           <h2>${t('一张照片，<br>不止一本相册。','One photo.<br>Many albums.','一枚の写真を、<br>いくつもの場所へ。')}</h2>
-          <p class="sm-note">${t('只保存规则。照片留在原处，也可以出现在多个相册里。','Only rules are saved. The same original can belong to many albums without moving or copying it.','保存するのはルールだけ。元の写真を移動も複製もせず、複数のアルバムに表示できます。')}</p>
         </div>
         <div class="sm-art">
           <div class="sm-wall"></div>
@@ -252,7 +251,6 @@
             <div class="sm-tools"></div>
             <div class="sm-save"><span role="status"></span></div>
           </form>
-          <p class="sm-foot">${t('网页按样片资料预览。客户端识别旧图需手动开启。','Preview uses sample metadata. Start recognition manually for existing photos in the app.','サンプル情報によるプレビューです。アプリで既存写真の認識を始めるには手動操作が必要です。')}</p>
         </div>
       </div>`;
     wall = albums.querySelector('.sm-wall');
@@ -400,7 +398,7 @@
     for (const [i,button] of [...search.querySelectorAll('.sm-examples button')].entries())
       button.setAttribute('aria-pressed',examples[i].includes(query));
     hint.textContent = focus ? title(focus) + '　' + (center+1) + ' / ' + ranked.length :
-      t('没有匹配的样片，试试「雪山」','No sample matches. Try “Snowy peaks”.','該当する写真がありません。「雪山」をお試しください。');
+      t('没有匹配的照片','No matching photos','該当する写真はありません');
   }
   function renderSearch() {
     search.innerHTML = `
@@ -412,13 +410,6 @@
       </div>
       <div class="sm-arc"></div>
       <div class="sm-caption"></div>
-      <div class="sm-explain">
-        <p>${t('网页仅匹配样片标签，不运行识别模型。','Web demo uses sample tags only. No model runs here.','ウェブ版はサンプルのタグのみで検索します。認識モデルは使いません。')}</p>
-        <details>
-          <summary>${t('客户端如何查找？','How does the app search?','アプリの検索方法')}</summary>
-          <p>${t('基础筛选可在本机识别画面类别和图片文字。另装约 191 MB 的增强包后，可用中文描述或参考图在本机查找相似照片。','Basic filters recognize subjects and text on your device. The optional 191 MB model finds similar photos locally from a Chinese description or reference image.','基本フィルターは端末内で被写体や画像内の文字を認識します。約 191 MB の追加モデルを入れると、中国語の説明や参考写真から端末内で類似写真を探せます。')}</p>
-        </details>
-      </div>
       <dialog class="sm-picker" aria-labelledby="sm-pick-label"><div><strong id="sm-pick-label">${t('选一张参考照片','Pick a reference photo','参考写真を選択')}</strong></div><div></div></dialog>`;
     const bar = search.querySelector('.sm-query');
     bar.innerHTML = icon('search');
@@ -485,12 +476,10 @@
     updateWall();
   }
   function translate() {
-    const detailsOpen = search.querySelector('details')?.open;
     const preset = examples.find(row => row.includes(query));
     if (preset) query = t(...preset);
     renderAlbum();
     renderSearch();
-    if (detailsOpen) search.querySelector('details').open = true;
   }
   window.addEventListener('spriglang',translate);
   S.albums = [];

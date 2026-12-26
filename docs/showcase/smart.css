@@ -35,7 +35,7 @@
 #albums select option { color:var(--ink); background:var(--panel) }
 :is(#albums,#search) input::placeholder { color:var(--muted); opacity:.92 }
 #albums :is(input,select):focus { background:var(--sm-tint); outline:0 }
-:is(#albums,#search) :is(button,input,select,summary):focus-visible {
+:is(#albums,#search) :is(button,input,select):focus-visible {
   outline:none; box-shadow:inset 0 -3px var(--green),0 2px 10px #1232;
 }
 :is(#albums,#search) .sm-glyph {
@@ -52,7 +52,6 @@
   grid-template-rows: auto 1fr;
   gap: clamp(18px,3vh,36px) clamp(32px,5vw,96px);
 }
-#albums .sm-note { font-size:clamp(15px,1.13vw,21px); line-height:1.65; color:var(--muted); max-width:31em }
 #albums .sm-controls { min-width:0; width:min(100%,610px) }
 #albums .sm-controls form { font-size:clamp(14px,1vw,18px); width:100% }
 #albums :is(.sm-name,.sm-rule,.sm-tools,.sm-save,.sm-tabs,.sm-tools button,.sm-tabs button) {
@@ -80,7 +79,6 @@
 #albums .sm-tabs button { min-height:40px; white-space:nowrap; padding:4px 12px; border-radius:16px }
 #albums .sm-tabs button[aria-pressed=true] {background:var(--sm-tint); color:var(--green)}
 #albums .sm-tabs svg {flex:none}
-#albums .sm-foot, #search .sm-explain { line-height:1.6; font-size:clamp(13px,.91vw,16px); color:var(--muted); margin-top:18px }
 
 #albums .sm-art {
   grid-column:2;grid-row:1/3;align-self:center;
@@ -225,8 +223,6 @@
 #search .sm-caption {display:flex;justify-content:center;align-items:center;gap:12px;position:relative;z-index:1; font-size:clamp(14px,1.05vw,18px);font-variant-numeric:tabular-nums}
 #search .sm-caption span { min-width:min(240px,50vw);max-width:58vw;text-wrap:balance }
 #search .sm-caption .sm-glyph {background:var(--sm-fill)}
-#search .sm-explain {width:min(90%,650px);margin:clamp(18px,3vh,40px) auto 0}
-#search summary {color:var(--green);cursor:pointer;padding-block:7px}
 #search .sm-picker {width:min(92vw,780px);max-height:78svh;background:var(--bg);color:var(--ink);padding:12px 20px 20px;border:0;border-radius:18px}
 #search .sm-picker[open] {animation:sm-picker .35s var(--sm-ease)}
 @keyframes sm-picker {from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
@@ -249,7 +245,6 @@
   #albums .sm-art {grid-column:auto;grid-row:auto;width:min(79vw,390px);margin:0 auto}
   #albums .sm-intro, #albums .sm-controls {max-width:530px;margin:auto;width:100%}
   :is(#albums,#search) h2 {font-size:clamp(29px,7.8vw,45px)}
-  #albums .sm-note {font-size:14px;line-height:1.5}
   #albums .sm-rule {font-size:13px;gap:4px}
   #albums .sm-rule select:first-of-type {flex:1.12}
   #albums .sm-rule input {font-size:16px}

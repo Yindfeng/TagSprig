@@ -20,7 +20,6 @@
 #flow{font-weight:600;color:var(--green);margin-block:2vh 14px;min-height:24px}
 #sync-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 #sync-controls select{background:var(--panel);color:var(--ink);border:0;padding:9px 14px;border-radius:24px;cursor:pointer;font-size:14px;max-width:240px;min-height:44px}
-#conditions{font-size:14px;line-height:1.7;color:var(--muted);text-wrap:balance;max-width:720px;margin-top:15px}
 #crossing{position:absolute;pointer-events:none;z-index:8;object-fit:cover;border:4px solid #fff;box-shadow:0 18px 40px #1810044d;border-radius:4px}
 #windows{perspective:1400px}
 #desktop{width:min(94vw,1380px);height:clamp(490px,69svh,950px);margin-top:3vh;text-align:left;box-shadow:0 24px 68px #223d2c2b;transform-origin:center}
@@ -33,7 +32,6 @@
 #sync-controls{max-width:360px;gap:6px}
 #sync-controls :is(button,select){font-size:13px;padding:8px 12px;min-height:39px}
 #flow{font-size:14px}
-#conditions{font-size:13px;max-width:90vw}
 #pairing h2{font-size:28px}
 #pairing{height:calc(2.17 * max(100svh,668px))}
 #pairing .sticky{height:max(100svh,668px)}
