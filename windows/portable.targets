@@ -1,0 +1,19 @@
+<Project>
+  <!-- Include only app-local release CRTs required by the x64 ONNX runtime.
+       Import libraries and debugging symbols do not belong in the distribution. -->
+  <Target Name="PrepareWindowsDesktopRelease" BeforeTargets="_ComputeFilesToBundle"
+          Condition="'$(MSBuildProjectName)' == 'TagSprig' And '$(RuntimeIdentifier)' == 'win-x64'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+          Condition="'%(ResolvedFileToPublish.Extension)' == '.lib' Or '%(ResolvedFileToPublish.Extension)' == '.pdb'" />
+      <RuntimeDeps Include="$(WindowsAppLocalCRT)\msvcp140.dll;$(WindowsAppLocalCRT)\msvcp140_1.dll;$(WindowsAppLocalCRT)\vcruntime140.dll;$(WindowsAppLocalCRT)\vcruntime140_1.dll" />
+      <ResolvedFileToPublish Include="@(RuntimeDeps)"
+          RelativePath="%(RuntimeDeps.Filename)%(RuntimeDeps.Extension)" CopyToPublishDirectory="PreserveNewest"/>
+    </ItemGroup>
+    <Error Text="Missing Windows release runtime" Condition="!Exists('%(RuntimeDeps.Identity)')" />
+  </Target>
+  <Target Name="RecordWindowsBundle" BeforeTargets="GenerateSingleFileBundle"
+          Condition="'$(MSBuildProjectName)' == 'TagSprig' And '$(ReleaseManifest)' != ''">
+    <WriteLinesToFile File="$(ReleaseManifest)" Lines="@(FilesToBundle->'%(RelativePath)')" Overwrite="true" Encoding="UTF-8"/>
+  </Target>
+</Project>

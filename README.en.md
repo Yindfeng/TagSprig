@@ -1,99 +1,224 @@
-[简体中文](README.md) · **English**
+[简体中文](README.md)　·　**English**
+
+<h1 align="center"><img src="app/src/main/res/drawable-nodpi/bird_portrait.webp" width="82" height="82" alt="A robin holding a photo"><br>tagsprig</h1>
 
 <p align="center">
-  <img src="app/src/main/res/drawable-nodpi/bird_portrait.webp" width="76" height="76" alt="A little bird holding a photo">
-</p>
-
-<h1 align="center">tagsprig</h1>
-
-<p align="center">
-  Pick your best shots, keep a photo journal, and sync finished photos to your Windows PC.
+  <strong>Make room for the moments you remember.</strong><br>
+  Pick your best shots, keep a photo journal and send new edits to your PC for sorting.<br>
+  <sub>Free local photo organizer · v1.1 · Android 11+ / Windows 10 version 2004 or later (x64)</sub>
 </p>
 
 <p align="center">
-  <a href="https://yindfeng.github.io/TagSprig/#en/pick"><strong>Pick your keepers</strong></a> ·
-  <a href="https://yindfeng.github.io/TagSprig/#en/journal"><strong>Try the calendar</strong></a>
+  <a href="https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk"><img src="docs/media/readme/buttons/android-en.svg" width="280" alt="Download Android 1.1 · Android 11 or later · 87.8 MB APK"></a>
+  <a href="https://github.com/Yindfeng/TagSprig/releases/download/v1.1/tagsprig-Windows-v1.1-x64.zip"><img src="docs/media/readme/buttons/windows-en.svg" width="280" alt="Download Windows 1.1 · Windows 10 version 2004 or later, x64 · 86.3 MB ZIP"></a>
 </p>
-
-| Where to start | What you get |
-| --- | --- |
-| [Web demo](https://yindfeng.github.io/TagSprig/#en) | Explore seven scenes with public photos, from [smart albums](https://yindfeng.github.io/TagSprig/#en/albums) to [offline catch-up](https://yindfeng.github.io/TagSprig/#en/sync). The demo uses sample metadata. It never reads your own library. |
-| [Android 1.1 APK](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk) | Photo filters, culling, a photo calendar and journal, smart groups, and optional PC sync. Requires Android 11 or later. |
-| [Android from source](#build-for-android) | Build a development copy in Android Studio. Use an emulator if you have the signed app on your phone. |
-| [Windows 1.1 x64 ZIP](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/tagsprig-Windows-v1.1-x64.zip) | Browse folders, combine filters, recognize subjects and text on demand, and receive exports from Android. |
-
-You can upgrade directly from the official 0.8.1 APK. Version 1.1 removes the floating reference, editing queue, and accent color selector. [Release notes and checksum](https://github.com/Yindfeng/TagSprig/releases/tag/v1.1)
-
-The apps use Chinese labels. You’ll find the key ones alongside the English instructions below.
 
 <p align="center">
-  <img src="docs/media/pick-groups.png" width="30%" alt="Similar shots grouped by composition in the Android gallery">
-  <img src="docs/media/pick-photo.png" width="30%" alt="Reviewing a photo of Mount Fuji in dark mode, with controls to keep, undo, or mark for deletion">
-  <a href="https://yindfeng.github.io/TagSprig/#en/journal"><img src="docs/media/calendar-week.png" width="28.35%" alt="The weekly calendar with a New Year’s Day photo, a journal entry, and a photo from the previous year"></a>
+  <a href="https://yindfeng.github.io/TagSprig/#en"><img src="docs/media/readme/buttons/try-en.svg" width="127" alt="Try online"></a>
+  <a href="docs/quick-start.en.md"><img src="docs/media/readme/buttons/guide-en.svg" width="127" alt="Quick guide"></a>
+  <a href="https://github.com/Yindfeng/TagSprig/releases/tag/v1.1"><img src="docs/media/readme/buttons/notes-en.svg" width="127" alt="Release notes and checksums"></a>
+  <a href="https://github.com/Yindfeng/TagSprig/issues"><img src="docs/media/readme/buttons/issue-en.svg" width="127" alt="Report an issue"></a>
+  <a href="https://github.com/Yindfeng/TagSprig/releases"><img src="docs/media/readme/buttons/history-en.svg" width="127" alt="All releases"></a>
 </p>
 
-<p align="center"><sub>Android development build · <a href="docs/media/credits.md">Screenshot and photo credits</a></sub></p>
+<a href="https://yindfeng.github.io/TagSprig/#en">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/banners/night.webp">
+    <img src="docs/media/readme/banners/day.webp" width="100%" alt="Try tagsprig online. Android on the left and Windows on the right, both showing cherry blossoms and Mount Fuji.">
+  </picture>
+</a>
 
-## Sync finished photos to Windows
+<details>
+<summary>Try the features online</summary>
 
-Use Android 1.1 and the Windows 1.1 desktop app. On Windows, open **手机同步** (Phone sync), start pairing and select a destination. On Android, open **相册 → 电脑同步** (Albums → PC sync). Connect to the same local network over Wi-Fi, enter the PC address and confirm matching codes on both screens.
+The demo uses public photos and preset matches. It does not access your library.
 
-On Android, tap **选一张成片识别来源** (Choose a sample) to send new images from the same app and directory. If the source is unavailable or several editors share a dedicated output folder, tap **直接选择文件夹** (Choose folder) to send new or changed photos directly in that folder. Existing photos are skipped. Leave tagsprig running on the PC. Keep pending exports on the phone until the PC receives them. Background checks can take time. Tap **立即检查** (Check now) to retry. Deleting a photo on the phone leaves the PC copy intact.
+[Pick photos](https://yindfeng.github.io/TagSprig/#en/pick) · [Create an album](https://yindfeng.github.io/TagSprig/#en/albums) · [Find photos](https://yindfeng.github.io/TagSprig/#en/search) · [Keep a journal](https://yindfeng.github.io/TagSprig/#en/journal) · [Catch up after reconnecting](https://yindfeng.github.io/TagSprig/#en/sync)
 
-## Zoom the gallery
+</details>
 
-Pinch on the photo grid to change tile size. On Windows open **全部照片** (All photos) or a collection. Ctrl + mouse wheel and the grid menu also change density. Each device remembers its own setting. The grid crops thumbnails only. Select a photo to open the original in the system viewer.
+## Choose your device
 
-## Share a photo
+Each app works on its own. Get both to send new photos from your phone to your PC. The apps currently use Chinese labels.
 
-Long-press a photo and choose **分享** (Share). The selected app receives temporary read access. Save a copy in your export folder to sync it.
+### Android · Pick photos and keep a journal
 
-## Find photos by description or example
+**Android 11 or later** · v1.1 · APK · 87.8 MB
 
-Android and Windows include basic recognition. **智能查找** (Smart search) offers an optional Chinese-CLIP pack of about 191 MB. Download it on either device or transfer it from a paired Windows PC over the local network. Type a Chinese description or select a reference image to rank matches in batches of up to 200. Photos and queries stay on the device. [Setup and removal](docs/getting-started.md#智能查找)
+<img src="docs/media/readme/icons/download.svg" width="26" height="26" align="absmiddle" alt=""> **1.** [Download the APK](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk). Keep it as a single file.
 
-## Choose the keepers
+<img src="docs/media/readme/icons/open.svg" width="26" height="26" align="absmiddle" alt=""> **2.** Open the APK, check the app name and source, then follow the installation prompts.
 
-In Android 1.1, open **相册 → 智能筛选组** to combine dates, folders, screenshots, image categories and text in photos. Recognition runs locally. Choose **扫描旧照片** to include existing images.
+<img src="docs/media/readme/icons/folder.svg" width="26" height="26" align="absmiddle" alt=""> **3.** Open tagsprig. Tap **连接照片文件夹** to choose a folder, or allow access to photos.
 
-On Android 1.1, use **筛选** (Filter) to narrow your selection, then tap **挑片** (Cull) in the bottom bar. tagsprig groups similar shots on your device in batches of up to 200. It only analyzes a batch when you start culling.
+### Windows · Organize your library and receive photos
 
-**Swipe left to keep a shot. Swipe right to mark it for deletion.** Double-tap to inspect details and again to resume swiping. tagsprig can point out when someone may have blinked or a face looks blurry. You make the final call.
+**Windows 10 version 2004 or later, x64**, including Windows 11 x64 · v1.1 · ZIP · 86.3 MB
 
-Tap **查看结果** (Review results) to undo a choice, share keepers or save them to **已挑选** (Picks), or confirm which photos to move to **最近回收** (Recently Deleted). Swiping alone leaves your originals untouched.
+<img src="docs/media/readme/icons/download.svg" width="26" height="26" align="absmiddle" alt=""> **1.** [Download the portable ZIP](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/tagsprig-Windows-v1.1-x64.zip).
 
-To restore a photo, open **照片 → ⋯ → 最近回收**. Use the half-filled circle in the Photos header or Windows title bar to switch between light and dark modes.
+<img src="docs/media/readme/icons/unpack.svg" width="26" height="26" align="absmiddle" alt=""> **2.** Right-click the ZIP and choose **Extract All**. **Do not run it inside the ZIP.**
 
-## Keep a photo journal
+<img src="docs/media/readme/icons/launch.svg" width="26" height="26" align="absmiddle" alt=""> **3.** Open the extracted `tagsprig` folder, double-click `TagSprig.exe` and choose **添加文件夹** (Add folder).
 
-Open **日历** (Calendar) on Android 1.1. Pick a date and add one photo, one journal entry, or both. Replacing the photo leaves your writing intact. Tap the bell to set a one-time reminder for a future shoot.
+## Six ways to use tagsprig
 
-Swipe down to see the whole month. Swipe up on the dates to return to the same week. Under **往年今天** (On this day), tap a year to revisit that date. In the [calendar demo](https://yindfeng.github.io/TagSprig/#en/journal), try April 12.
+### 01　Pick a favorite from a burst
 
-The calendar works without access to your entire library. It stores entries and reduced-size JPEG copies on your phone, leaving the originals unchanged. **Clearing app data or uninstalling tagsprig removes journal entries, calendar photos, and local recovery copies.**
+In **挑片** on Android, **swipe left to keep or right to flag for removal**. Undo a swipe or compare two shots side by side. Review your choices before confirming.
 
-## Build for Android
+<a href="docs/quick-start.en.md#pick-photos"><img src="docs/media/readme/features/pick.webp" width="100%" alt="Open the guide. Android shows similar shots, a single photo and a left swipe to keep it."></a>
 
-Open the repository root in Android Studio with JDK 17, Android SDK Platform 35, and Android SDK Build-Tools. Run the `app` module on Android 11 or later. If you already have the release APK installed, use an emulator to avoid signing conflicts and keep your local data.
+### 02　Let smart albums collect the right photos
 
-On Windows, you can also install the debug build from the repository root with a device connected or an emulator running.
+Create a Windows smart album for JPGs in a folder named **樱花季** (cherry blossom season). New matches appear as the folder refreshes. On Android, use **相册 → 智能筛选组** (Albums → Smart groups).
 
-```powershell
-.\gradlew.bat :app:installDebug
-```
+<a href="docs/quick-start.en.md#smart-albums"><img src="docs/media/readme/features/albums.webp" width="100%" alt="Windows smart album guide. Folder and file type rules on the left match the six photos on the right."></a>
 
-## Windows desktop
+### 03　Find a photo by what you remember
 
-On Windows 10 version 2004 or later (x64), extract the entire ZIP and run `TagSprig.exe`. To build from source, install the .NET 10 SDK and run [`TagSprig-Windows.cmd`](TagSprig-Windows.cmd) from the repository root. It builds the app on first launch. Drag a folder into the window or pick one directly. Use the plus next to 智能相册 to combine filename, folder, date, source, size and format rules. Image and text recognition run on demand. Removing an album leaves the original files intact.
+Find text in screenshots with Android smart groups or Windows filters. To search by description or reference photo, open **智能查找** (Smart search) and install the optional pack. Here, **山羊** means “mountain goat”.
 
-In the 1.1 source build, select a folder to get started. Existing users keep their sources. Both apps offer a photo calendar, a journal and reminders. Use the aperture to switch between light and dark appearances.
+<a href="docs/quick-start.en.md#smart-search"><img src="docs/media/readme/features/search.webp" width="100%" alt="Search guide. A Chinese query for mountain goat puts the matching photo first out of ten."></a>
 
-## Development and licensing
+<details>
+<summary>What does the optional pack add?</summary>
 
-[Report an issue](https://github.com/Yindfeng/TagSprig/issues) with the app version and steps to reproduce it. Use a sample photo if needed.
+Basic categories and text recognition work without it. Windows needs OCR support for the relevant language. The Chinese-CLIP pack adds search by Chinese description or reference image. It takes about 191 MB per device. Download it from Hugging Face or import it from a paired PC. Searches run locally in batches and may miss matches.
 
-The [architecture overview](AGENTS.md#目录与架构) and [build and testing guide](docs/getting-started.md) are in Chinese.
+</details>
 
-tagsprig’s original code is available under the [MIT License](LICENSE). Keep the copyright and license notices when redistributing copies or substantial portions of the code. The bird artwork, photos, and demo media have separate terms. See the [third-party notices](THIRD_PARTY.md) and [media credits](docs/media/credits.md).
+### 04　Save the story behind a photo
+
+Pick a date and add a picture, a note or both. Revisit the same day in earlier years or set a photo reminder. Each device keeps its own journal.
+
+<a href="docs/quick-start.en.md#calendar"><img src="docs/media/readme/features/calendar.webp" width="100%" alt="Calendar guide. Android week view and Windows month view show the same sample journal entry for April 18."></a>
+
+### 05　Send new edits to your computer
+
+**Choose a destination on the PC → pair the phone → select a source and enable sync.** Keep both devices on the same local network with the PC app running. Only new matching exports are sent. Removing a photo on the phone leaves the PC copy intact.
+
+<a href="docs/quick-start.en.md#phone-to-pc"><img src="docs/media/readme/features/sync.webp" width="100%" alt="Pairing guide. Android asks for the address shown by Windows. The PC lets you start pairing and choose a destination."></a>
+
+### 06　Choose what the app can see
+
+Start with just your travel folder. Recognition runs on the device and transfers are off by default. You can share selected photos or send new exports from a chosen source to a paired PC.
+
+<a href="docs/quick-start.en.md#android"><img src="docs/media/readme/features/private.webp" width="100%" alt="First launch on Android. Choose one folder or grant photo access through the system prompt."></a>
+
+## Frequently asked questions
+
+<details>
+<summary>Which file should I get?</summary>
+
+Download the [APK for Android](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/TagSprig-1.1.apk) or the [portable ZIP for Windows x64](https://github.com/Yindfeng/TagSprig/releases/download/v1.1/tagsprig-Windows-v1.1-x64.zip). You can ignore GitHub’s Source code archives and the .sha256 verification file when installing.
+
+</details>
+
+<details>
+<summary>Why did I get a ZIP?</summary>
+
+The ZIP keeps the Windows program, built-in model and notices together. For Android, use the APK button instead.
+
+</details>
+
+<details>
+<summary>Do I need to install the Windows app?</summary>
+
+No. Extract the folder and run the program. The .NET runtime is included. Reading text from images may require a Windows language component.
+
+</details>
+
+<details>
+<summary>Why can’t I run it from inside the ZIP?</summary>
+
+Windows may unpack only the executable, leaving the app unable to find its model and resources. Choose **Extract All** and keep the folder together.
+
+</details>
+
+<details>
+<summary>Why does Android ask for permission to install?</summary>
+
+Your browser or file manager may need permission to install an APK. Check that the file came from this project’s release page first. Respect any restrictions on managed devices.
+
+</details>
+
+<details>
+<summary>Why does Windows show an unknown publisher?</summary>
+
+This Windows executable has no publisher signature. Download from this repository and compare the SHA-256 with the [release notes](https://github.com/Yindfeng/TagSprig/releases/tag/v1.1). Do not run a file if you cannot verify its origin or the checksum differs.
+
+</details>
+
+<details>
+<summary>Is it free?</summary>
+
+Both apps are free to download and use. Network charges may apply when downloading the app or the optional pack.
+
+</details>
+
+<details>
+<summary>What about other operating systems?</summary>
+
+The current apps support Android and Windows x64. On iPhone, iPad, macOS or Linux, [try the web demo](https://yindfeng.github.io/TagSprig/#en) with sample photos.
+
+</details>
+
+<details>
+<summary>Are my photos uploaded to a server?</summary>
+
+Browsing and local recognition do not require uploading your photos to the cloud. Sharing sends selected photos to the app you choose. Sync sends matching new exports to your paired PC.
+
+</details>
+
+<details>
+<summary>Why does smart search need a download?</summary>
+
+The model for descriptions and similar photos is large. Keeping it optional saves space. Browsing, picking, journaling and basic filters work independently.
+
+</details>
+
+<details>
+<summary>How do I connect the phone and PC?</summary>
+
+Join the same trusted Wi-Fi. Open **手机同步 → 开始配对** on the PC and **相册 → 电脑同步** on the phone. Enter the PC address and compare both codes before confirming. [Pairing guide](docs/quick-start.en.md#phone-to-pc)
+
+</details>
+
+<details>
+<summary>Will deleting a smart album delete my photos?</summary>
+
+No. Removing an album or smart group removes its rules and grouping. Moving photos to the recycle area is a separate action.
+
+</details>
+
+<details>
+<summary>How do I update?</summary>
+
+Open the new APK over the official Android build. If signatures conflict, check the old version before uninstalling, as uninstalling clears journals and private copies. On Windows, quit the app and extract the new ZIP into a fresh folder. [Check changes first](https://github.com/Yindfeng/TagSprig/releases/tag/v1.1).
+
+</details>
+
+<details>
+<summary>How do I report a problem?</summary>
+
+[Open an issue](https://github.com/Yindfeng/TagSprig/issues) with your device, system version, app version and steps to reproduce it. Hide private photos, paths, network addresses and pairing codes in screenshots.
+
+</details>
+
+## License and contributions
+
+<details>
+<summary>Development, building, testing and design notes</summary>
+
+- [Architecture and contribution guide](AGENTS.md#目录与架构) · [Design brief](docs/photo-flow-brief.md)
+- [Android build and tests](docs/getting-started.md#在-windows-上继续开发) · [Windows build and tests](docs/getting-started.md#从源码构建桌面版)
+- [Models and dependencies](THIRD_PARTY.md) · [Device verification](docs/getting-started.md#11-外观与验证范围)
+
+The engineering guides are in Chinese.
+
+</details>
+
+Original tagsprig code is available under the [MIT License](LICENSE). Keep the copyright and license notices when redistributing it. The icon and media have separate terms. See [media credits](docs/media/credits.md) and [third-party notices](THIRD_PARTY.md).
 
 <sub>Android is a trademark of Google LLC.</sub>

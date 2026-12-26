@@ -4,6 +4,14 @@
 
 本页记录素材来源、署名和加工方式。各项素材沿用各自的许可或公有领域标记。[代码与第三方声明](../../THIRD_PARTY.md)
 
+## 1.1 下载页与仓库首页
+
+[双端浅色横幅](readme/banners/day.webp)和[深色横幅](readme/banners/night.webp)展示 Android 1.1 正式版与 Windows 1.1 的照片页。手机画面来自 Android 17 模拟器，电脑画面来自同一发布提交的 WPF 控件与隔离示例资料库。截图使用示例日期、公开相片和演示日记。手机与电脑上的同一篇日记分别录入，日记不会跨设备传输。
+
+[挑片](readme/features/pick.webp)、[智能相册](readme/features/albums.webp)、[智能查找](readme/features/search.webp)、[日历](readme/features/calendar.webp)、[电脑同步](readme/features/sync.webp)和[初次授权](readme/features/private.webp)保留实际控件与操作状态。画面做了裁切、排版与缩放，另加设备边框、背景、方向箭头和相纸。示例照片沿用本页的[富士山和樱花照片来源](#照片)与[美国国家公园管理局照片署名](#windows-界面)。同步输入框中显示的是应用自带的地址示例。
+
+下载及导航用静态矢量图标。Android 机器人图形依照 [Google 的 Android 品牌规范](https://developer.android.com/distribute/marketing-tools/brand-guidelines)改绘。The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/). Windows 为 Microsoft 的商标，平台标识用于说明兼容性。
+
 ## 官网互动样片
 
 [网页版](https://yindfeng.github.io/TagSprig/) 使用 22 张公开照片和 2 张项目截图。[样片清单](../showcase/photos.js)里的日期、文件名和文件夹均为演示设置。文字摘录和三语关键词由我们编写，用于在网页上演示筛选和查找。样片按原比例缩放并转为 WebP，网页用小图浏览、用大图查看细节。照片、插画和截图不随代码采用 MIT 许可。
@@ -31,7 +39,7 @@
 
 ## 照片日历
 
-仓库首页的[周视图](calendar-week.png)与[月视图](calendar-month.png)来自 Android 17 模拟器。两张截图选中同一天，使用下方列出的河口湖云景、湖面倒影、桂川与富士山、樱花、樱花步道和公园樱花。日期和日记为演示设置。
+旧版首页的[周视图](calendar-week.png)与[月视图](calendar-month.png)来自 Android 17 模拟器。两张截图选中同一天，使用下方列出的河口湖云景、湖面倒影、桂川与富士山、樱花、樱花步道和公园樱花。日期和日记为演示设置。
 
 ## 再拍一次（历史版本）
 
