@@ -94,6 +94,7 @@ try
         "unknown JPEG is not opened for EXIF classification");
     Check(LoadPreview(png, 360) is { IsFrozen: true, PixelWidth: 360, PixelHeight: 180 }, "WIC thumbnail");
     Check(LoadPreview(jpg, 360) is { IsFrozen: true, PixelWidth: 180, PixelHeight: 360 }, "EXIF orientation");
+    AlbumTests.Run(temp.FullName,jpg,png,Check);
     var preview = LoadPreview(jpg, 600);
     File.Delete(jpg);
     Check(preview.PixelHeight == 600 && preview.IsFrozen && !File.Exists(jpg), "preview size and unlocked file");
@@ -146,6 +147,7 @@ if (args.Contains("--vision"))
         Check(vision.Matches(pic,Subject.Landscape,"").Result == (name is not ("apple" or "formal-portrait" or "崖上的山羊")),name+" landscape");
         Check(vision.Matches(pic,Subject.Food,"").Result == (name == "apple"),name+" food");
     }
+    AlbumTests.Vision(Path.Combine(sample,"崖上的山羊.jpg"),Check).GetAwaiter().GetResult();
     using var faces = new PhotoVision();
     faces.Prepare(Subject.Portrait,"").GetAwaiter().GetResult();
     Check(faces.Matches(LoadPreview(Path.Combine(sample,"formal-portrait.jpg"),640),Subject.Portrait,"").Result,"detected a face");
@@ -163,4 +165,5 @@ if (args.Contains("--vision"))
     shot.Render(drawing); shot.Freeze();
     Check(ocr.Matches(shot,Subject.Any,"相册").Result,"Chinese OCR");
     Check(!ocr.Matches(shot,Subject.Any,"取件通知").Result,"negative OCR");
+    AlbumTests.Ocr(shot,Check).GetAwaiter().GetResult();
 }
