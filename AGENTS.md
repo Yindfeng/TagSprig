@@ -41,8 +41,9 @@ tagsprig 的 Android、Windows 客户端共享许可与样片署名，分别保�
 - `Sync/` 管理接收页面和局域网服务。两端协议变动要同步更新 `tests/Sync/`，复测首次配对、离线补传、校验与重复接收。
 - `Assets/` 存图标。`tests/Fixtures/` 存公开测试图片，打包时排除整个测试目录。新用户由添加文件夹开始，升级时沿用已保存的来源范围。`tests/Library/` 和 `tests/State/` 直接编译对应源码，移动文件时检查两个测试工程的引用。
 
+- 智能相册通过 `Gallery/AlbumEditor.cs` 和 `SmartAlbums.cs` 管理，规则及排除记录存于 `Library/SmartAlbum.cs` 与 `LibraryState`。匹配见 `Gallery/AlbumQuery.cs`，手动目录监听见 `FolderChanges.cs`。来源识别继续兼容 FolderTypes 和 SourceEdits。内容识别仅在用户启动后按批执行。回归见 `tests/Library/AlbumTests.cs`。
 - 日历位于 `Calendar/`，照片与日记分开存储，提醒由桌面进程处理，验证见 `tests/Calendar/`。
-- 两端界面统一显示 tagsprig，保留程序集、应用 ID 和既有目录的大小写。Windows 控件复用 `Controls.xaml`、`Prompt.cs` 和 `Motion.cs`。Android 弹窗与面板复用 `ui/AlbumDialog` 和 `ui/AlbumSheet`，底栏由 `FluidBar` 绘制。动效遵循系统设置。变更控件后分别检查浅深色、键盘焦点和取消路径。
+- 两端界面统一显示 tagsprig，保留程序集、应用 ID 和既有目录的大小写。Windows 控件复用 `Controls.xaml`、`Prompt.cs` 和 `Motion.cs`。Android 弹窗与面板复用 `ui/AlbumDialog` 和 `ui/AlbumSheet`，底栏由 `FluidBar` 绘制。普通控件用填充、字重及图标表达选中状态，悬停渐变，按下轻微位移。点击、悬停和聚焦均不加描边。键盘焦点用背景和短标记，保留系统高对比度提示和照片选择语义。动效遵循系统设置。变更控件后分别检查浅深色、键盘焦点和取消路径。
 
 ## 开发与清理
 

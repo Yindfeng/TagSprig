@@ -82,7 +82,7 @@ On Windows, you can also install the debug build from the repository root with a
 
 ## Windows desktop
 
-On Windows 10 version 2004 or later (x64), install the .NET 10 SDK and run [`TagSprig-Windows.cmd`](TagSprig-Windows.cmd) from the repository root. It builds the app on first launch. Browse screenshots, camera photos, and game captures in separate rows, or drag a folder into the window.
+On Windows 10 version 2004 or later (x64), install the .NET 10 SDK and run [`TagSprig-Windows.cmd`](TagSprig-Windows.cmd) from the repository root. It builds the app on first launch. Drag a folder into the window or pick one directly. Use the plus next to 智能相册 to combine filename, folder, date, source, size and format rules. Image and text recognition run on demand. Removing an album leaves the original files intact.
 
 In the 1.1 source build, select a folder to get started. Existing users keep their sources. Both apps offer a photo calendar, a journal and reminders. Use the aperture to switch between light and dark appearances.
 

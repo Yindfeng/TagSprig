@@ -52,6 +52,7 @@
                       AutomationProperties.Name="新建智能相册" Foreground="{DynamicResource Accent}" Padding="9,7">
                 <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="14"/>
               </Button>
+              <TextBlock x:Name="EmptyAlbumsLabel" Text="智能相册" Margin="12,0,0,0" Style="{StaticResource Caption}"/>
               <Button x:Name="AlbumHeader" Click="FoldAlbums" HorizontalContentAlignment="Left" Padding="12,7"
                       AutomationProperties.Name="智能相册">
                 <StackPanel Orientation="Horizontal">

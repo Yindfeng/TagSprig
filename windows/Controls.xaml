@@ -205,15 +205,16 @@
     </Setter.Value></Setter>
   </Style>
   <Style TargetType="ComboBox">
+    <Setter Property="Background" Value="{DynamicResource Surface}"/>
     <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardCue}"/>
     <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     <Setter Property="Template"><Setter.Value>
       <ControlTemplate TargetType="ComboBox">
         <Grid>
-          <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+          <ToggleButton Background="{TemplateBinding Background}" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
             <ToggleButton.Template>
               <ControlTemplate TargetType="ToggleButton">
-                <Border x:Name="Box" CornerRadius="11" MinHeight="42" Background="{DynamicResource Surface}">
+                <Border x:Name="Box" CornerRadius="11" MinHeight="42" Background="{TemplateBinding Background}">
                   <Path Data="M0,1 L5,6 L10,1" HorizontalAlignment="Right" Margin="12" VerticalAlignment="Center" Stroke="{DynamicResource Muted}" StrokeThickness="1.5"/>
                 </Border>
                 <ControlTemplate.Triggers>

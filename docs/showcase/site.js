@@ -23,7 +23,7 @@ const translations = {
     editCopy: ['换张照片，\n参考图留着。','拖动参考小窗，从队列选下一张照片。'],
   },
   ja: {
-    title: 'TagSprig · Android™ の写真整理アプリ', description: 'カレンダーに写真を貼ったり、参考写真を見ながら編集したりできます。',
+    title: 'tagsprig · Android™ の写真整理アプリ', description: 'カレンダーに写真を貼ったり、参考写真を見ながら編集したりできます。',
     get:'アプリを入手', preview:'Android 開発版デモ', archive:'過去の映像 · 6627f13',
     journal:'カレンダー', edit:'旧版の編集', stick:'写真を貼る', past:'過去のこの日',
     expand:'月表示に戻す', collapse:'週表示にする',
@@ -38,7 +38,7 @@ const translations = {
     download:'Android™ 版を入手 · 0.8.1',
   },
   en: {
-    title:'TagSprig · Photo organizer for Android™', description:'Pin a photo to your calendar and edit with a floating reference.',
+    title:'tagsprig · Photo organizer for Android™', description:'Pin a photo to your calendar and edit with a floating reference.',
     get:'Get the app', preview:'Android development preview', archive:'Archive film · 6627f13',
     journal:'Calendar', edit:'Legacy edit', stick:'Pin a photo', past:'On this day',
     expand:'Show the full month', collapse:'Show one week',

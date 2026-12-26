@@ -19,9 +19,9 @@ internal sealed partial class MainWindow
     {
         AlbumList.Children.Clear();
         FoldIcon.Text = state.AlbumsCollapsed ? "\uE76C" : "\uE70D";
-        FoldIcon.Visibility = state.Albums.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-        AlbumHeader.IsEnabled = state.Albums.Count > 0;
-        AlbumHeader.ToolTip = state.Albums.Count == 0 ? null : state.AlbumsCollapsed ? "展开智能相册" : "折叠智能相册";
+        EmptyAlbumsLabel.Visibility = state.Albums.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        AlbumHeader.Visibility = state.Albums.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        AlbumHeader.ToolTip = state.AlbumsCollapsed ? "展开智能相册" : "折叠智能相册";
         AutomationProperties.SetItemStatus(AlbumHeader, state.AlbumsCollapsed ? "已折叠" : "已展开");
         if (state.AlbumsCollapsed) return;
         foreach (var item in state.Albums)
