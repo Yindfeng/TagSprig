@@ -81,6 +81,7 @@
       <StackPanel Grid.Row="1" Margin="31,4,31,18">
         <DockPanel>
           <StackPanel x:Name="LayoutTools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="EnhanceButton" Click="OpenSearch" Content="智能查找" Padding="10,7" ToolTip="描述画面或用照片查找相似内容 · 可选增强模型"/>
             <Button x:Name="FilterButton" Click="ToggleFilters" Content="筛选" Padding="12,7" Foreground="{DynamicResource Accent}"/>
             <Button x:Name="SortButton" Padding="10,7" Click="SortMenu" ToolTip="排序方式"/>
             <Button x:Name="AllPhotos" Content="全部照片" Click="ViewAll" Padding="10,7" Visibility="Collapsed"/>

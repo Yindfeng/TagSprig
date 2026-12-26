@@ -29,6 +29,7 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/viewable_photos"/>
         </provider>
         <activity android:name=".SmartActivity" android:exported="false"/>
+        <activity android:name=".EnhanceActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".PickActivity" android:exported="false"/>
         <activity android:name=".sync.SyncActivity" android:exported="false"/>
         <service android:name=".sync.SyncJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>

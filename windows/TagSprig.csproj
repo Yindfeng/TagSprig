@@ -10,6 +10,9 @@
     <Version>1.0</Version>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.22.0" />
+    <EmbeddedResource Include="..\app\src\main\assets\enhance.tsv" LogicalName="TagSprig.enhance.tsv" />
+    <Content Include="..\app\src\main\assets\notices\*.txt" Link="Notices\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Resource Include="Assets\bird.ico" />
     <Resource Include="..\app\src\main\res\drawable-nodpi\paper_grain.png" Link="Assets\paper_grain.png" />
     <Content Include="Models\mobilenetv2-7.onnx" CopyToOutputDirectory="PreserveNewest" />

@@ -1,0 +1,88 @@
+<Window x:Class="TagSprig.EnhancedWindow" x:ClassModifier="internal"
+        xmlns:local="clr-namespace:TagSprig"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="智能查找 · TagSprig" Width="820" Height="640" MinWidth="580" MinHeight="460"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource Paper}"
+        Foreground="{DynamicResource Ink}" FontFamily="Microsoft YaHei UI" FontSize="13"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+  <Window.Resources>
+    <Style TargetType="Button" BasedOn="{StaticResource Action}"/>
+    <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+  </Window.Resources>
+  <Grid>
+    <Grid.Background>
+      <ImageBrush ImageSource="/Assets/paper_grain.png" TileMode="Tile" Viewport="0,0,224,224" ViewportUnits="Absolute"/>
+    </Grid.Background>
+    <DockPanel Margin="26,20">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+        <Button x:Name="SwitchView" DockPanel.Dock="Right" Click="ToggleManager" VerticalAlignment="Center"
+                Foreground="{DynamicResource Accent}"/>
+        <TextBlock x:Name="TitleLabel" FontFamily="{StaticResource TitleFace}" FontSize="28"/>
+      </DockPanel>
+      <Border DockPanel.Dock="Top" Background="{DynamicResource Line}" Height="1"/>
+      <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+        <ProgressBar x:Name="ProgressBar" Height="3" BorderThickness="0" Background="{DynamicResource Tint}"
+                     Foreground="{DynamicResource Accent}" Visibility="Collapsed"/>
+        <DockPanel Margin="0,6,0,0">
+          <Button x:Name="Cancel" Click="Stop" Content="停止" DockPanel.Dock="Right" Style="{StaticResource Chip}"/>
+          <Button x:Name="NextBatch" Click="Continue" DockPanel.Dock="Right" Style="{StaticResource Chip}"/>
+          <TextBlock x:Name="Status" Style="{StaticResource Hint}" Margin="0,0,8,0" AutomationProperties.LiveSetting="Polite"/>
+        </DockPanel>
+      </StackPanel>
+      <Grid>
+        <ScrollViewer x:Name="Manager" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="0,20,0,0">
+            <TextBlock Text="基础识别" FontSize="19" FontFamily="{StaticResource TitleFace}"/>
+            <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                       Text="「筛选」支持人像、风景、美食和图片文字。文字识别需要系统安装相应语言的 OCR 组件。"/>
+            <Border Background="{DynamicResource Line}" Height="1" Margin="0,20"/>
+            <TextBlock Text="智能查找" FontSize="19" FontFamily="{StaticResource TitleFace}"/>
+            <TextBlock x:Name="ModelDetails" Style="{StaticResource Hint}" Margin="0,7,0,0"/>
+            <TextBlock Text="用文字描述画面，或选一张照片找相似内容。照片和查询都留在本机。" TextWrapping="Wrap" Margin="0,10,0,0"/>
+            <StackPanel x:Name="GetPanel" Margin="0,16,0,0">
+              <WrapPanel>
+                <Button x:Name="Download" Style="{StaticResource Primary}" Click="DownloadModel"/>
+                <Button Content="从本机文件夹导入" Click="ImportModel" Margin="8,0,0,0"/>
+              </WrapPanel>
+              <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0"
+                         Text="下载时访问 Hugging Face，安装后离线可用。导入时请选择含 model_quantized.onnx 和 vocab.txt 的文件夹。"/>
+            </StackPanel>
+            <StackPanel x:Name="InstalledPanel" Margin="0,14,0,0">
+              <CheckBox x:Name="AllowSharing" Foreground="{DynamicResource Ink}" Click="ShareChanged"
+                        Content="允许已配对手机通过局域网获取增强模型"/>
+              <TextBlock x:Name="ShareHint" Style="{StaticResource Hint}" Margin="0,7,0,12"/>
+              <Button Style="{StaticResource Chip}" Content="移除增强模型" Click="RemoveModel" HorizontalAlignment="Left"/>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+        <DockPanel x:Name="Search">
+          <StackPanel DockPanel.Dock="Top" Margin="0,14,0,0">
+            <TextBlock x:Name="Scope" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>
+            <DockPanel Margin="0,10,0,0" x:Name="QueryControls">
+              <Button Content="以图搜图" DockPanel.Dock="Right" Click="ChooseImage" Margin="6,0,0,0"/>
+              <Button Content="查找" DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="FindText" Margin="8,0,0,0"/>
+              <Grid>
+                <TextBox x:Name="Description" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}"
+                         Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" Padding="9,6"
+                         VerticalContentAlignment="Center" MaxLength="128" KeyDown="SubmitDescription"
+                         TextChanged="DescriptionChanged" AutomationProperties.Name="画面描述"/>
+                <TextBlock x:Name="Placeholder" Style="{StaticResource Caption}" Margin="12,0,2,0" IsHitTestVisible="False"
+                           Text="描述画面，比如「海边的日落」" TextTrimming="CharacterEllipsis"/>
+              </Grid>
+            </DockPanel>
+            <DockPanel Margin="0,8,0,8">
+              <Button x:Name="MoreMatches" DockPanel.Dock="Right" Click="ToggleMatches" Style="{StaticResource Chip}" Visibility="Collapsed"/>
+              <TextBlock x:Name="ResultTitle" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </DockPanel>
+          </StackPanel>
+          <ScrollViewer x:Name="Results" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
+            <local:PhotoWall x:Name="Wall" VerticalAlignment="Top" MinHeight="{Binding ViewportHeight, ElementName=Results}"/>
+          </ScrollViewer>
+        </DockPanel>
+      </Grid>
+    </DockPanel>
+  </Grid>
+</Window>

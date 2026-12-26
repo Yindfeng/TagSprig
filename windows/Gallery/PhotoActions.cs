@@ -64,6 +64,8 @@ internal sealed partial class MainWindow
         }
         else
         {
+            if (page == Page.Photos && filterStop == null)
+                Option(menu, "查找相似照片", () => ShowSearch(path));
             if (index.Items.TryGetValue(path, out var entry))
             {
                 var move = new MenuItem { Header = "更改照片分类", Padding = new Thickness(9,7,10,7) };

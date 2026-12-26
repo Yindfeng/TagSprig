@@ -16,22 +16,27 @@ internal sealed class PhotoReceiver : IDisposable
 {
     internal const int Port = 48561;
     internal const long Limit = 128L * 1024 * 1024;
+    internal const long ModelLimit = 1L << 30;
     private readonly TcpListener listener;
     private readonly CancellationTokenSource stop = new();
     private readonly X509Certificate2 certificate;
     private readonly string trust, folder;
     private readonly Action<string> report;
     private readonly Func<string, Task<bool>> approve;
+    private readonly Func<int, Stream?>? modelSource;
     private DateTime pairingUntil;
     private byte[]? tokenHash;
     private Task? serving;
+    private Task? modelTransfer;
+    private CancellationTokenSource? activeModel;
 
     internal PhotoReceiver(string data, string folder, Action<string> report, Func<string,Task<bool>> approve,
-        IPAddress? bind = null, int port = Port)
+        IPAddress? bind = null, int port = Port, Func<int, Stream?>? modelSource = null)
     {
         this.folder = folder;
         this.report = report;
         this.approve = approve;
+        this.modelSource = modelSource;
         Directory.CreateDirectory(data);
         trust = Path.Combine(data, "phone.trust");
         if (File.Exists(trust)) tokenHash = File.ReadAllBytes(trust);
@@ -51,6 +56,11 @@ internal sealed class PhotoReceiver : IDisposable
     internal int BoundPort => ((IPEndPoint)listener.LocalEndpoint).Port;
     internal bool Paired => tokenHash != null;
     internal void AllowPairing() => pairingUntil = DateTime.UtcNow.AddMinutes(3);
+    internal void CancelModel()
+    {
+        try { Volatile.Read(ref activeModel)?.Cancel(); }
+        catch (ObjectDisposedException) { /* transfer completed during cancellation */ }
+    }
 
     internal void Start()
     {
@@ -69,15 +79,23 @@ internal sealed class PhotoReceiver : IDisposable
     {
         while (!stop.IsCancellationRequested)
         {
+            TcpClient? peer = null;
+            SslStream? ssl = null;
             try
             {
-                using TcpClient peer = await listener.AcceptTcpClientAsync(stop.Token);
+                peer = await listener.AcceptTcpClientAsync(stop.Token);
                 if (!Local(((IPEndPoint)peer.Client.RemoteEndPoint!).Address)) continue;
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
                 timeout.CancelAfter(TimeSpan.FromSeconds(10));
-                using var ssl = new SslStream(peer.GetStream());
+                ssl = new SslStream(peer.GetStream());
                 await ssl.AuthenticateAsServerAsync(new SslServerAuthenticationOptions { ServerCertificate = certificate }, timeout.Token);
-                await Handle(ssl, timeout);
+                if (await Handle(ssl, timeout) is int part)
+                {
+                    // Keep photo delivery available during the single permitted model transfer.
+                    modelTransfer = SendModel(peer, ssl, part);
+                    peer = null;
+                    ssl = null;
+                }
             }
             catch (Exception) when (stop.IsCancellationRequested) { break; }
             catch (Exception ex) when (ex is IOException or OperationCanceledException or SocketException
@@ -85,15 +103,21 @@ internal sealed class PhotoReceiver : IDisposable
             {
                 report(ex is UnauthorizedAccessException ? "无法写入，请检查接收位置" : "连接中断或文件未通过校验，手机可重试");
             }
+            finally
+            {
+                ssl?.Dispose();
+                peer?.Dispose();
+            }
         }
+        if (modelTransfer != null) await modelTransfer;
     }
 
-    private async Task Handle(Stream wire, CancellationTokenSource timeout)
+    private async Task<int?> Handle(Stream wire, CancellationTokenSource timeout)
     {
         var ct = timeout.Token;
         byte[] header = new byte[37];
         await wire.ReadExactlyAsync(header, ct);
-        if (!header.AsSpan(0,4).SequenceEqual("TSP1"u8)) return;
+        if (!header.AsSpan(0,4).SequenceEqual("TSP1"u8)) return null;
         byte[] key = header[5..];
         if (header[4] == 1 && !Paired && DateTime.UtcNow < pairingUntil)
         {
@@ -101,7 +125,7 @@ internal sealed class PhotoReceiver : IDisposable
             byte[] pin = SHA256.HashData(certificate.RawData);
             // Both screens must show the same code for this TLS certificate and this request.
             string code = Convert.ToHexString(SHA256.HashData([..pin, ..key]))[..10];
-            if (!await approve(code).WaitAsync(ct) || DateTime.UtcNow >= pairingUntil) return;
+            if (!await approve(code).WaitAsync(ct) || DateTime.UtcNow >= pairingUntil) return null;
             ct.ThrowIfCancellationRequested();
             byte[] secret = RandomNumberGenerator.GetBytes(32);
             byte[] hash = SHA256.HashData(secret);
@@ -112,11 +136,21 @@ internal sealed class PhotoReceiver : IDisposable
             await wire.WriteAsync(new byte[]{1}, ct);
             await wire.WriteAsync(secret, ct);
             report("已配对，等待手机发送成片");
-            return;
+            return null;
         }
-        if (header[4] != 2 || tokenHash == null ||
-            !CryptographicOperations.FixedTimeEquals(tokenHash, SHA256.HashData(key))) return;
+        if (header[4] is not (2 or 3) || tokenHash == null ||
+            !CryptographicOperations.FixedTimeEquals(tokenHash, SHA256.HashData(key))) return null;
         await wire.WriteAsync(new byte[]{1}, ct);
+        if (header[4] == 3)
+        {
+            // TSP1 command 3: one unsigned part ID; reply with int64 BE length and bytes.
+            byte[] id = new byte[1];
+            await wire.ReadExactlyAsync(id, ct);
+            if (id[0] < 8 && modelSource != null && modelTransfer is not { IsCompleted: false })
+                return id[0];
+            await wire.WriteAsync(new byte[8], ct);
+            return null;
+        }
         timeout.CancelAfter(TimeSpan.FromMinutes(3));
         byte[] metadata = new byte[40];
         await wire.ReadExactlyAsync(metadata, ct);
@@ -124,6 +158,43 @@ internal sealed class PhotoReceiver : IDisposable
         string name = await Save(wire, folder, size, metadata[8..], ct);
         await wire.WriteAsync(new byte[]{1}, ct);
         report($"已收到  {name}    {DateTime.Now:HH:mm}");
+        return null;
+    }
+
+    private async Task SendModel(TcpClient peer, SslStream wire, int part)
+    {
+        using (peer)
+        using (wire)
+        using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(stop.Token))
+        {
+            var ct = timeout.Token;
+            timeout.CancelAfter(TimeSpan.FromMinutes(10));
+            Volatile.Write(ref activeModel, timeout);
+            try
+            {
+                // The provider owns the allowlist and verifies the opened file before sharing it.
+                using Stream? file = await Task.Run(() => modelSource!(part), ct);
+                long size = file is { CanRead: true, CanSeek: true } ? file.Length - file.Position : 0;
+                byte[] length = new byte[8];
+                if (size is > 0 and <= ModelLimit) BinaryPrimitives.WriteInt64BigEndian(length, size);
+                await wire.WriteAsync(length, ct);
+                if (size is <= 0 or > ModelLimit) return;
+                byte[] buffer = new byte[65536];
+                for (long left = size; left > 0;)
+                {
+                    int n = await file!.ReadAsync(buffer.AsMemory(0, (int)Math.Min(buffer.Length, left)), ct);
+                    if (n <= 0) throw new EndOfStreamException();
+                    await wire.WriteAsync(buffer.AsMemory(0, n), ct);
+                    left -= n;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or OperationCanceledException or SocketException
+                or UnauthorizedAccessException or InvalidDataException or NotSupportedException or CryptographicException)
+            {
+                // Close the model stream; a partial transfer is never a successful photo receipt.
+            }
+            finally { Volatile.Write(ref activeModel, null); }
+        }
     }
 
     private static string Extension(ReadOnlySpan<byte> head)

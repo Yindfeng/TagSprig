@@ -22,6 +22,7 @@ internal sealed partial class MainWindow
     private void StopReceiver()
     {
         listenerId++;
+        if (enhancements != null) enhancements.Share = false;
         receiver?.Dispose();
         receiver = null;
     }
@@ -47,7 +48,7 @@ internal sealed partial class MainWindow
                 if (closed || id != listenerId) return false;
                 return MessageBox.Show(this, $"手机上显示的号码也是 {code[..5]}  {code[5..]} 吗？\n\n仅在你刚刚发起配对且两端号码完全一致时允许。", "允许这台手机发送照片？",
                     MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
-            }).Task);
+            }).Task, modelSource: part => enhancements?.OpenPart(part));
             receiver.Start();
             if (!receiver.Paired) receiver.AllowPairing();
             receiveStatus = receiver.Paired ? "等待手机发送照片" : "请在 3 分钟内用手机连接并核对号码";
@@ -116,6 +117,8 @@ internal sealed partial class MainWindow
             Save(); Navigate(Page.Sync);
         });
         card.Children.Add(actions);
+        card.Children.Add(ActionButton(enhancements?.Share == true ? "增强模型共享中 · 管理" : "管理增强模型与手机共享",
+            () => { ShowSearch(); Navigate(Page.Sync); }));
         Panel.Children.Add(Line("接收位置", 17, true));
         Panel.Children.Add(Line(state.Inbox.Length == 0 ? "首次配对时选择本机文件夹" : state.Inbox));
         var links = new WrapPanel();

@@ -1,0 +1,2 @@
+model_quantized.onnx	190842404	a2c2849329eafb24100acec5a9421a39f8cb445296444c5c98855b69e5e7a751	https://huggingface.co/Xenova/chinese-clip-vit-base-patch16/resolve/f26904860903e70e050b8f48255e5f48401816e9/onnx/model_quantized.onnx
+vocab.txt	109540	45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c	https://huggingface.co/Xenova/chinese-clip-vit-base-patch16/resolve/f26904860903e70e050b8f48255e5f48401816e9/vocab.txt

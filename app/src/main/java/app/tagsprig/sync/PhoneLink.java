@@ -120,6 +120,15 @@ final class PhoneLink implements Closeable {
         if (input.read() != 1) throw new IOException("文件未确认");
     }
 
+    DataInputStream model(byte[] secret, int part) throws IOException {
+        if (!pinned || part < 0 || part >= 8) throw new IOException("请先配对电脑");
+        header(3, secret);
+        output.writeByte(part);
+        output.flush();
+        ssl.setSoTimeout(30000);
+        return input;
+    }
+
     @Override public void close() {
         try { raw.close(); } catch (IOException ignored) { }
     }

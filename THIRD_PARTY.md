@@ -12,6 +12,9 @@ Copyright (c) 2026 Yindfeng
 | Google ML Kit Face Detection 16.1.7 | Android 挑片页和智能筛选组使用[随应用打包的人脸检测组件和模型](https://developers.google.com/ml-kit/vision/face-detection/android)，在设备上处理当前照片或按规则匹配的照片。SDK、模型及相关 Google 组件按各自条款提供，参见 [ML Kit 条款与隐私说明](https://developers.google.com/ml-kit/terms)及 [Google APIs 服务条款](https://developers.google.com/terms)。 |
 | Google ML Kit 中文文字识别 16.0.1、图像标签 17.0.9 | 智能筛选组通过官方 [Text Recognition](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) 和 [Image Labeling](https://developers.google.com/ml-kit/vision/image-labeling/android) 随包 SDK 在设备上处理图片。SDK 及内置模型适用 [ML Kit 条款与隐私说明](https://developers.google.com/ml-kit/terms) 和 [Google APIs 服务条款](https://developers.google.com/terms)，不纳入本项目 MIT 许可，不单独提取或再分发权重。SDK 可能发送性能及使用统计，照片、识别文字和结果不发送给 Google。 |
 | .NET 与 WPF | 参见 [.NET Runtime](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT) 和 [WPF](https://github.com/dotnet/wpf/blob/main/LICENSE.TXT) 的授权。独立发布包还包含运行时提供的第三方代码。 |
+| Windows MobileNetV2 | 基础分类使用随包提供的 `mobilenetv2-7.onnx`，来源与许可见 [MobileNet.txt](windows/Models/MobileNet.txt)。人脸检测和文字识别调用 Windows 组件。 |
+| ONNX Runtime 1.22.0 | 两端使用 [Microsoft ONNX Runtime](https://github.com/microsoft/onnxruntime/tree/v1.22.0)。MIT 许可和第三方声明见随包的 `ONNX-Runtime-LICENSE.txt` 和 `ONNX-Runtime-ThirdPartyNotices.txt`。 |
+| 可选 Chinese-CLIP ViT-B/16 | [OFA-Sys 预训练模型](https://huggingface.co/OFA-Sys/chinese-clip-vit-base-patch16)与 [Xenova 转换版本](https://huggingface.co/Xenova/chinese-clip-vit-base-patch16/tree/f26904860903e70e050b8f48255e5f48401816e9)。应用仅提供下载清单，用户自行获取量化 ONNX 文件与词表，也可在已配对的设备间复制。随包保留[上游代码许可](app/src/main/assets/notices/Chinese-CLIP-LICENSE.txt)。使用和分发模型文件时请另行核对上游模型的授权条件。 |
 
 ## 图标、照片与演示
 

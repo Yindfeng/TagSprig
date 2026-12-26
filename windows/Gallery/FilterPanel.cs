@@ -96,6 +96,7 @@ internal sealed partial class MainWindow
         ApplyButton.IsEnabled = !busy;
         StopFilter.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         FilterButton.IsEnabled = !busy;
+        EnhanceButton.IsEnabled = !busy;
     }
 
     private void StopFiltering(object sender, RoutedEventArgs e) => filterStop?.Cancel();

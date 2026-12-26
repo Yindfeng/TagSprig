@@ -27,6 +27,7 @@ TagSprig 的 Android、Windows 客户端共享许可与样片署名，分别保�
 | 筛选与相册 | `PhotoFilter`、`PhotoCompare` | 照片和挑片共用筛选范围，归类引用本机照片身份。对比只加载当前组的两张。 |
 | 智能筛选组 | `SmartActivity`、`SmartEditor`、`SmartRule`、`SmartEngine`、`SmartVision`、`SmartIndex` | 在主应用中按规则匹配。旧图识别需主动开启，识别缓存与相册库、分组规则及排除记录分开。视频只按元数据匹配。回归见 `SmartGroupsTest`。 |
 | 分享 | `PhotoActions` | 仅临时授权所选照片。 |
+| 智能查找 | `EnhanceActivity`、`EnhanceModel`、`SemanticEngine`、`sync/ModelLink` | 按需获取增强包、校验并在本机排序。两端共用 `app/src/main/assets/enhance.tsv` 的版本、文件顺序、大小和摘要。保持基础识别独立，禁止把可选权重打入应用。 |
 | 成片同步 | `sync/SyncActivity`、`PhotoSource`、`ExportSync`、`PhoneLink`、`SyncJob` | 用户主动配对，按样片确定应用和目录，或直接授权专用目录。按来源时先验证媒体所属应用，不写死编辑器或文件名，不自动放宽范围。电脑确认后记账。 |
 | 共用能力 | `ui/`、`media/PhotoUris`、`app/src/main/res/` | 主题和控件放在 ui，资源放在 res。多个功能通过 PhotoUris 解析选图结果、读取名称和缩略图，持续授权由使用方管理。 |
 
@@ -36,6 +37,7 @@ TagSprig 的 Android、Windows 客户端共享许可与样片署名，分别保�
 
 - `MainWindow.xaml` 与 `MainWindow.xaml.cs` 负责导航和窗口状态。`Gallery/PhotoWall` 负责缩放和可见区域缩略图，`PhotoRows` 管理日期和命中测试。`Gallery/` 还管理组合筛选，`PhotoVision` 按需调用系统人脸、OCR 与本地模型，许可见 `Models/MobileNet.txt`。
 - `Library/` 负责枚举、路径归类、缩略图和本机状态。`PhotoIndex` 管理文件列表，`PhotoSource` 定义来源规则，`LibraryState` 维护访问和恢复记录。
+- `Gallery/EnhancedWindow`、`EnhancementStore` 和 `SemanticEngine` 提供可选的本机智能查找。已配对手机通过 `PhotoReceiver` 的命令 3 获取清单文件，仅在用户明确开启本次共享后可用。测试位于 `tests/Enhance/` 与 `tests/Sync/`。
 - `Sync/` 管理接收页面和局域网服务。两端协议变动要同步更新 `tests/Sync/`，复测首次配对、离线补传、校验与重复接收。
 - `Assets/` 存图标，`Samples/` 存公开样例。`tests/Library/` 和 `tests/State/` 直接编译对应源码，移动文件时检查两个测试工程的引用。
 
@@ -64,7 +66,7 @@ TagSprig 的 Android、Windows 客户端共享许可与样片署名，分别保�
 - 一次改动按功能归档，优先复用已有目录。新增约定要说明原因。长期架构变化更新本文件，操作和设备验证记录维护在[使用指南](docs/getting-started.md)，公开介绍维护在 [README](README.md)。
 - 保留原图，照片与日记留在本机。列表按需读取已授权内容，避免后台逐张分析全库。分享时仅给选中的照片临时读取权。
 - 界面优先展示照片。次要操作按需收进菜单。只提供浅色和深色两种外观。Android 通过 AlbumPalette.appearance 和 AlbumUi 读取外观。
-- 按影响范围选择检查。Android 运行 `.\gradlew.bat :app:assembleDebug :app:lintDebug`，仅连接测试设备时运行 `.\gradlew.bat :app:connectedDebugAndroidTest`。多设备时明确目标。桌面执行[构建与三组测试](docs/getting-started.md#从源码构建桌面版)。
+- 按影响范围选择检查。Android 运行 `.\gradlew.bat :app:assembleDebug :app:lintDebug`，仅连接测试设备时运行 `.\gradlew.bat :app:connectedDebugAndroidTest`。多设备时明确目标。桌面执行[构建与四组测试](docs/getting-started.md#从源码构建桌面版)。
 - 从正常入口验证界面。日历关注选中日、图文独立和提醒，回收用样例核对取消、恢复与哈希。分别记录模拟器、真机及待验证项。网页检查窄屏、图片、交互和视频链接。
 
 ## 提交与发布

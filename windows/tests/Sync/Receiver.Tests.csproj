@@ -5,5 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-  <ItemGroup><Compile Include="../../Sync/PhotoReceiver.cs" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../Sync/PhotoReceiver.cs" />
+    <EmbeddedResource Include="../../../app/src/main/assets/enhance.tsv" LogicalName="TagSprig.enhance.tsv" />
+  </ItemGroup>
 </Project>

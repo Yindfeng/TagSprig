@@ -345,6 +345,11 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             filter.assign(this, p, this::reload);
             return true;
         });
+        if (section == GallerySection.PHOTOS)
+            actions.getMenu().add("查找相似照片").setOnMenuItemClickListener(item -> {
+                enhance(p.uri);
+                return true;
+            });
         actions.getMenu().add("分享").setOnMenuItemClickListener(item -> {
             PhotoActions.share(this, Collections.singletonList(p));
             return true;
@@ -626,6 +631,15 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     private void smartGroups() { startActivity(new Intent(this,SmartActivity.class)); }
 
+    private void enhance() { enhance(null); }
+
+    private void enhance(Uri reference) {
+        Intent intent = new Intent(this, EnhanceActivity.class);
+        if (section == GallerySection.PHOTOS) intent.putExtra("filter", filter.values);
+        if (reference != null) intent.putExtra("reference", reference.toString());
+        startActivity(intent);
+    }
+
     private void openSync() { startActivity(new Intent(this, SyncActivity.class)); }
 
     private void albumRow(String name, String detail, Runnable action) {
@@ -652,6 +666,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     private void buildAlbums() {
         albumList.removeAllViews();
         albumRow("智能筛选组", "自动更新", this::smartGroups);
+        albumRow("智能查找", "以图搜图", this::enhance);
         gap(albumList, 8);
         Set<String> available = new HashSet<>();
         for (Photo p : unfiltered) available.add(p.identity);
@@ -759,6 +774,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             menu.action("返回照片", R.drawable.tab_photos, () -> switchSection(GallerySection.PHOTOS));
         }
         menu.action("智能筛选组", R.drawable.tab_albums, this::smartGroups);
+        if (section == GallerySection.PHOTOS) menu.action("智能查找", 0, this::enhance);
         menu.action("电脑同步", 0, this::openSync);
         SharedPreferences legacy = getSharedPreferences("retouch-selection", MODE_PRIVATE);
         if (legacy.contains("uris")) menu.action("清除旧版选图授权", 0, () -> {

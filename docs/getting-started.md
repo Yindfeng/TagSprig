@@ -23,6 +23,20 @@ TagSprig 自有代码采用 [MIT 许可证](../LICENSE)。分发副本或实质�
 - 按时间浏览时，手机从 8 列、Windows 从 12 列起按月显示标题。Windows 按文件名排序时隐藏日期标题。缩略图居中裁切，点图交给系统看图应用打开。长按或右键仍可使用照片菜单。
 - 缩略图按可见区域读取。首次切换到密集档时，未读完的照片暂时显示底色。缩放不会改写原图，也不会额外建立磁盘缩略图库。
 
+## 智能查找
+
+基础识别随应用提供。Android 的「智能筛选组」可识别画面类别和图片文字。Windows 的「筛选」使用随包分类模型、系统人脸检测和系统文字识别，对应语言需要安装 OCR 组件。这些功能都可以单独使用。
+
+如需按画面描述或参考照片查找，打开手机「相册 → 智能查找」或 Windows「照片 → 智能查找」。Chinese-CLIP 增强包由预训练模型和词表组成，约 191 MB，每台设备各保存一份。打开页面不会自动下载。
+
+- **直接下载**　点「下载增强模型」或手机上的「通过 Wi-Fi 下载」。此时设备访问 Hugging Face。连接不稳定时可取消并重试。
+- **从电脑导入**　先在 Windows 获取增强包。若外网下载不便，也可以将[模型](https://huggingface.co/Xenova/chinese-clip-vit-base-patch16/resolve/f26904860903e70e050b8f48255e5f48401816e9/onnx/model_quantized.onnx)与[词表](https://huggingface.co/Xenova/chinese-clip-vit-base-patch16/resolve/f26904860903e70e050b8f48255e5f48401816e9/vocab.txt)按原文件名放入同一文件夹，在 Windows 选择「从本机文件夹导入」。两端都核对文件大小和 SHA-256，再启用整个包。
+- **传给手机**　按[配对步骤](#手机成片同步到-windows)连接电脑，Windows 保持接收开启。在「手机同步 → 管理增强模型与手机共享」勾选「允许已配对手机通过局域网获取增强模型」。手机连同一局域网的 Wi-Fi，点「智能查找 → 从电脑导入」。不用开启手机的成片自动发送。电脑端暂停接收、解除配对或退出后会关闭模型共享。
+- **断网查找**　输入「山间的花朵」，或点「以图搜图」选择参考图。也可在照片页长按或右键一张照片，选择「查找相似照片」。从照片页进入会沿用当前筛选范围，从手机相册页进入会查找全部可访问照片。每次最多 200 张，可停止或手动继续。优先展示最接近的结果，点「展开其余」可查看更多候选，手机最多 24 张，电脑最多 60 张。结果按相似度排序，可能包含不符合描述的照片。
+- **移除**　手机点「管理 → 移除增强包」，Windows 点「管理模型 → 移除增强模型」。只移除本机增强包并清空本机查找缓存，原图、已有分组、基础功能和另一台设备的模型均保留。
+
+查找使用缩小后的图像，在当前设备运行，照片和搜索词不上传，也不用于训练模型。不会自动建立全库索引。只有少量近期图像的特征向量保留在内存中，退出进程后清空。
+
 ## 在 Windows 上试用
 
 Windows x64 桌面预览版和 Android 版分别保存数据。已有便携包时，解压整个 `TagSprig-Windows` 文件夹，运行其中的 `TagSprig.exe`。保留同目录的运行库和资源。若只想看示例，可在解压目录运行 `.\TagSprig.exe --samples`，它只打开示例相册，关闭后不保存示例会话的设置。
@@ -48,7 +62,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\windows\Build.ps1 -Zip
 dotnet run --project windows/tests/Library/PhotoLibrary.Tests.csproj -c Release
 dotnet run --project windows/tests/State/LibraryState.Tests.csproj -c Release
 dotnet run --project windows/tests/Sync/Receiver.Tests.csproj -c Release
+dotnet run --project windows/tests/Enhance/Enhance.Tests.csproj -c Release
 ```
+
+智能查找测试默认只验证管理流程，不联网。末尾追加 `-- <模型文件夹>` 可运行公开样片排名测试，追加 `-- --download` 可额外验证在线下载。端到端传输测试仅用于未配对的空白模拟器。给 Sync 测试命令追加 `-- --serve-model <模型文件夹>`，用输出的 `MODEL_PIN` 启动 Android 测试 `app.tagsprig.sync.ModelTransferTest` 的 `-e modelPin` 参数。该模式只监听电脑回环地址，完成后保留模拟器内的模型供 `SemanticEngineTest` 断网复测。
 
 ## 在手机上试用
 

@@ -46,6 +46,10 @@ Pinch on the photo grid to change tile size. On Windows open **全部照片** (A
 
 Long-press a photo and choose **分享** (Share). The selected app receives temporary read access. Save a copy in your export folder to sync it.
 
+## Find photos by description or example
+
+Android and Windows include basic recognition. **智能查找** (Smart search) offers an optional Chinese-CLIP pack of about 191 MB. Download it on either device or transfer it from a paired Windows PC over the local network. Type a Chinese description or select a reference image to rank matches in batches of up to 200. Photos and queries stay on the device. [Setup and removal](docs/getting-started.md#智能查找)
+
 ## Choose the keepers
 
 In Android 1.0, open **相册 → 智能筛选组** to combine dates, folders, screenshots, image categories and text in photos. Recognition runs locally. Choose **扫描旧照片** to include existing images.
