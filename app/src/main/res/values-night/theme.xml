@@ -1,19 +1,17 @@
 <resources>
-    <color name="surface">#28231F</color>
-    <color name="canvas">#1B1816</color>
+    <color name="surface">#292E2B</color>
+    <color name="canvas">#191D1B</color>
     <color name="ink">#F4ECE1</color>
     <color name="muted">#C8BAAC</color>
     <color name="divider">#494039</color>
-    <color name="blue_gray">#A6C6E1</color>
-    <color name="tint">#342E29</color>
+    <color name="blue_gray">#ACD2BB</color>
+    <color name="tint">#35433C</color>
     <color name="danger">#FFB3A5</color>
     <color name="danger_tint">#412A25</color>
     <style name="TagSprigTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:scrollbarThumbVertical">@android:color/transparent</item>
         <item name="android:scrollbarTrackVertical">@android:color/transparent</item>
         <item name="android:colorAccent">@color/blue_gray</item>
-        <item name="android:alertDialogTheme">@style/TagSprigDialog</item>
-        <item name="android:popupMenuStyle">@style/TagSprigPopup</item>
         <item name="android:windowBackground">@drawable/paper</item>
         <item name="android:textColorPrimary">@color/ink</item>
         <item name="android:textColorSecondary">@color/muted</item>
@@ -21,17 +19,5 @@
         <item name="android:colorButtonNormal">@color/tint</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
-    </style>
-    <style name="TagSprigDialog" parent="@android:style/Theme.Material.Dialog.Alert">
-        <item name="android:scrollbarThumbVertical">@android:color/transparent</item>
-        <item name="android:scrollbarTrackVertical">@android:color/transparent</item>
-        <item name="android:colorAccent">@color/blue_gray</item>
-        <item name="android:windowBackground">@drawable/rounded_surface</item>
-        <item name="android:textColorPrimary">@color/ink</item>
-        <item name="android:textColorSecondary">@color/muted</item>
-        <item name="android:dialogCornerRadius">16dp</item>
-    </style>
-    <style name="TagSprigPopup" parent="@android:style/Widget.Material.PopupMenu">
-        <item name="android:popupBackground">@drawable/rounded_surface</item>
     </style>
 </resources>

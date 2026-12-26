@@ -1,5 +1,6 @@
 package app.tagsprig;
 
+import app.tagsprig.ui.AlbumDialog;
 import android.Manifest;
 import android.app.*;
 import android.content.*;
@@ -227,7 +228,7 @@ public final class SmartActivity extends Activity implements GalleryLibrary.List
         catch (org.json.JSONException e) { message.setText("无法读取此组"); }
     }
     private void scan() {
-        new AlertDialog.Builder(this).setTitle("扫描已有照片？")
+        new AlbumDialog.Builder(this).setTitle("扫描已有照片？")
                 .setMessage("仅处理已授权、规则需要且尚未识别的照片。设备会保存必要的识别文字和分类结果，可随时暂停或清除。ML Kit 可能发送性能和使用统计，不上传图片、文字或识别结果。")
                 .setNegativeButton("取消",null).setPositiveButton("开始扫描",(d,i) -> {
                     SmartEngine.prefs(this).edit().putBoolean("past",true).apply();
@@ -248,7 +249,7 @@ public final class SmartActivity extends Activity implements GalleryLibrary.List
         if (group!=null) {
             sheet.action("编辑名称和条件",0,() -> edit(group));
             sheet.action("已排除  ·  " + group.excluded.size(),0,() -> removed(group));
-            sheet.action("删除筛选组",0,() -> new AlertDialog.Builder(this).setTitle("删除「"+group.name+"」？")
+            sheet.action("删除筛选组",0,() -> new AlbumDialog.Builder(this).setTitle("删除「"+group.name+"」？")
                     .setMessage("只删除分组和排除记录，照片不变。").setNegativeButton("取消",null)
                     .setPositiveButton("删除",(d,i) -> {
                         group.delete(this);
@@ -282,7 +283,7 @@ public final class SmartActivity extends Activity implements GalleryLibrary.List
         });
         long bytes = getDatabasePath(SmartIndex.NAME).length();
         sheet.action("清除识别索引  ·  "+(bytes+1023)/1024+" KB",0,() ->
-                new AlertDialog.Builder(this).setTitle("清除本机识别记录？")
+                new AlbumDialog.Builder(this).setTitle("清除本机识别记录？")
                 .setMessage("保留分组、排除记录和照片。现有照片需主动重新扫描。识别组件随应用安装，无单独下载。")
                 .setNegativeButton("取消",null).setPositiveButton("清除",(d,i) ->
                         SmartEngine.clear(this,() -> { if (active) refresh(); })).show());
@@ -387,7 +388,7 @@ public final class SmartActivity extends Activity implements GalleryLibrary.List
         ImageView image = new ImageView(this);
         image.setAdjustViewBounds(true);
         image.setContentDescription(p.name);
-        AlertDialog dialog = new AlertDialog.Builder(this).setView(image).setPositiveButton("关闭",null).show();
+        AlbumDialog dialog = new AlbumDialog.Builder(this).setView(image).setPositiveButton("关闭",null).show();
         thumbnails.execute(() -> {
             try {
                 Bitmap b = PickGroups.decode(this,p.uri,1600);

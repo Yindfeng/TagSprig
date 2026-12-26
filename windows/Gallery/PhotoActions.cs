@@ -78,6 +78,7 @@ internal sealed partial class MainWindow
                         if (index.Items.TryGetValue(path, out var original))
                             index.Items[path] = original with { Source = kind };
                         Save(); RefreshGallery(false);
+            Motion.Turn(Sections.Children[(int)Page.Trash] as Button ?? AddButton, 4);
                     };
                     move.Items.Add(choice);
                 }
@@ -97,13 +98,14 @@ internal sealed partial class MainWindow
     private async void Recycle(string path)
     {
         if (changingTrash) return;
-        if (MessageBox.Show(this, $"将「{Path.GetFileName(path)}」移入最近回收？\n\n仅在 TagSprig 中隐藏，并保留本机恢复副本。磁盘上的原图不变。",
+        if (Prompt.Show(this, $"将「{Path.GetFileName(path)}」移入最近回收？\n\n仅在 tagsprig 中隐藏，并保留本机恢复副本。磁盘上的原图不变。",
             "最近回收", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
         changingTrash = true;
         try
         {
             await state.RecycleAsync(path, data);
             Save(); RefreshGallery(false);
+            Motion.Turn(Sections.Children[(int)Page.Trash] as Button ?? AddButton, 4);
         }
         catch (Exception ex) { Warn("无法保存恢复副本。\n" + ex.Message); }
         finally { changingTrash = false; }
@@ -115,7 +117,7 @@ internal sealed partial class MainWindow
         changingTrash = true;
         try
         {
-            var restored = samples ? await state.RestoreAsync(item, Path.Combine(data, "Restored")) : await state.RestoreAsync(item);
+            var restored = await state.RestoreAsync(item);
             if (restored != item.Original)
             {
                 var dir = Path.GetDirectoryName(restored)!;
@@ -123,6 +125,7 @@ internal sealed partial class MainWindow
                 Warn("已另存恢复副本，原位置的文件未改动。\n" + restored);
             }
             if (Save()) LibraryState.DiscardCopy(item, data);
+            Motion.Fade(Gallery);
             Sidebar();
             StartScan();
             RefreshGallery(false);

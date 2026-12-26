@@ -1,5 +1,6 @@
 package app.tagsprig;
 
+import app.tagsprig.ui.Motion;
 import android.app.Activity;
 import android.graphics.Bitmap;
 import android.view.*;
@@ -26,6 +27,12 @@ final class SwipePhoto extends FrameLayout {
         slop = ViewConfiguration.get(host).getScaledTouchSlop();
         danger = host.getColor(R.color.danger);
 
+        View paper = new View(host);
+        paper.setBackground(ui.bg(ui.surface, 18));
+        paper.setRotation(-1.2f);
+        paper.setScaleX(.97f);
+        paper.setScaleY(.97f);
+        addView(paper, -1, -1);
         picture = new ImageView(host);
         picture.setScaleType(ImageView.ScaleType.FIT_CENTER);
         picture.setOutlineProvider(new ViewOutlineProvider() {
@@ -77,6 +84,13 @@ final class SwipePhoto extends FrameLayout {
         badge.setVisibility(INVISIBLE);
         setZoom(false, 0, 0);
         ready = bitmap != null;
+        if (ready && Motion.enabled(getContext())) {
+            picture.setPivotX(getWidth()/2f);
+            picture.setPivotY(getHeight()/2f);
+            picture.setScaleX(.965f);
+            picture.setScaleY(.965f);
+            picture.animate().scaleX(1).scaleY(1).setDuration(175).start();
+        }
         exiting = false;
         setContentDescription(name + "，双击放大或还原");
     }
@@ -99,7 +113,7 @@ final class SwipePhoto extends FrameLayout {
         performHapticFeedback(HapticFeedbackConstants.CONFIRM);
         float direction = keep ? -1 : 1;
         picture.animate().translationX(direction * getWidth()).rotation(direction * 6)
-                .alpha(0f).setDuration(165).withEndAction(() -> decide.accept(keep)).start();
+                .alpha(0f).setDuration(Motion.duration(getContext(),185)).withEndAction(() -> decide.accept(keep)).start();
     }
 
     @Override public boolean performClick() { return super.performClick(); }
@@ -111,6 +125,7 @@ final class SwipePhoto extends FrameLayout {
             ignore = false;
             sliding = false;
             picture.animate().cancel();
+            if (!zoom) setZoom(false, 0, 0);
             downX = e.getX();
             downY = e.getY();
         }
@@ -143,7 +158,8 @@ final class SwipePhoto extends FrameLayout {
                     && Math.abs(dx) > Math.abs(dy)) choose(dx < 0);
             else {
                 badge.setVisibility(INVISIBLE);
-                picture.animate().translationX(0).rotation(0).setDuration(145).start();
+                picture.animate().translationX(0).rotation(0).setDuration(Motion.duration(getContext(),210))
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(.8f)).start();
             }
         }
         return true;

@@ -92,6 +92,11 @@ internal sealed partial class CalendarPage : UserControl
 
     private void Select(DateOnly day)
     {
+        if (day != selected)
+        {
+            Motion.Slide(Days, day.Month != selected.Month ? Math.Sign(day.DayNumber-selected.DayNumber)*15 : 0);
+            Motion.Fade(DateTitle);
+        }
         selected = CalendarDate.Limit(day);
         MonthTitle.Text = selected.ToString("yyyy年 M月", CalendarDate.Chinese);
         DateTitle.Text = selected.ToString("yyyy年M月d日  ddd", CalendarDate.Chinese);
@@ -213,6 +218,7 @@ internal sealed partial class CalendarPage : UserControl
             Attach.Visibility = large == null ? Visibility.Visible : Visibility.Collapsed;
             AttachLabel.Text = result.attached ? "重新选图" : "贴照片";
             Cover.Background = large == null ? null : new ImageBrush(large) { Stretch = Stretch.UniformToFill };
+            if (large != null) { Motion.Turn(Cover, -3); Motion.Fade(Cover); }
             Cover.Visibility = large != null ? Visibility.Visible : Visibility.Collapsed;
             Manage.Visibility = result.attached ? Visibility.Visible : Visibility.Collapsed;
             Book.Visibility = journal.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -220,6 +226,7 @@ internal sealed partial class CalendarPage : UserControl
             AutomationProperties.SetName(Edit, hasDraft ? "继续写日记" : journal.Length == 0 ? "写日记" : "编辑日记");
             AutomationProperties.SetName(Attach, AttachLabel.Text);
             Records.Visibility = Visibility.Visible;
+            Motion.Fade(Note);
             foreach (var past in result.memories)
             {
                 var row = new DockPanel();
@@ -235,6 +242,7 @@ internal sealed partial class CalendarPage : UserControl
                 button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
                 AutomationProperties.SetName(button, "查看 " + past.ToString("D", CalendarDate.Chinese));
                 Memories.Children.Add(button);
+                Motion.Slide(button, 12);
                 var memory = await Task.Run(() =>
                 {
                     string first;
@@ -254,5 +262,5 @@ internal sealed partial class CalendarPage : UserControl
         catch (Exception) { if (!token.IsCancellationRequested) Error("暂时无法读取当天记录"); }
     }
 
-    private void Error(string text) => MessageBox.Show(host, text, "照片日历", MessageBoxButton.OK, MessageBoxImage.Information);
+    private void Error(string text) => Prompt.Show(host, text, "照片日历", MessageBoxButton.OK, MessageBoxImage.Information);
 }

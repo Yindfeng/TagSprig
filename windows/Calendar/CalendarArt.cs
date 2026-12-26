@@ -5,11 +5,11 @@ using System.Xml.Linq;
 
 namespace TagSprig;
 
-// The four calendar drawings use a common 56-unit viewport and flat filled paths.
+// Shared flat vector illustrations, including the transfer diagram.
 public static class CalendarArt
 {
     public static readonly DrawingImage Photo = Load("print"), Journal = Load("journal"),
-        Bell = Load("bell"), Memory = Load("memory");
+        Bell = Load("bell"), Memory = Load("memory"), Link = Load("link");
 
     private static DrawingImage Load(string name)
     {

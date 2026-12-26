@@ -64,6 +64,7 @@ internal sealed partial class EnhancedWindow : Window
         manageOnly = paths == null;
         managing = manageOnly || !store.Installed;
         InitializeComponent();
+        Prompt.Frame(this);
         Width = Math.Min(Width, SystemParameters.WorkArea.Width - 20);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height - 20);
         Wall.Attach(Results, density);
@@ -186,7 +187,7 @@ internal sealed partial class EnhancedWindow : Window
 
     private void RemoveModel(object sender, RoutedEventArgs e)
     {
-        if (MessageBox.Show(this, "移除本机增强模型并关闭共享？基础识别、原图和手机上的模型都会保留。",
+        if (Prompt.Show(this, "移除本机增强模型并关闭共享？基础识别、原图和手机上的模型都会保留。",
             "移除增强模型", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
         store.Share = false;

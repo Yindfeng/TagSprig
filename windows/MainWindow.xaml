@@ -1,7 +1,7 @@
 <Window x:Class="TagSprig.MainWindow" x:ClassModifier="internal"
         xmlns:local="clr-namespace:TagSprig"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="TagSprig" Icon="Assets/bird.ico" Width="1230" Height="836" MinWidth="960" MinHeight="610"
+        Title="tagsprig" Icon="Assets/bird.ico" Width="1230" Height="836" MinWidth="960" MinHeight="610"
         WindowStartupLocation="CenterScreen" WindowStyle="None" Background="{DynamicResource Paper}"
         FontFamily="Microsoft YaHei UI" FontSize="13" Foreground="{DynamicResource Ink}" UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display" AllowDrop="True" Drop="FolderDrop" PreviewKeyDown="Shortcut">
@@ -24,7 +24,7 @@
     <DockPanel Margin="15,0,15,17">
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="77" Margin="10,0">
           <Image Width="39" Height="39" x:Name="BrandIcon" RenderOptions.BitmapScalingMode="HighQuality"/>
-          <TextBlock Text="TagSprig" Margin="11,0,0,0" VerticalAlignment="Center" FontFamily="{StaticResource TitleFace}" FontSize="24"/>
+          <TextBlock Text="tagsprig" Margin="11,0,0,0" VerticalAlignment="Center" FontFamily="{StaticResource TitleFace}" FontSize="24"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Bottom">
           <Button x:Name="ScanStatus" Margin="0,20,0,0" Click="StatusMenu" HorizontalContentAlignment="Stretch" Padding="9,7" ToolTip="暂停或重新读取照片列表">
@@ -40,7 +40,13 @@
         <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" WindowChrome.IsHitTestVisibleInChrome="True">
           <StackPanel>
             <TextBlock Text="资料库" Margin="12,17,0,9" Style="{StaticResource Caption}"/>
-            <StackPanel x:Name="Sections"/>
+            <Grid>
+              <Border x:Name="Marker" Background="{DynamicResource Tint}" Height="42" Margin="0,1,0,0"
+                      VerticalAlignment="Top" CornerRadius="14" IsHitTestVisible="False">
+                <Border.RenderTransform><TranslateTransform x:Name="SelectionShift"/></Border.RenderTransform>
+              </Border>
+              <StackPanel x:Name="Sections"/>
+            </Grid>
             <DockPanel Margin="12,29,2,6">
               <Button DockPanel.Dock="Right" ToolTip="管理照片来源" Padding="7,5" Click="SourceMenu"><TextBlock Style="{StaticResource Icon}" Text="&#xE712;"/></Button>
             <TextBlock Text="照片分类" Style="{StaticResource Caption}"/>
@@ -59,15 +65,12 @@
         </StackPanel>
         <Button x:Name="ModeButton" DockPanel.Dock="Right" Click="ChooseMode" Padding="0" Width="36" Height="36"
                 Margin="10,0,0,0" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
-          <Grid Width="34" Height="34">
-            <Ellipse Fill="{DynamicResource Tint}"/>
-            <Ellipse Width="16" Height="16" Stroke="{DynamicResource Ink}" StrokeThickness="1.5"/>
-            <Path Fill="{DynamicResource Ink}" Data="M17,9 A8,8 0 0 0 17,25 Z"/>
-          </Grid>
+          <local:Aperture x:Name="Lens" Width="34" Height="34"/>
         </Button>
-        <Button DockPanel.Dock="Right" ToolTip="更多" AutomationProperties.Name="更多" Click="MoreMenu" Padding="8"
+        <Button DockPanel.Dock="Right" ToolTip="关于应用" AutomationProperties.Name="关于应用" Click="OpenAbout" Padding="8"
                 WindowChrome.IsHitTestVisibleInChrome="True" VerticalAlignment="Center">
-          <TextBlock Style="{StaticResource Icon}" Text="&#xE712;"/>
+          <Path Stroke="{DynamicResource Ink}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                Data="M9,1 A8,8 0 1 1 8.99,1 M9,8 L9,13 M9,5.3 L9,5.6"/>
         </Button>
         <Button x:Name="AddButton" DockPanel.Dock="Right" Click="AddFolder" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"
                 WindowChrome.IsHitTestVisibleInChrome="True">
@@ -82,6 +85,7 @@
       <StackPanel x:Name="PageHeading" Grid.Row="1" Margin="31,4,31,18">
         <DockPanel>
           <StackPanel x:Name="LayoutTools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="Batch" Visibility="Collapsed" ToolTip="拖出所选照片以复制，按 Esc 取消" Foreground="{DynamicResource Accent}"/>
             <Button x:Name="EnhanceButton" Click="OpenSearch" Content="智能查找" Padding="10,7" ToolTip="描述画面或用照片查找相似内容 · 可选增强模型"/>
             <Button x:Name="FilterButton" Click="ToggleFilters" Content="筛选" Padding="12,7" Foreground="{DynamicResource Accent}"/>
             <Button x:Name="SortButton" Padding="10,7" Click="SortMenu" ToolTip="排序方式"/>
@@ -202,9 +206,10 @@
           <StackPanel x:Name="Panel" Margin="0,0,5,22"/>
         </ScrollViewer>
         <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed" Margin="0,0,0,50">
-          <TextBlock Style="{StaticResource Icon}" Text="&#xEB9F;" HorizontalAlignment="Center" Foreground="{DynamicResource Accent}" FontSize="36"/>
+          <local:Robin x:Name="EmptyBird" Width="74" Height="74" HorizontalAlignment="Center"/>
           <TextBlock x:Name="EmptyTitle" FontSize="18" FontWeight="SemiBold" Margin="0,15,0,7" HorizontalAlignment="Center"/>
           <TextBlock x:Name="EmptyDetail" Foreground="{DynamicResource Muted}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="460"/>
+          <Button x:Name="EmptyAdd" Click="AddFolder" Content="添加文件夹" Style="{StaticResource Primary}" Margin="0,18,0,0" HorizontalAlignment="Center" Visibility="Collapsed"/>
         </StackPanel>
       </Grid>
     </Grid>

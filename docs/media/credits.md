@@ -16,7 +16,7 @@
 
 [播放 40 秒短片](https://yindfeng.github.io/TagSprig/#demo) · [封面](revisit.jpg) · [日历截图](photo-journal.webp)
 
-片中的旧照重拍已从当前版本移除。短片采用 [TagSprig 开发版 6627f13](https://github.com/Yindfeng/TagSprig/commit/6627f13) 在 Android 17 模拟器中的界面。片中的日期是演示者选定的贴图日期。重拍一段用两张河口湖照片分别作为手选旧照和模拟后摄输入，手动对齐山顶。修图时在 Google Markup 中打开两张照片，演示悬浮参考和手动换图。展示第三方界面仅为说明操作，不代表合作或背书。
+片中的旧照重拍已从当前版本移除。短片采用 [tagsprig 开发版 6627f13](https://github.com/Yindfeng/TagSprig/commit/6627f13) 在 Android 17 模拟器中的界面。片中的日期是演示者选定的贴图日期。重拍一段用两张河口湖照片分别作为手选旧照和模拟后摄输入，手动对齐山顶。修图时在 Google Markup 中打开两张照片，演示悬浮参考和手动换图。展示第三方界面仅为说明操作，不代表合作或背书。
 
 采用 [Video Shotcraft](https://github.com/Vincentwei1021/video-shotcraft) 设计字标描画、相纸展开和分界线滑动，使用 Remotion 制作。界面按镜头裁切放大，点按、滑动、图层变化和画面衔接由动画呈现。[官网](https://yindfeng.github.io/TagSprig/) 配有中文、日语、英语字幕。
 
@@ -50,7 +50,7 @@
 
 ## Windows 界面
 
-[Windows 版照片页](windows-gallery.png) 来自 TagSprig 桌面预览版的示例相册，使用以下六张美国国家公园管理局 NPGallery 照片。以下素材页均标注公有领域，可查看摄影署名、原图及授权记录。中文名称为演示文件名。
+[Windows 版照片页](windows-gallery.png) 来自 tagsprig 的历史桌面预览版（当前素材位于 `windows/tests/Fixtures/`，不随客户端分发），使用以下六张美国国家公园管理局 NPGallery 照片。以下素材页均标注公有领域，可查看摄影署名、原图及授权记录。中文名称为演示文件名。
 
 | 演示照片 | 摄影署名 | 原始记录 |
 | --- | --- | --- |

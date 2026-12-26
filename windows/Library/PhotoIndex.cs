@@ -47,7 +47,7 @@ internal sealed class PhotoIndex
     internal static bool Under(string path, string folder) => path.StartsWith(
         Path.TrimEndingDirectorySeparator(folder).TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
 
-    internal async Task ScanAsync(string[] roots, bool samples = false,
+    internal async Task ScanAsync(string[] roots,
         IReadOnlyDictionary<string, PhotoSource>? assignments = null,
         IReadOnlyDictionary<string, PhotoSource>? edits = null)
     {
@@ -66,7 +66,7 @@ internal sealed class PhotoIndex
                     token.ThrowIfCancellationRequested();
                     while (Paused) await Task.Delay(200, token);
                     if (!seen.Add(path) || Under(path, cacheDirectory)
-                        || (!samples && Under(path, AppContext.BaseDirectory))) continue;
+                        || Under(path, AppContext.BaseDirectory)) continue;
                     try
                     {
                         var info = new FileInfo(path);

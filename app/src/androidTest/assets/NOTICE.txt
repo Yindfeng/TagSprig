@@ -8,5 +8,5 @@ apple.jpg — Red Apple, Abhijit Tembhekar, CC BY 2.0, unmodified from Wikimedia
 https://commons.wikimedia.org/wiki/File:Red_Apple.jpg
 https://creativecommons.org/licenses/by/2.0/
 The six Chinese-named landscape and wildlife JPEGs are unmodified NPS samples
-from windows/Samples. See docs/media/credits.md for authors and NPGallery links.
+from windows/tests/Fixtures. See docs/media/credits.md for authors and NPGallery links.
 All of these images are used here for regression tests only.

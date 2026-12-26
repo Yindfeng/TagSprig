@@ -7,7 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Calendar/CalendarDate.cs;../../Calendar/CalendarStore.cs;../../Library/PhotoLibrary.cs"/>
-    <None Include="../../Samples/冰川湖.jpg" Link="a.jpg" CopyToOutputDirectory="PreserveNewest"/>
-    <None Include="../../Samples/林中瀑布.jpg" Link="b.jpg" CopyToOutputDirectory="PreserveNewest"/>
+    <None Include="../Fixtures/冰川湖.jpg" Link="a.jpg" CopyToOutputDirectory="PreserveNewest"/>
+    <None Include="../Fixtures/林中瀑布.jpg" Link="b.jpg" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
 </Project>

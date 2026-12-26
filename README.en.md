@@ -4,7 +4,7 @@
   <img src="app/src/main/res/drawable-nodpi/bird_portrait.webp" width="76" height="76" alt="A little bird holding a photo">
 </p>
 
-<h1 align="center">TagSprig</h1>
+<h1 align="center">tagsprig</h1>
 
 <p align="center">
   Pick your best shots, keep a photo journal, and sync finished photos to your Windows PC.
@@ -20,7 +20,7 @@
 | [Web demo](https://yindfeng.github.io/TagSprig/#en) | Try both demos in English with sample photos. Refresh to start over. |
 | [Android APK 0.8.1](https://github.com/Yindfeng/TagSprig/releases/tag/v0.8.1) | Floating reference, edit queue, and accent colors on Android 11 or later. This release still has the older gallery and search. |
 | [Android from source](#build-for-android) | Build this version for the new gallery, photo filters, culling, calendar, PC sync, and light and dark modes. These features are unavailable in the 0.8.1 APK. |
-| [Windows preview](#windows-preview) | Browse folders, combine filters, recognize subjects and text on demand, and receive exports from Android. |
+| [Windows desktop](#windows-desktop) | Browse folders, combine filters, recognize subjects and text on demand, and receive exports from Android. |
 
 The apps use Chinese labels. You’ll find the key ones alongside the English instructions below.
 
@@ -36,7 +36,7 @@ The apps use Chinese labels. You’ll find the key ones alongside the English in
 
 Build both apps from source. On Windows, open **手机同步** (Phone sync), start pairing and select a destination. On Android, open **相册 → 电脑同步** (Albums → PC sync). Connect to the same local network over Wi-Fi, enter the PC address and confirm matching codes on both screens.
 
-On Android, tap **选一张成片识别来源** (Choose a sample) to send new images from the same app and directory. If the source is unavailable or several editors share a dedicated output folder, tap **直接选择文件夹** (Choose folder) to send new or changed photos directly in that folder. Existing photos are skipped. Leave TagSprig running on the PC. Keep pending exports on the phone until the PC receives them. Background checks can take time. Tap **立即检查** (Check now) to retry. Deleting a photo on the phone leaves the PC copy intact.
+On Android, tap **选一张成片识别来源** (Choose a sample) to send new images from the same app and directory. If the source is unavailable or several editors share a dedicated output folder, tap **直接选择文件夹** (Choose folder) to send new or changed photos directly in that folder. Existing photos are skipped. Leave tagsprig running on the PC. Keep pending exports on the phone until the PC receives them. Background checks can take time. Tap **立即检查** (Check now) to retry. Deleting a photo on the phone leaves the PC copy intact.
 
 ## Zoom the gallery
 
@@ -52,11 +52,11 @@ Android and Windows include basic recognition. **智能查找** (Smart search) o
 
 ## Choose the keepers
 
-In Android 1.0, open **相册 → 智能筛选组** to combine dates, folders, screenshots, image categories and text in photos. Recognition runs locally. Choose **扫描旧照片** to include existing images.
+In Android 1.1, open **相册 → 智能筛选组** to combine dates, folders, screenshots, image categories and text in photos. Recognition runs locally. Choose **扫描旧照片** to include existing images.
 
-In the Android source build, use **筛选** (Filter) to narrow your selection, then tap **挑片** (Cull) in the bottom bar. TagSprig groups similar shots on your device in batches of up to 200. It only analyzes a batch when you start culling.
+In the Android source build, use **筛选** (Filter) to narrow your selection, then tap **挑片** (Cull) in the bottom bar. tagsprig groups similar shots on your device in batches of up to 200. It only analyzes a batch when you start culling.
 
-**Swipe left to keep a shot. Swipe right to mark it for deletion.** Double-tap to inspect details and again to resume swiping. TagSprig can point out when someone may have blinked or a face looks blurry. You make the final call.
+**Swipe left to keep a shot. Swipe right to mark it for deletion.** Double-tap to inspect details and again to resume swiping. tagsprig can point out when someone may have blinked or a face looks blurry. You make the final call.
 
 Tap **查看结果** (Review results) to undo a choice, share keepers or save them to **已挑选** (Picks), or confirm which photos to move to **最近回收** (Recently Deleted). Swiping alone leaves your originals untouched.
 
@@ -68,7 +68,7 @@ Open **日历** (Calendar) in the Android source build. Pick a date and add one 
 
 Swipe down to see the whole month. Swipe up on the dates to return to the same week. Under **往年今天** (On this day), tap a year to revisit that date. In the [calendar demo](https://yindfeng.github.io/TagSprig/#en/journal), try the 25th.
 
-The calendar works without access to your entire library. It stores entries and reduced-size JPEG copies on your phone, leaving the originals unchanged. **Clearing app data or uninstalling TagSprig removes journal entries, calendar photos, and local recovery copies.**
+The calendar works without access to your entire library. It stores entries and reduced-size JPEG copies on your phone, leaving the originals unchanged. **Clearing app data or uninstalling tagsprig removes journal entries, calendar photos, and local recovery copies.**
 
 ## Build for Android
 
@@ -80,11 +80,11 @@ On Windows, you can also install the debug build from the repository root with a
 .\gradlew.bat :app:installDebug
 ```
 
-## Windows preview
+## Windows desktop
 
 On Windows 10 version 2004 or later (x64), install the .NET 10 SDK and run [`TagSprig-Windows.cmd`](TagSprig-Windows.cmd) from the repository root. It builds the app on first launch. Browse screenshots, camera photos, and game captures in separate rows, or drag a folder into the window.
 
-To explore just the sample album after building, run `.\windows\build\TagSprig-Windows\TagSprig.exe --samples`.
+In the 1.1 source build, select a folder to get started. Existing users keep their sources. Both apps offer a photo calendar, a journal and reminders. Use the aperture to switch between light and dark appearances.
 
 ## Development and licensing
 
@@ -92,6 +92,6 @@ To explore just the sample album after building, run `.\windows\build\TagSprig-W
 
 The [architecture overview](AGENTS.md#目录与架构) and [build and testing guide](docs/getting-started.md) are in Chinese.
 
-TagSprig’s original code is available under the [MIT License](LICENSE). Keep the copyright and license notices when redistributing copies or substantial portions of the code. The bird artwork, photos, and demo media have separate terms. See the [third-party notices](THIRD_PARTY.md) and [media credits](docs/media/credits.md).
+tagsprig’s original code is available under the [MIT License](LICENSE). Keep the copyright and license notices when redistributing copies or substantial portions of the code. The bird artwork, photos, and demo media have separate terms. See the [third-party notices](THIRD_PARTY.md) and [media credits](docs/media/credits.md).
 
 <sub>Android is a trademark of Google LLC.</sub>

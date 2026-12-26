@@ -9,12 +9,7 @@ namespace TagSprig;
 
 internal sealed partial class MainWindow
 {
-    private void MoreMenu(object sender, RoutedEventArgs e)
-    {
-        var menu = MenuFor((Button)sender);
-        Option(menu, "关于应用", () => new AboutWindow(this, BrandIcon.Source).ShowDialog());
-        menu.IsOpen = true;
-    }
+    private void OpenAbout(object sender, RoutedEventArgs e) => new AboutWindow(this).ShowDialog();
 }
 
 internal sealed partial class AboutWindow : Window
@@ -24,11 +19,11 @@ internal sealed partial class AboutWindow : Window
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
         ?? typeof(AboutWindow).Assembly.GetName().Version!.ToString(2);
 
-    internal AboutWindow(Window owner, System.Windows.Media.ImageSource bird)
+    internal AboutWindow(Window owner)
     {
         InitializeComponent();
+        Prompt.Frame(this);
         Owner = owner;
-        Bird.Source = bird;
         VersionLabel.Text = "版本 " + Version;
         EmailButton.Content = Email;
     }
@@ -41,7 +36,7 @@ internal sealed partial class AboutWindow : Window
 
     internal static string Mail()
     {
-        string subject = "[TagSprig 拾序反馈] Windows - " + Version;
+        string subject = "[tagsprig 反馈] Windows - " + Version;
         string body = "问题描述：\r\n\r\n复现步骤：\r\n\r\n期望效果：\r\n\r\n其他建议：\r\n\r\n────────────────\r\n应用版本："
             + Version + "\r\n操作系统：Windows\r\n系统版本：" + Environment.OSVersion.Version;
         return "mailto:" + Email + "?subject=" + Uri.EscapeDataString(subject) + "&body=" + Uri.EscapeDataString(body);

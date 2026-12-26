@@ -57,7 +57,7 @@ public class PhotoGridTest {
         int[] clicks={0};
         PhotoGrid.Actions actions=new PhotoGrid.Actions() {
             public void open(Photo p) { assertSame(photos.get(5050),p); clicks[0]++; }
-            public void options(Photo p,int x,int y) { fail("unexpected long press"); }
+            public void selected(int count) { assertEquals(0, count); }
         };
         try {
             inst.runOnMainSync(() -> {

@@ -1,5 +1,6 @@
 package app.tagsprig;
 
+import app.tagsprig.ui.AlbumDialog;
 import android.app.*;
 import android.content.*;
 import android.os.Bundle;
@@ -55,7 +56,10 @@ final class PhotoFilter {
         LinearLayout panel = ui.column();
         panel.setPadding(ui.dp(22), ui.dp(22), ui.dp(22), ui.dp(18));
         panel.setBackground(ui.bg(ui.surface, 24));
-        panel.addView(ui.heading("新建相册", 22));
+        TextView heading = ui.heading("新建相册", 22);
+        heading.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.tab_albums,0,0,0);
+        heading.setCompoundDrawablePadding(ui.dp(12));
+        panel.addView(heading);
         ui.gap(panel, 18);
         panel.addView(input, -1, -2);
         TextView error = ui.text("", 14, false);
@@ -97,6 +101,7 @@ final class PhotoFilter {
         window.setDimAmount(.26f);
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         dialog.show();
+        app.tagsprig.ui.Motion.enter(panel, 10);
         window.setLayout(Math.min(ui.dp(392), host.getResources().getDisplayMetrics().widthPixels - ui.dp(40)), -2);
     }
 
@@ -104,7 +109,7 @@ final class PhotoFilter {
         String[] names = names().toArray(new String[0]);
         boolean[] checked = new boolean[names.length];
         for (int i = 0; i < names.length; i++) checked[i] = members(names[i]).contains(photo.identity);
-        new AlertDialog.Builder(host).setTitle("加入相册").setMultiChoiceItems(names, checked, (d,i,on) -> checked[i] = on)
+        new AlbumDialog.Builder(host).setTitle("加入相册").setMultiChoiceItems(names, checked, (d,i,on) -> checked[i] = on)
                 .setNeutralButton("新建", (d,i) -> create(host, () -> assign(host, photo, refresh)))
                 .setNegativeButton("取消", null).setPositiveButton("保存", (d,which) -> {
                     SharedPreferences.Editor e = albums.edit();
@@ -115,7 +120,7 @@ final class PhotoFilter {
                     }
                     e.apply();
                     refresh.run();
-                }).show().getListView().setVerticalScrollBarEnabled(false);
+                }).show();
     }
 
     static String format(Photo p) {
@@ -216,14 +221,14 @@ final class PhotoFilter {
                 row.setSelected(draft.containsKey(key));
             };
             update.run();
-            row.setOnClickListener(v -> new AlertDialog.Builder(host).setTitle(key)
+            row.setOnClickListener(v -> new AlbumDialog.Builder(host).setTitle(key)
                     .setSingleChoiceItems(options.toArray(new String[0]),options.indexOf(draft.getString(key,"全部")),
                             (dialog,index) -> {
                                 if (index == 0) draft.remove(key); else draft.putString(key,options.get(index));
                                 update.run();
                                 describe.run();
                                 dialog.dismiss();
-                            }).show().getListView().setVerticalScrollBarEnabled(false));
+                            }).show());
             sheet.add(row);
         }
         sheet.group();

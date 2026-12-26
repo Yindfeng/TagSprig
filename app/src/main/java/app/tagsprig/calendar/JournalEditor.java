@@ -1,7 +1,8 @@
 package app.tagsprig.calendar;
 
+import app.tagsprig.ui.AlbumDialog;
+import app.tagsprig.ui.Motion;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.InputFilter;
 import android.text.InputType;
@@ -68,14 +69,13 @@ final class JournalEditor {
         input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(20000)});
         input.setText(text);
         input.setSelection(0);
-        int gap = ui.dp(18);
-        AlertDialog.Builder builder = new AlertDialog.Builder(host)
+        AlbumDialog.Builder builder = new AlbumDialog.Builder(host)
                 .setTitle(day.format(DateTimeFormatter.ofPattern("yyyy年M月d日  E", Locale.CHINA)))
                 .setPositiveButton("保存", null)
                 .setNegativeButton("取消", null);
         if (!original.isEmpty()) builder.setNeutralButton("删除", null);
-        AlertDialog dialog = builder.create();
-        dialog.setView(input, gap, ui.dp(14), gap, 0);
+        AlbumDialog dialog = builder.create();
+        dialog.setView(input);
         dialog.setCanceledOnTouchOutside(false);
         dialog.setOnDismissListener(d -> field = null);
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
@@ -83,30 +83,30 @@ final class JournalEditor {
                                       : WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN));
         dialog.show();
         if (original.isEmpty()) input.requestFocus();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+        dialog.getButton(AlbumDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String value = input.getText().toString().trim();
             if (value.isEmpty()) {
                 input.setError(original.isEmpty() ? "写点内容再保存" : "要移除这篇日记，请点删除");
             } else if (original.equals(value)) dialog.dismiss();
             else write(dialog, day, value);
         });
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v ->
-                new AlertDialog.Builder(host).setTitle("删除这篇日记？")
+        dialog.getButton(AlbumDialog.BUTTON_NEUTRAL).setOnClickListener(v ->
+                new AlbumDialog.Builder(host).setTitle("删除这篇日记？")
                         .setMessage("只删除文字，保留这一天的照片和提醒。")
                         .setNegativeButton("取消", null)
                         .setPositiveButton("删除", (d, which) -> write(dialog, day, "")).show());
     }
 
-    private void setSaving(AlertDialog dialog, boolean busy) {
+    private void setSaving(AlbumDialog dialog, boolean busy) {
         saving = busy;
         dialog.setCancelable(!busy);
         field.setEnabled(!busy);
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(!busy);
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(!busy);
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(!busy);
+        dialog.getButton(AlbumDialog.BUTTON_POSITIVE).setEnabled(!busy);
+        dialog.getButton(AlbumDialog.BUTTON_NEGATIVE).setEnabled(!busy);
+        dialog.getButton(AlbumDialog.BUTTON_NEUTRAL).setEnabled(!busy);
     }
 
-    private void write(AlertDialog dialog, LocalDate day, String text) {
+    private void write(AlbumDialog dialog, LocalDate day, String text) {
         if (saving) return;
         setSaving(dialog, true);
         worker.execute(() -> {

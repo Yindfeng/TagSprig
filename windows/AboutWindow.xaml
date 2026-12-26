@@ -1,5 +1,5 @@
 <Window x:Class="TagSprig.AboutWindow" x:ClassModifier="internal"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:TagSprig" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="关于应用" Icon="Assets/bird.ico" Width="442" Height="510" MinWidth="340" MinHeight="330"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Microsoft YaHei UI"
         FontSize="14" Background="{DynamicResource Paper}" Foreground="{DynamicResource Ink}">
@@ -11,8 +11,8 @@
   </Window.Resources>
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="32,26">
-      <Image x:Name="Bird" Width="80" Height="80" RenderOptions.BitmapScalingMode="HighQuality"/>
-      <TextBlock Text="拾序  TagSprig" FontFamily="{StaticResource TitleFace}" FontSize="25" Margin="0,12,0,5" HorizontalAlignment="Center"/>
+      <local:Robin Width="80" Height="80" Cursor="Hand" Focusable="True" ToolTip="点按重播" AutomationProperties.Name="知更鸟，点按重播"/>
+      <TextBlock Text="tagsprig" FontFamily="{StaticResource TitleFace}" FontSize="25" Margin="0,12,0,5" HorizontalAlignment="Center"/>
       <TextBlock x:Name="VersionLabel" Style="{StaticResource Caption}" HorizontalAlignment="Center"/>
       <Border Background="{DynamicResource Surface}" CornerRadius="16" Margin="0,25,0,12" Padding="4">
         <StackPanel>

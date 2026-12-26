@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Threading;
 using System.Windows;
 
@@ -16,27 +15,30 @@ public partial class App : Application
         }
     }
 
+    private readonly string storage;
+    public App() : this(LibraryState.Data) { }
+    internal App(string storage) { this.storage = storage; }
     private Mutex? singleInstance;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        bool samples = e.Args.Contains("--samples");
-        singleInstance = new Mutex(true, @"Local\TagSprig.Windows" + (samples ? ".Samples" : ""), out var first);
+        singleInstance = new Mutex(true, @"Local\TagSprig.Windows", out var first);
         if (!first)
         {
-            MessageBox.Show("TagSprig 已在运行，请从任务栏打开。", "TagSprig");
+            MessageBox.Show("tagsprig 已在运行，请从任务栏打开。", "tagsprig");
             Shutdown();
             return;
         }
         try
         {
-            MainWindow = new MainWindow(samples);
+            Motion.Initialize();
+            MainWindow = new MainWindow(storage);
             MainWindow.Show();
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "无法打开 TagSprig");
+            MessageBox.Show(ex.Message, "无法打开 tagsprig");
             Shutdown(1);
         }
     }

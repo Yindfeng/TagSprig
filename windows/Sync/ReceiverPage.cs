@@ -15,6 +15,7 @@ internal sealed partial class MainWindow
 {
     private PhotoReceiver? receiver;
     private string receiveStatus = "";
+    private bool newReceipt;
     private string SyncData => Path.Combine(data, "Sync");
     private bool Paired => File.Exists(Path.Combine(SyncData, "phone.trust"));
     private int listenerId;
@@ -29,7 +30,7 @@ internal sealed partial class MainWindow
 
     private void ResumeReceiver()
     {
-        if (!samples && state.ReceivePhone && Paired && state.Inbox.Length > 0) StartReceiver();
+        if (state.ReceivePhone && Paired && state.Inbox.Length > 0) StartReceiver();
     }
 
     private void StartReceiver()
@@ -42,11 +43,12 @@ internal sealed partial class MainWindow
             {
                 if (closed || id != listenerId) return;
                 receiveStatus = message;
+                newReceipt = page == Page.Sync && message.StartsWith("已收到", StringComparison.Ordinal);
                 if (page == Page.Sync) Navigate(Page.Sync);
             }), code => Dispatcher.InvokeAsync(() =>
             {
                 if (closed || id != listenerId) return false;
-                return MessageBox.Show(this, $"手机上显示的号码也是 {code[..5]}  {code[5..]} 吗？\n\n仅在你刚刚发起配对且两端号码完全一致时允许。", "允许这台手机发送照片？",
+                return Prompt.Show(this, $"手机上显示的号码也是 {code[..5]}  {code[5..]} 吗？\n\n仅在你刚刚发起配对且两端号码完全一致时允许。", "允许这台手机发送照片？",
                     MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
             }).Task, modelSource: part => enhancements?.OpenPart(part));
             receiver.Start();
@@ -70,21 +72,42 @@ internal sealed partial class MainWindow
             Margin = new Thickness(0, 0, 0, 12), FontWeight = strong ? FontWeights.SemiBold : FontWeights.Normal,
             FontFamily = strong ? (FontFamily)FindResource("TitleFace") : FontFamily
         }, TextBlock.ForegroundProperty, strong ? "Ink" : "Muted");
-        if (samples) { Panel.Children.Add(Line("示例模式不会监听网络。请在正常启动的 TagSprig 中配对。")); return; }
+        var connection = new Grid { Height=68, Width=180, HorizontalAlignment=HorizontalAlignment.Left };
+        connection.Children.Add(new Image { Source=CalendarArt.Link, Width=154, Height=48, Opacity=Paired ? 1 : .7 });
+        Panel.Children.Add(connection);
+        if (newReceipt && Motion.Enabled) {
+            var print = new Image { Source=CalendarArt.Photo, Width=28, Height=28, Opacity=0 };
+            connection.Children.Add(print);
+            var move = new System.Windows.Media.TranslateTransform();
+            print.RenderTransform = move;
+            move.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,Motion.Curve(-60,45,460));
+            print.BeginAnimation(OpacityProperty,Motion.Curve(1,0,480));
+        }
+        newReceipt = false;
         bool running = receiver != null, paired = Paired;
         Counter.Text = running ? (paired ? "接收中" : "等待配对") : "未开启";
         var card = new StackPanel();
         Panel.Children.Add(SetBrush(new Border { Child = card, CornerRadius = new CornerRadius(12),
             Padding = new Thickness(24), Margin = new Thickness(0,0,0,20) }, Border.BackgroundProperty, "Surface"));
         card.Children.Add(Line(paired ? "已配对一台手机" : "把手机修好的照片留一份在电脑", 21, true));
-        card.Children.Add(Line("手机与电脑连接同一 Wi-Fi。在手机「相册 → 电脑同步」输入下方地址，核对两端号码，再选择修图软件的导出文件夹。"));
-        var addresses = NetworkInterface.GetAllNetworkInterfaces().Where(x => x.OperationalStatus == OperationalStatus.Up
-            && x.NetworkInterfaceType != NetworkInterfaceType.Loopback)
-            .SelectMany(x => x.GetIPProperties().UnicastAddresses).Select(x => x.Address)
-            .Where(PhotoReceiver.Local).Distinct().ToArray();
-        card.Children.Add(Line(addresses.Length == 0 ? "请连接家庭或办公局域网" :
-            string.Join("    ", addresses.Select(ip => ip.ToString())), 22, true));
-        if (receiveStatus.Length > 0) card.Children.Add(Line(receiveStatus));
+        card.Children.Add(Line(running
+            ? "手机与电脑连接同一 Wi-Fi。在手机「更多 → 电脑同步」输入下方地址，核对两端号码，再选择修图软件的导出文件夹。"
+            : "手机与电脑连接同一 Wi-Fi。开启配对或接收后显示电脑地址。"));
+        if (running)
+        {
+            var addresses = NetworkInterface.GetAllNetworkInterfaces().Where(x => x.OperationalStatus == OperationalStatus.Up
+                && x.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+                .SelectMany(x => x.GetIPProperties().UnicastAddresses).Select(x => x.Address)
+                .Where(PhotoReceiver.Local).Distinct().ToArray();
+            card.Children.Add(Line(addresses.Length == 0 ? "请连接家庭或办公局域网" :
+                string.Join("    ", addresses.Select(ip => ip.ToString())), 22, true));
+        }
+        if (receiveStatus.Length > 0)
+        {
+            var status = Line(receiveStatus);
+            card.Children.Add(status);
+            Motion.Slide(status, -8);
+        }
         var actions = new WrapPanel();
         void Button(string label, Action action, bool main = false)
         {
@@ -108,7 +131,7 @@ internal sealed partial class MainWindow
         });
         if (paired) Button("解除配对", () =>
         {
-            if (MessageBox.Show(this, "停止接收并让旧连接失效？已收照片会保留。", "解除配对",
+            if (Prompt.Show(this, "停止接收并让旧连接失效？已收照片会保留。", "解除配对",
                 MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
             StopReceiver();
             state.ReceivePhone = false;

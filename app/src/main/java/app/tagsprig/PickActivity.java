@@ -1,8 +1,8 @@
 package app.tagsprig;
 
+import app.tagsprig.ui.AlbumDialog;
 import android.Manifest.permission;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -265,13 +265,13 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
             int first = i * PickGroups.LIMIT, last = Math.min(first + PickGroups.LIMIT, all.size());
             pages[i] = (first + 1) + " – " + last + "     " + day(all.get(first));
         }
-        new AlertDialog.Builder(this).setTitle("按时间从新到旧").setItems(pages, (dialog, i) -> {
+        new AlbumDialog.Builder(this).setTitle("按时间从新到旧").setItems(pages, (dialog, i) -> {
             if (offset != i * PickGroups.LIMIT) leave(() -> {
                 scrollY = 0;
                 choices.clear();
                 group(i * PickGroups.LIMIT);
             });
-        }).show().getListView().setVerticalScrollBarEnabled(false);
+        }).show();
     }
 
     private void overview() {
@@ -551,10 +551,10 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
             moveToTrash(remove);
             return;
         }
-        String body = "可在 TagSprig 最近回收中恢复。" + (folder ? "授权文件夹中的原件会留在原处。" : "");
-        new AlertDialog.Builder(this).setTitle("将 " + remove.size() + " 张照片移入最近回收？")
+        String body = "可在 tagsprig 最近回收中恢复。" + (folder ? "授权文件夹中的原件会留在原处。" : "");
+        new AlbumDialog.Builder(this).setTitle("将 " + remove.size() + " 张照片移入最近回收？")
                 .setMessage(body).setNegativeButton("取消", null)
-                .setPositiveButton("继续", (dialog, which) -> moveToTrash(remove)).show();
+                .setPositiveButton("移入回收", (dialog, which) -> moveToTrash(remove)).show();
     }
 
     private void moveToTrash(List<Photo> remove) {
@@ -587,7 +587,7 @@ public final class PickActivity extends Activity implements GalleryLibrary.Liste
 
     private void leave(Runnable action) {
         if (choices.isEmpty()) { action.run(); return; }
-        new AlertDialog.Builder(this).setTitle("结束本轮挑片？")
+        new AlbumDialog.Builder(this).setTitle("结束本轮挑片？")
                 .setMessage("本轮标记会清除，待删除的照片仍在原处。")
                 .setNegativeButton("继续挑片", null).setPositiveButton("结束", (dialog, which) -> action.run()).show();
     }

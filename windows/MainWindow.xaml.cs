@@ -18,7 +18,6 @@ internal sealed partial class MainWindow : Window
 {
     private enum Page { Photos, Calendar, Sync, Recent, Trash }
     private Page page;
-    private readonly bool samples;
     private readonly LibraryState state;
     private readonly DispatcherTimer pulse = new() { Interval = TimeSpan.FromMilliseconds(1250) };
     private PhotoIndex index = null!;
@@ -30,15 +29,14 @@ internal sealed partial class MainWindow : Window
     private readonly Dictionary<string, Brush> lightBrushes = new();
     private static readonly Dictionary<string, string> Night = new()
     {
-        ["Paper"] = "#1B1816", ["Surface"] = "#28231F", ["Ink"] = "#F4ECE1",
-        ["Muted"] = "#C8BAAC", ["Line"] = "#494039", ["Accent"] = "#A6C6E1", ["Tint"] = "#342E29"
+        ["Danger"] = "#FFA49C", ["Paper"] = "#191D1B", ["Surface"] = "#292E2B", ["Ink"] = "#F4ECE1",
+        ["Muted"] = "#C8BAAC", ["Line"] = "#494039", ["Accent"] = "#ACD2BB", ["Tint"] = "#35433C"
     };
 
-    internal MainWindow(bool samples)
+    internal MainWindow(string root)
     {
-        this.samples = samples;
-        data = samples ? Path.Combine(Path.GetTempPath(), "TagSprig-SampleIndex") : LibraryState.Data;
-        state = samples ? new LibraryState { AllDrives = false } : LibraryState.Load();
+        data = root;
+        state = LibraryState.Load(data);
         foreach (var key in Night.Keys) lightBrushes[key] = (Brush)Application.Current.Resources[key];
         InitializeComponent();
         using (var icon = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/bird.ico")).Stream)
@@ -53,6 +51,12 @@ internal sealed partial class MainWindow : Window
                 .Where(p => !hidden.Contains(p.Path)).OrderByDescending(p => p.Date).Select(p => p.Path).ToArray());
         });
         Wall.Attach(WallScroll,state.PhotoDensity);
+        Wall.Marked = count => {
+            Batch.Visibility = count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            Batch.Content = $"取消选择 · {count}";
+            if (count==1) Motion.Fade(Batch);
+        };
+        Batch.Click += (_,_) => Wall.ClearMarks();
         Wall.Open = i => OpenPath(tiles[i].Path);
         Wall.Menu = i => TileMenu(Wall, true, tiles[i]);
         Wall.Changed = n => { state.PhotoDensity=n; Save(); };
@@ -68,7 +72,7 @@ internal sealed partial class MainWindow : Window
             MaxButton.Content = max ? "\uE923" : "\uE922";
         };
         pulse.Tick += (_, _) => Report();
-        Loaded += (_, _) => { ResumeReceiver(); StartScan(); Navigate(Page.Photos, samples ? Scope(PhotoSource.Camera) : ""); };
+        Loaded += (_, _) => { ResumeReceiver(); StartScan(); Navigate(Page.Photos); };
         Closed += (_, _) =>
         {
             closed = true;
@@ -83,12 +87,11 @@ internal sealed partial class MainWindow : Window
 
     private bool Save()
     {
-        if (samples) return true;
-        try { state.Save(); return true; }
+        try { state.Save(data); return true; }
         catch (Exception e) { Warn("无法保存本机设置。\n" + e.Message); return false; }
     }
 
-    private void Warn(string message) => MessageBox.Show(this, message, "TagSprig",
+    private void Warn(string message) => Prompt.Show(this, message, "tagsprig",
         MessageBoxButton.OK, MessageBoxImage.Information);
 
     private static SolidColorBrush BrushOf(string hex) => new((Color)ColorConverter.ConvertFromString(hex));
@@ -113,13 +116,12 @@ internal sealed partial class MainWindow : Window
 
     private static ContextMenu MenuFor(FrameworkElement target) => new()
     {
-        PlacementTarget = target, Placement = PlacementMode.Bottom, FontFamily = new FontFamily("Microsoft YaHei UI"),
-        FontSize = 13, MinWidth = 156, Padding = new Thickness(5), Background = Brushes.White
+        PlacementTarget = target, Placement = PlacementMode.Bottom, HorizontalOffset = -6, VerticalOffset = -2
     };
 
     private static void Option(ContextMenu menu, string label, Action select, bool active = false)
     {
-        var item = new MenuItem { Header = new TextBlock { Text = label }, Padding = new Thickness(9, 7, 10, 7), IsChecked = active };
+        var item = new MenuItem { Header = label, IsChecked = active };
         item.Click += (_, _) => select();
         menu.Items.Add(item);
     }
@@ -146,15 +148,33 @@ internal sealed partial class MainWindow : Window
         return b;
     }
 
+    private int activeRow = -1;
+
     private void Sidebar()
     {
         Sections.Children.Clear();
         Sources.Children.Clear();
         string[] names = ["照片", "日历", "手机同步", "最近访问", "最近回收"];
         string[] icons = ["\uEB9F", "\uE787", "\uE8EA", "\uE823", "\uE74D"];
+        int row = page == Page.Photos && folder != "" ? -1 : (int)page;
+        Marker.Visibility = row >= 0 ? Visibility.Visible : Visibility.Hidden;
+        double from = SelectionShift.Y;
+        SelectionShift.Y = Math.Max(0,row)*44;
+        SelectionShift.BeginAnimation(TranslateTransform.YProperty,
+            activeRow >= 0 && row >= 0 && row != activeRow && Motion.Enabled
+            ? Motion.Curve(from,row*44,275) : null);
         foreach (Page p in Enum.GetValues<Page>())
-            Sections.Children.Add(NavButton(names[(int)p], icons[(int)p],
-                page == p && (p != Page.Photos || folder == ""), () => Navigate(p)));
+        {
+            var tab = NavButton(names[(int)p], icons[(int)p], row == (int)p, () => Navigate(p));
+            if (row == (int)p)
+            {
+                tab.Background = Brushes.Transparent;
+                if (row != activeRow)
+                    Motion.Turn((FrameworkElement)((StackPanel)tab.Content).Children[0], p == Page.Recent ? -33 : 13);
+            }
+            Sections.Children.Add(tab);
+        }
+        activeRow = row;
         foreach (var (kind, name, glyph) in Collections)
         {
             if (kind == PhotoSource.Folder && !state.Folders.Any(d => FolderKind(d) == kind)) continue;
@@ -175,7 +195,6 @@ internal sealed partial class MainWindow : Window
             var menu = new ContextMenu();
             foreach (var (kind, name, _) in Collections)
                 Option(menu, "归入" + name, () => Include([dir], kind), FolderKind(dir) == kind);
-            menu.Items.Add(new Separator());
             Option(menu, "取消手动添加", () =>
             {
                 state.Folders.Remove(dir);
@@ -212,13 +231,14 @@ internal sealed partial class MainWindow : Window
         AddButton.Visibility = calendar ? Visibility.Collapsed : Visibility.Visible;
         Journal.Visibility = calendar ? Visibility.Visible : Visibility.Collapsed;
         if (calendar) Journal.Open();
+        Motion.Fade(calendar ? Journal : grid ? Gallery : PanelScroll);
         Empty.Visibility = Visibility.Collapsed;
         Counter.Text = "";
         Heading.Text = page switch
         {
             Page.Sync => "手机同步", Page.Recent => "最近访问", Page.Trash => "最近回收",
             _ => dir == "" ? "照片" : Category(dir) is { } kind ?
-                (samples && kind == PhotoSource.Camera ? "示例相册" : CollectionName(kind)) : new DirectoryInfo(dir).Name
+                CollectionName(kind) : new DirectoryInfo(dir).Name
         };
         if (page == Page.Sync) ShowReceiver();
         if (grid)
@@ -236,7 +256,6 @@ internal sealed partial class MainWindow : Window
         index = new PhotoIndex(data);
         var current = index;
         var configured = state.Folders.ToDictionary(p => p, FolderKind, StringComparer.OrdinalIgnoreCase);
-        if (samples) configured[LibraryState.Samples] = PhotoSource.Camera;
         var edits = new Dictionary<string, PhotoSource>(StringComparer.OrdinalIgnoreCase);
         foreach (var (path, value) in state.SourceEdits)
             if (Enum.TryParse<PhotoSource>(value, out var source)) edits[path] = source;
@@ -245,8 +264,8 @@ internal sealed partial class MainWindow : Window
         {
             try
             {
-                string[] roots = samples ? [..configured.Keys] : PhotoIndex.Roots(sourceSettings).ToArray();
-                await current.ScanAsync(roots, samples, configured, edits);
+                string[] roots = PhotoIndex.Roots(sourceSettings).ToArray();
+                await current.ScanAsync(roots, configured, edits);
             }
             catch (Exception error)
             {
@@ -277,13 +296,13 @@ internal sealed partial class MainWindow : Window
     private void SourceMenu(object sender, RoutedEventArgs e)
     {
         var menu = MenuFor((Button)sender);
-        if (!samples) Option(menu, "自动查找截图、相机照片和游戏拍照", () =>
+        Option(menu, "自动查找截图、相机照片和游戏拍照", () =>
         {
             state.AllDrives = !state.AllDrives;
             Save(); StartScan(); Navigate(Page.Photos);
         }, state.AllDrives);
         foreach (var (kind, name, _) in Collections)
-            Option(menu, "添加到" + name + "…", () => PickFolder(kind));
+            CategoryOption(menu, kind, name, PickFolder);
         Option(menu, "重新扫描", () => { StartScan(); Navigate(Page.Photos); });
         menu.IsOpen = true;
     }
@@ -329,7 +348,21 @@ internal sealed partial class MainWindow : Window
     private void ApplyMode(bool dark)
     {
         foreach (var (key, color) in Night)
-            Application.Current.Resources[key] = dark ? BrushOf(color) : lightBrushes[key];
+        {
+            var target = dark ? BrushOf(color) : (SolidColorBrush)lightBrushes[key];
+            if (IsLoaded && Motion.Enabled && Application.Current.Resources[key] is SolidColorBrush before)
+            {
+                var brush = new SolidColorBrush(target.Color);
+                brush.BeginAnimation(SolidColorBrush.ColorProperty,
+                    new System.Windows.Media.Animation.ColorAnimation(before.Color, target.Color,
+                        TimeSpan.FromMilliseconds(225))
+                    { FillBehavior = System.Windows.Media.Animation.FillBehavior.Stop });
+                Application.Current.Resources[key] = brush;
+            }
+            else Application.Current.Resources[key] = target;
+        }
+        Lens.Night = dark;
+        Lens.InvalidateVisual();
         darkMode = dark;
         string hint = dark ? "切换到浅色模式" : "切换到深色模式";
         ModeButton.ToolTip = hint;
@@ -338,11 +371,15 @@ internal sealed partial class MainWindow : Window
 
     private void ChooseMode(object sender, RoutedEventArgs e)
     {
-        bool dark = !darkMode;
-        state.DarkMode = dark;
-        ApplyMode(dark);
-        Wall.InvalidateVisual();
-        Save();
+        Lens.Switch(() =>
+        {
+            if (closed) return;
+            bool dark = !darkMode;
+            state.DarkMode = dark;
+            ApplyMode(dark);
+            Wall.InvalidateVisual();
+            Save();
+        });
     }
 
     private void Shortcut(object sender, KeyEventArgs e)

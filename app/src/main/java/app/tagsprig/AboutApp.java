@@ -1,7 +1,8 @@
 package app.tagsprig;
 
+import app.tagsprig.ui.AlbumDialog;
+import app.tagsprig.ui.Motion;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
@@ -38,13 +39,12 @@ final class AboutApp {
         LinearLayout brand = ui.column();
         brand.setGravity(Gravity.CENTER);
         brand.setPadding(0, ui.dp(24), 0, ui.dp(22));
-        ImageView bird = new ImageView(host);
-        bird.setImageResource(R.drawable.bird_portrait);
-        bird.setBackground(ui.bg(ui.paper, 20));
-        bird.setClipToOutline(true);
+        app.tagsprig.ui.Robin bird = new app.tagsprig.ui.Robin(host);
+        bird.setContentDescription("知更鸟，点按重播");
+        bird.setOnClickListener(v -> bird.replay());
         brand.addView(bird, ui.dp(84), ui.dp(84));
         ui.gap(brand, 12);
-        TextView name = ui.heading("拾序  TagSprig", 23);
+        TextView name = ui.heading("tagsprig", 23);
         name.setGravity(Gravity.CENTER);
         brand.addView(name);
         TextView build = ui.text("版本 " + version, 14, false);
@@ -74,7 +74,7 @@ final class AboutApp {
     }
 
     static Uri mail(String version) {
-        String subject = "[TagSprig 拾序反馈] Android - " + version;
+        String subject = "[tagsprig 反馈] Android - " + version;
         String body = "问题描述：\n\n复现步骤：\n\n期望效果：\n\n其他建议：\n\n────────────────\n应用版本："
                 + version + "\n操作系统：Android\n系统版本：" + Build.VERSION.RELEASE;
         return Uri.parse("mailto:" + EMAIL + "?subject=" + Uri.encode(subject) + "&body=" + Uri.encode(body));
@@ -83,7 +83,7 @@ final class AboutApp {
     private void feedback() {
         try { host.startActivity(new Intent(Intent.ACTION_SENDTO, mail(version))); }
         catch (RuntimeException unavailable) {
-            new AlertDialog.Builder(host).setTitle("无法打开邮件应用").setMessage(EMAIL)
+            new AlbumDialog.Builder(host).setTitle("无法打开邮件应用").setMessage(EMAIL)
                     .setNegativeButton("取消", null).setPositiveButton("复制邮箱", (d, i) -> copy()).show();
         }
     }
@@ -114,7 +114,7 @@ final class AboutApp {
                 while ((line = reader.readLine()) != null) text.append(line).append('\n');
                 host.runOnUiThread(() -> {
                     if (host.isDestroyed() || host.isFinishing()) return;
-                    new AlertDialog.Builder(host).setTitle(file).setMessage(text)
+                    new AlbumDialog.Builder(host).setTitle(file).setMessage(text)
                             .setPositiveButton("返回", (d,i) -> notices()).show();
                 });
             } catch (IOException ex) { host.runOnUiThread(() -> toast("无法读取声明")); }

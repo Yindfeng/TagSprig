@@ -1,5 +1,6 @@
 package app.tagsprig;
 
+import app.tagsprig.ui.AlbumDialog;
 import android.Manifest.permission;
 import android.app.*;
 import android.content.*;
@@ -27,6 +28,8 @@ import app.tagsprig.calendar.PhotoCalendar;
 import app.tagsprig.media.PhotoUris;
 import app.tagsprig.sync.SyncActivity;
 import app.tagsprig.ui.AlbumPalette;
+import app.tagsprig.ui.Motion;
+import app.tagsprig.ui.Aperture;
 import app.tagsprig.ui.AlbumSheet;
 import app.tagsprig.ui.AlbumUi;
 
@@ -35,7 +38,12 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     private static final GallerySection[] OPTIONAL = {GallerySection.RECENT, GallerySection.TRASH};
     private final List<GallerySection> sections = new ArrayList<>();
     private GallerySection section = GallerySection.PHOTOS;
-    private LinearLayout photoPage, navigation;
+    private LinearLayout photoPage;
+    private FluidBar navigation;
+    private boolean changingMode;
+    private Bitmap[] previousSurface;
+    private LinearLayout selectionBar;
+    private Button selectionActions;
     private TextView pageTitle;
     private Button today, pick;
     private PhotoFilter filter;
@@ -43,7 +51,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     private LinearLayout albumList;
     private List<Photo> unfiltered = Collections.emptyList();
     private PhotoCalendar calendar;
-    private ImageButton more, appearance;
+    private ImageButton more;
+    private Aperture appearance;
     private final ExecutorService previews = Executors.newFixedThreadPool(3);
     private static final DateTimeFormatter CARD_DATE = DateTimeFormatter.ofPattern("M月d日", Locale.CHINA);
     private static final DateTimeFormatter VISIT_TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.CHINA);
@@ -64,6 +73,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     private SharedPreferences prefs;
     private GalleryLibrary source;
     private LinearLayout root, masthead, empty;
+    private app.tagsprig.ui.Robin robin;
     private TextView count, emptyTitle, emptyBody;
     private Button access;
     private RecyclerView grid;
@@ -167,6 +177,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             return insets;
         });
         root.requestApplyInsets();
+        if (saved != null && saved.getBoolean("theme")) finishTheme();
     }
 
     private void buildHeader() {
@@ -205,20 +216,16 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         masthead.addView(pick, pickParams);
         SharedPreferences mode = AlbumPalette.preferences(this);
         boolean dark = mode.getBoolean(AlbumPalette.DARK, false);
-        appearance = new ImageButton(this);
-        appearance.setImageResource(R.drawable.ic_appearance);
-        appearance.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        appearance.setPadding(dp(13),dp(13),dp(13),dp(13));
-        appearance.setColorFilter(INK);
+        appearance = new Aperture(this, dark);
         appearance.setContentDescription(dark ? "切换到浅色模式" : "切换到深色模式");
         appearance.setTooltipText(appearance.getContentDescription());
-        appearance.setBackground(new android.graphics.drawable.InsetDrawable(
-                new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x23000000),
-                        shape(LIGHT,18,0),null),dp(6)));
-        appearance.setOnClickListener(v -> {
+        appearance.setOnClickListener(v -> appearance.close(() -> {
+            if (isFinishing() || isDestroyed()) return;
             mode.edit().putBoolean(AlbumPalette.DARK,!dark).apply();
+            changingMode = true;
+            previousSurface = captureSurface();
             recreate();
-        });
+        }));
         masthead.addView(appearance,dp(48),dp(48));
         more = new ImageButton(this);
         more.setImageResource(R.drawable.ic_more);
@@ -242,34 +249,11 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         for (GallerySection extra : OPTIONAL) {
             if (prefs.getBoolean("pin_" + extra.name(), false)) sections.add(extra);
         }
-        navigation = column();
-        new AlbumUi(this).rule(navigation,0);
-        LinearLayout tabs = row();
-        boolean narrow = getResources().getConfiguration().screenWidthDp < 365
-                || getResources().getConfiguration().fontScale > 1.2f;
-        navigation.addView(tabs, -1, dp(narrow ? 68 : 64));
-        for (GallerySection destination : sections) {
-            LinearLayout tab = column();
-            tab.setGravity(Gravity.CENTER);
-            tab.setFocusable(true);
-            tab.setContentDescription(destination.title);
-            tab.addView(icon(destination.icon), dp(23), dp(23));
-            gap(tab, 4);
-            String title = destination == GallerySection.CALENDAR ? "日历" : destination.title;
-            TextView caption = label(title, 11, MUTED, false);
-            caption.setGravity(Gravity.CENTER);
-            caption.setIncludeFontPadding(false);
-            AlbumUi.fit(caption, 9, 12);
-            caption.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            if (narrow && title.length() > 2 && sections.size() > 4) {
-                caption.setMaxLines(2);
-                caption.setText(getString(R.string.two_lines,title.substring(0,2),title.substring(2)));
-                tab.addView(caption,-1,dp(32));
-            } else tab.addView(caption, -1, dp(narrow ? 22 : 18));
-            tab.setOnClickListener(v -> switchSection(destination));
-            tabs.addView(tab, new LinearLayout.LayoutParams(0, -1, 1));
-        }
-        LinearLayout.LayoutParams bar = new LinearLayout.LayoutParams(-1, -2);
+        navigation = new FluidBar(this, sections, this::switchSection);
+        int margin = Math.max(0, Math.min(dp(16),
+                (getResources().getDisplayMetrics().widthPixels - dp(10 + 48*sections.size()))/2));
+        LinearLayout.LayoutParams bar = new LinearLayout.LayoutParams(-1, dp(60));
+        bar.setMargins(margin, dp(7), margin, dp(10));
         root.addView(navigation, bar);
     }
 
@@ -279,9 +263,12 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             return;
         }
         if (section == destination) return;
+        timeline.clearSelection();
         if (section == GallerySection.CALENDAR) calendar.suspend();
         section = destination;
         showSection();
+        Motion.enter(section == GallerySection.CALENDAR ? calendar.view :
+                section == GallerySection.ALBUMS ? albums : photoPage, 8);
         reload();
     }
 
@@ -296,28 +283,63 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         photoPage.setVisibility(diary || index ? View.GONE : View.VISIBLE);
         count.setVisibility(diary || index ? View.GONE : View.VISIBLE);
         pick.setVisibility(section == GallerySection.PHOTOS ? View.VISIBLE : View.GONE);
-        appearance.setVisibility(section == GallerySection.PHOTOS ? View.VISIBLE : View.GONE);
+        appearance.setVisibility(diary && getResources().getConfiguration().screenWidthDp < 370
+                ? View.GONE : View.VISIBLE);
         today.setVisibility(diary ? View.VISIBLE : View.GONE);
         masthead.getLayoutParams().height = dp(diary || index ? 78 :
                 getResources().getConfiguration().fontScale > 1.25f ? 106 : 96);
         more.setVisibility(diary ? View.GONE : View.VISIBLE);
         more.setContentDescription("更多照片操作");
-        LinearLayout tabs = (LinearLayout)navigation.getChildAt(1);
-        for (GallerySection destination : sections) {
-            LinearLayout tab = (LinearLayout)tabs.getChildAt(sections.indexOf(destination));
-            boolean selected = section == destination;
-            int color = selected ? ACCENT : MUTED;
-            tab.setSelected(selected);
-            ((ImageView)tab.getChildAt(0)).setColorFilter(color);
-            TextView text = (TextView)tab.getChildAt(2);
-            text.setTextColor(color);
-            text.setTypeface(Typeface.DEFAULT, selected ? Typeface.BOLD : Typeface.NORMAL);
+        navigation.select(section);
+    }
+
+    // A short-lived, downsampled surface bridges only our own theme recreation.
+    // Never write a photo or a view reference into saved state.
+    @Override public Object onRetainNonConfigurationInstance() { return previousSurface; }
+
+    private Bitmap[] captureSurface() {
+        if (!changingMode || !Motion.enabled(this) || root.getWidth()==0 || root.getHeight()==0)
+            return null;
+        try {
+            float scale = Math.min(1f, 960f / Math.max(root.getWidth(), root.getHeight()));
+            Bitmap last = Bitmap.createBitmap(Math.max(1,(int)(root.getWidth()*scale)),
+                    Math.max(1,(int)(root.getHeight()*scale)), Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas canvas = new android.graphics.Canvas(last);
+            canvas.scale(scale, scale);
+            root.draw(canvas);
+            return new Bitmap[]{last};
+        } catch (RuntimeException unsupported) {
+            return null; // Some providers supply hardware-only bitmaps.
         }
+    }
+
+    private void finishTheme() {
+        appearance.open();
+        if (!(getLastNonConfigurationInstance() instanceof Bitmap[])) return;
+        Bitmap[] holder = (Bitmap[])getLastNonConfigurationInstance();
+        Bitmap snapshot = holder[0];
+        holder[0] = null;
+        if (snapshot == null || !Motion.enabled(this)) return;
+        android.graphics.drawable.BitmapDrawable layer =
+                new android.graphics.drawable.BitmapDrawable(getResources(), snapshot);
+        root.post(() -> {
+            if (!root.isAttachedToWindow()) return;
+            layer.setBounds(0,0,root.getWidth(),root.getHeight());
+            root.getOverlay().add(layer);
+            android.animation.ValueAnimator fade = android.animation.ValueAnimator.ofInt(255,0);
+            fade.setDuration(230);
+            fade.addUpdateListener(a -> layer.setAlpha((int)a.getAnimatedValue()));
+            fade.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(android.animation.Animator a) { root.getOverlay().remove(layer); }
+            });
+            fade.start();
+        });
     }
 
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         calendar.save(out);
+        out.putBoolean("theme", changingMode);
         timeline.save(out);
         out.putBundle("filter", filter.values);
         out.putString("section", section.name());
@@ -325,6 +347,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     }
 
     @Override public void onBackPressed() {
+        if (timeline.clearSelection()) return;
         if (section == GallerySection.CALENDAR && calendar.expandMonth()) return;
         if (section != GallerySection.PHOTOS) switchSection(GallerySection.PHOTOS);
         else if (!filter.values.isEmpty()) { filter.values.clear(); applyFilter(); timeline.startOver(); }
@@ -336,34 +359,20 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         return (time.toLocalDate().equals(LocalDate.now()) ? "今天" : CARD_DATE.format(time)) + " " + VISIT_TIME.format(time);
     }
 
-    private void photoOptions(View anchor, Photo p) {
+    private void photoOptions(Photo p) {
         if (section == GallerySection.TRASH) { trashRequest(p, false); return; }
-        PopupMenu actions = new PopupMenu(this, anchor);
-        if (p.time > 0) actions.getMenu().add(Instant.ofEpochMilli(p.time).atZone(ZoneId.systemDefault())
-                .toLocalDate().toString()).setEnabled(false);
-        actions.getMenu().add("加入相册").setOnMenuItemClickListener(item -> {
-            filter.assign(this, p, this::reload);
-            return true;
-        });
+        AlbumSheet actions = new AlbumSheet(this,p.time>0 ?
+                Instant.ofEpochMilli(p.time).atZone(ZoneId.systemDefault()).toLocalDate().toString() : "照片操作");
+        actions.action("加入相册", R.drawable.tab_albums, () -> filter.assign(this,p,this::reload));
         if (section == GallerySection.PHOTOS)
-            actions.getMenu().add("查找相似照片").setOnMenuItemClickListener(item -> {
-                enhance(p.uri);
-                return true;
-            });
-        actions.getMenu().add("分享").setOnMenuItemClickListener(item -> {
-            PhotoActions.share(this, Collections.singletonList(p));
-            return true;
-        });
-        actions.getMenu().add("贴到日历").setOnMenuItemClickListener(item -> {
+            actions.action("查找相似照片", R.drawable.ic_search, () -> enhance(p.uri));
+        actions.action("分享", 0, () -> PhotoActions.share(this,Collections.singletonList(p)));
+        actions.action("贴到日历", R.drawable.tab_calendar, () -> {
             LocalDate date = p.time > 0 ? Instant.ofEpochMilli(p.time).atZone(ZoneId.systemDefault()).toLocalDate() : LocalDate.now();
             calendar.postFromGallery(p.uri, date, () -> switchSection(GallerySection.CALENDAR));
-            return true;
         });
-        actions.getMenu().add("移入最近回收").setOnMenuItemClickListener(item -> {
-            trashRequest(p, true);
-            return true;
-        });
-        actions.show();
+        actions.action("移入最近回收", R.drawable.tab_trash, () -> trashRequest(p,true));
+        actions.show("取消",null);
     }
 
     private void trashRequest(Photo p, boolean remove) {
@@ -385,7 +394,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
                     && android.provider.DocumentsContract.getTreeDocumentId(tree).equals(android.provider.DocumentsContract.getTreeDocumentId(p.original)));
             if (state == 0 && folderConnected) store.discard(p.localId);
             else store.move(p.localId, LocalPhotos.ALBUM);
-            toast(state == 0 && folderConnected ? "原图已可访问" : "已恢复到 TagSprig");
+            toast(state == 0 && folderConnected ? "原图已可访问" : "已恢复到 tagsprig");
             reload();
         }
     }
@@ -452,6 +461,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             else if (remove || accepted) store.discard(consentCopy);
             consentCopy = null;
         }
+        if (accepted) Motion.pulse(navigation, 0);
         if (accepted) toast(remove ? "已移入最近回收" : "已还原到相册");
         if (active) reload();
     }
@@ -475,21 +485,35 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             });
         });
         content.addView(grid);
-        View menuAnchor = new View(this);
         timeline = new PhotoGrid(this, prefs, previews, new PhotoGrid.Actions() {
             public void open(Photo photo) { openPhoto(photo); }
-            public void options(Photo photo, int x, int y) {
-                menuAnchor.setX(x);
-                menuAnchor.setY(y);
-                photoOptions(menuAnchor, photo);
+            public void selected(int size) {
+                boolean entering = size>0 && selectionBar.getVisibility()!=View.VISIBLE;
+                selectionBar.setVisibility(size>0 ? View.VISIBLE : View.GONE);
+                selectionActions.setVisibility(size==1 ? View.VISIBLE : View.GONE);
+                if (entering) Motion.enter(selectionBar, 10);
             }
         });
         content.addView(timeline);
-        content.addView(menuAnchor, 1, 1);
+        AlbumUi controls = new AlbumUi(this);
+        selectionBar = row();
+        selectionBar.setVisibility(View.GONE);
+        selectionBar.addView(controls.button("取消",false, () -> timeline.clearSelection()), weight());
+        selectionActions = controls.button("更多",false, () -> {
+            List<Photo> selected = timeline.selectedPhotos();
+            if (selected.size() == 1) photoOptions(selected.get(0));
+        });
+        selectionBar.addView(selectionActions, weight());
+        Button share = controls.button("分享",true,
+                () -> PhotoActions.share(this, timeline.selectedPhotos()));
+        selectionBar.addView(share,weight());
+        photoPage.addView(selectionBar,-1,dp(50));
         empty = column();
         empty.setGravity(Gravity.CENTER);
 
         pad(empty, 12, 8);
+        robin = new app.tagsprig.ui.Robin(this);
+        empty.addView(robin, dp(72), dp(72));
         emptyTitle = label("", 19, INK, true);
         emptyTitle.setGravity(Gravity.CENTER);
         empty.addView(emptyTitle);
@@ -646,7 +670,13 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         AlbumUi ui = new AlbumUi(this);
         LinearLayout item = row();
         item.setMinimumHeight(dp(62));
-        pad(item, 2, 12);
+        pad(item, 14, 12);
+        item.setBackground(ui.bg(ui.surface, 16));
+        Motion.press(item);
+        ImageView badge = icon(name.equals("收藏") ? R.drawable.ic_heart : R.drawable.tab_albums);
+        badge.setColorFilter(ACCENT);
+        item.addView(badge,dp(24),dp(24));
+        item.addView(new View(this), dp(14), 1);
         TextView title = label(name, 17, INK, false);
         title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
@@ -660,7 +690,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         item.addView(next,dp(15),dp(15));
         item.setOnClickListener(v -> action.run());
         albumList.addView(item);
-        ui.gap(albumList, 3);
+        ui.gap(albumList, 8);
     }
 
     private void buildAlbums() {
@@ -681,7 +711,10 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             });
         }
         Button add = new AlbumUi(this).button("＋  新建相册", false,
-                () -> filter.create(this, this::buildAlbums));
+                () -> filter.create(this, () -> {
+                    buildAlbums();
+                    Motion.enter(albumList, 8);
+                }));
         add.setBackground(null);
         add.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         add.setPadding(0,0,0,0);
@@ -752,12 +785,15 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         else if (section == GallerySection.RECENT) setEmpty("还没有访问记录", "在照片页打开一张照片，就能在这里再找到它");
         else if (section == GallerySection.TRASH) setEmpty("最近回收为空", "这里显示本应用回收的照片和系统公开的回收记录。手机图库的私有回收站需在原图库中查看。");
         else if (section == GallerySection.PHOTOS && !filter.values.isEmpty())
-            setEmpty("没有符合条件的照片", "点筛选调整范围，或长按照片加入相册");
+            setEmpty("没有符合条件的照片", "点筛选调整范围，或长按一张照片后点更多");
         else if (!granted) setEmpty("连接你的相册", "");
         else setEmpty("相册里还没有照片", full() ? "拍摄或保存照片后，就能在这里找到它" : "可在右上角管理已选照片");
     }
 
     private void setEmpty(String title, String body) {
+        robin.setVisibility(loading || getResources().getConfiguration().screenHeightDp < 490 ? View.GONE : View.VISIBLE);
+        robin.pose(section == GallerySection.TRASH ? -2 : filter.values.containsKey("相册") ? 2 :
+                !filter.values.isEmpty() ? 4 : 0);
         emptyTitle.setText(title);
         emptyBody.setText(body);
         emptyBody.setVisibility(body.isEmpty() ? View.GONE : View.VISIBLE);
@@ -812,6 +848,11 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             toggle.setTextColor(INK);
             toggle.setMinHeight(dp(56));
             pad(toggle, 18, 0);
+            android.content.res.ColorStateList track = new android.content.res.ColorStateList(
+                    new int[][]{new int[]{android.R.attr.state_checked},new int[]{}},
+                    new int[]{ACCENT, MUTED});
+            toggle.setTrackTintList(track);
+            toggle.setThumbTintList(android.content.res.ColorStateList.valueOf(PAPER));
             toggle.setChecked(prefs.getBoolean(key, false));
             toggle.setOnCheckedChangeListener((button, checked) -> {
                 prefs.edit().putBoolean(key, checked).apply();
@@ -825,8 +866,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
 
     private void pickPhotos() {
         if (copying || LocalPhotos.importing) { toast("请等当前照片处理完成"); return; }
-        new AlertDialog.Builder(this).setTitle("从文件导入照片")
-                .setMessage("选中的图片会复制到 TagSprig 本机空间。卓易通用户可在文件选择器中查看「我的设备（鸿蒙）」。若看不到照片，可先到卓易通的「我的 → 文件互传」导入。")
+        new AlbumDialog.Builder(this).setTitle("从文件导入照片")
+                .setMessage("选中的图片会复制到 tagsprig 本机空间。卓易通用户可在文件选择器中查看「我的设备（鸿蒙）」。若看不到照片，可先到卓易通的「我的 → 文件互传」导入。")
                 .setNegativeButton("取消", null).setPositiveButton("选择照片", (d,w) -> {
                     Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                             .setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
@@ -839,8 +880,8 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
     }
 
     private void folderOptions() {
-        AlertDialog.Builder choice = new AlertDialog.Builder(this).setTitle("连接照片文件夹")
-                .setMessage("选一次常用文件夹，之后打开 TagSprig 会读取其中的照片及子文件夹。卓易通里可查看「我的设备（鸿蒙）」或文件互传目录。")
+        AlbumDialog.Builder choice = new AlbumDialog.Builder(this).setTitle("连接照片文件夹")
+                .setMessage("选一次常用文件夹，之后打开 tagsprig 会读取其中的照片及子文件夹。卓易通里可查看「我的设备（鸿蒙）」或文件互传目录。")
                 .setPositiveButton("选择文件夹", (d,w) -> {
                     Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
@@ -962,7 +1003,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             });
             card.setOnLongClickListener(v -> {
                 if (bound == null) return false;
-                photoOptions(v, bound);
+                photoOptions(bound);
                 return true;
             });
         }

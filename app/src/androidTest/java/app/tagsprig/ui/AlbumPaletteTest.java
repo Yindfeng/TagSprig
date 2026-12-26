@@ -22,8 +22,8 @@ public class AlbumPaletteTest {
                         .putBoolean(AlbumPalette.DARK,night).apply();
                 Context mode = AlbumPalette.appearance(context);
                 AlbumUi ui = new AlbumUi(mode);
-                assertEquals(night ? 0xff1b1816 : 0xfffaf8f4, ui.paper);
-                assertEquals(night ? 0xffa6c6e1 : 0xff40658a, ui.accent);
+                assertEquals(night ? 0xff191d1b : 0xfffaf8f4, ui.paper);
+                assertEquals(night ? 0xffacd2bb : 0xff38624f, ui.accent);
                 assertEquals(mode.getColor(R.color.tint), ui.pale);
                 assertFalse(ui.scroll().isVerticalScrollBarEnabled());
                 assertNotNull(mode.getDrawable(R.drawable.paper));

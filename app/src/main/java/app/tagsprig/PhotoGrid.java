@@ -1,5 +1,6 @@
 package app.tagsprig;
 
+import app.tagsprig.ui.Motion;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -24,9 +25,56 @@ import java.util.concurrent.ExecutorService;
 final class PhotoGrid extends View {
     interface Actions {
         void open(Photo photo);
-        void options(Photo photo, int x, int y);
+        default void selected(int count) {}
+
     }
     private final Actions actions;
+    private final Set<Integer> marked = new LinkedHashSet<>();
+    private final Paint badge = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private int latest = -1;
+    private long changed;
+
+    List<Photo> selectedPhotos() {
+        List<Photo> result = new ArrayList<>();
+        for (int i : marked) result.add(photos.get(i));
+        return result;
+    }
+
+    boolean clearSelection() {
+        if (marked.isEmpty()) return false;
+        marked.clear();
+        actions.selected(0);
+        invalidate();
+        nodes.invalidateRoot();
+        return true;
+    }
+
+    private void toggle(int i) {
+        if (!marked.remove(i)) marked.add(i);
+        latest = Motion.enabled(getContext()) ? i : -1;
+        changed = android.os.SystemClock.uptimeMillis();
+        actions.selected(marked.size());
+        invalidate();
+        nodes.invalidateVirtualView(i);
+    }
+
+    private void check(Canvas c, int i) {
+        float f = i == latest ? Math.min(1,(android.os.SystemClock.uptimeMillis()-changed)/170f) : 1;
+        float r = Math.min(dest.width()*.19f, 12*getResources().getDisplayMetrics().density);
+        float x = dest.right-1.25f*r, y = dest.top+1.25f*r;
+        badge.setColor(0xff38624f);
+        c.drawCircle(x,y,r,badge);
+        badge.setColor(Color.WHITE);
+        badge.setStrokeWidth(.18f*r);
+        badge.setStrokeCap(Paint.Cap.ROUND);
+        float k = Math.min(1,f*3);
+        c.drawLine(x-r*.5f,y,x+(-.5f+.36f*k)*r,y+.36f*k*r,badge);
+        if (f>1f/3) {
+            k = (f*3-1)/2;
+            c.drawLine(x-.14f*r,y+.36f*r,x+(-.14f+.68f*k)*r,y+(.36f-.8f*k)*r,badge);
+        }
+        if (f<1) postInvalidateOnAnimation();
+    }
     private final SharedPreferences prefs;
     private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Paint title = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -51,9 +99,11 @@ final class PhotoGrid extends View {
     private float resumeY;
     private final ExecutorService pool;
     private final Map<Integer,CancellationSignal> running = new HashMap<>();
+    private final BitSet revealed = new BitSet();
     private final BitSet failed = new BitSet();
     private final LruCache<Integer,Thumb> cache;
     private static final class Thumb {
+        long loaded;
         final Bitmap image;
         final int size;
         Thumb(Bitmap image, int size) { this.image = image; this.size = size; }
@@ -86,7 +136,10 @@ final class PhotoGrid extends View {
             }
             @Override public void onLongPress(MotionEvent e) {
                 int i = hit(e.getX(),e.getY());
-                if (i >= 0) options(i);
+                if (i >= 0) {
+                    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                    toggle(i);
+                }
             }
             @Override public boolean onScroll(MotionEvent a, MotionEvent b, float dx, float dy) {
                 scroll(offset + dy);
@@ -173,12 +226,14 @@ final class PhotoGrid extends View {
         invalidate();
     }
     void clear() {
+        clearSelection();
         stop();
         remember();
         for (CancellationSignal s : running.values()) s.cancel();
         running.clear();
         cache.evictAll();
         failed.clear();
+        revealed.clear();
         photos = Collections.emptyList();
         levels = PhotoRows.index(photos);
         invalidate();
@@ -227,9 +282,10 @@ final class PhotoGrid extends View {
     @Override public boolean performClick() {
         super.performClick();
         if (tapped < 0 || tapped >= photos.size()) return false;
-        Photo chosen = photos.get(tapped);
+        int index = tapped;
+        Photo chosen = photos.get(index);
         tapped = -1;
-        actions.open(chosen);
+        if (marked.isEmpty()) actions.open(chosen); else toggle(index);
         return true;
     }
     @Override public boolean onTouchEvent(MotionEvent e) {
@@ -275,7 +331,7 @@ final class PhotoGrid extends View {
         while (next<maxLevel && pitch < Math.sqrt(cell(next)*cell(next+1))) next++;
         final int target = next;
         snap = ValueAnimator.ofFloat(pitch,cell(target));
-        snap.setDuration(165);
+        snap.setDuration(Motion.duration(getContext(),205));
         snap.setInterpolator(new DecelerateInterpolator());
         snap.addUpdateListener(a -> {
             pitch = (float)a.getAnimatedValue();
@@ -340,6 +396,12 @@ final class PhotoGrid extends View {
                 if (x+s<=0 || x>=getWidth()) continue;
                 float y=top+(i-base)/map.columns*s;
                 dest.set(Math.round(x),Math.round(y),Math.round(x+s)-gap,Math.round(y+s)-gap);
+                boolean checked = !marked.isEmpty() && marked.contains(i);
+                if (checked) {
+                    badge.setColor(tint);
+                    c.drawRect(dest,badge);
+                    dest.inset(s*.045f,s*.045f);
+                }
                 Thumb thumb=cache.get(i);
                 if (thumb==null) c.drawRect(dest,paint);
                 else {
@@ -347,8 +409,17 @@ final class PhotoGrid extends View {
                     int side=Math.min(b.getWidth(),b.getHeight());
                     int dx=(b.getWidth()-side)/2, dy=(b.getHeight()-side)/2;
                     src.set(dx,dy,dx+side,dy+side);
+                    if (thumb.loaded != 0 && !zooming) {
+                        long age = android.os.SystemClock.uptimeMillis()-thumb.loaded;
+                        if (age<155) {
+                            paint.setAlpha((int)(alpha*(.66f+.34f*age/155)));
+                            postInvalidateOnAnimation();
+                        } else thumb.loaded = 0;
+                    }
                     c.drawBitmap(b,src,dest,paint);
+                    paint.setAlpha(alpha);
                 }
+                if (checked) check(c,i);
                 // Downsize hot large entries too. Otherwise a dense viewport can pin more
                 // than the entire LRU and repeatedly evict the same small thumbnails.
                 if (thumb==null || (!zooming && (thumb.size<edge || thumb.size>edge*1.24f)))
@@ -391,14 +462,16 @@ final class PhotoGrid extends View {
                 if (running.get(i)!=signal) return;
                 running.remove(i);
                 if (result==null) failed.set(i);
-                else cache.put(i,new Thumb(result,edge));
+                else {
+                    Thumb thumb = new Thumb(result,edge);
+                    if (!revealed.get(i) && !zooming && Motion.enabled(getContext()))
+                        thumb.loaded = android.os.SystemClock.uptimeMillis();
+                    revealed.set(i);
+                    cache.put(i,thumb);
+                }
                 postInvalidateOnAnimation();
             });
         });
-    }
-    private void options(int i) {
-        actions.options(photos.get(i),Math.round((rows().column(i)+.5f)*cell()),
-                Math.round(clamp(rows().y(i,cell(),header)+cell()/2-offset,0,getHeight())));
     }
     @Override public boolean dispatchHoverEvent(MotionEvent event) {
         return nodes.dispatchHoverEvent(event) || super.dispatchHoverEvent(event);
@@ -430,13 +503,16 @@ final class PhotoGrid extends View {
             node.setClassName("android.widget.ImageView");
             node.setClickable(true);
             node.setLongClickable(true);
+            node.setSelected(marked.contains(i));
             node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK);
             node.addAction(AccessibilityNodeInfoCompat.ACTION_LONG_CLICK);
         }
         @Override protected boolean onPerformActionForVirtualView(int i,int action,Bundle ignored) {
             if (i<0 || i>=photos.size() || zooming) return false;
-            if (action==AccessibilityNodeInfoCompat.ACTION_CLICK) actions.open(photos.get(i));
-            else if (action==AccessibilityNodeInfoCompat.ACTION_LONG_CLICK) options(i);
+            if (action==AccessibilityNodeInfoCompat.ACTION_CLICK) {
+                if (marked.isEmpty()) actions.open(photos.get(i)); else toggle(i);
+            }
+            else if (action==AccessibilityNodeInfoCompat.ACTION_LONG_CLICK) toggle(i);
             else return false;
             return true;
         }

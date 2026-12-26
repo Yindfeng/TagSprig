@@ -1,10 +1,10 @@
-# TagSprig 开发指南
+# tagsprig 开发指南
 
 适用于整个仓库。先读本次需求，检查 `git status -sb`、近期提交和相关代码。保留已有改动。遇到文档与实现不一致，先核实分支、构建类型及已发布版本，再修正对应说明。
 
 ## 目录与架构
 
-TagSprig 的 Android、Windows 客户端共享许可与样片署名，分别保存本机状态。Android 提供挑片、日历和成片发送，Windows 提供归类和接收，双方都能按需筛选。网站用公开示例演示操作。
+tagsprig 的 Android、Windows 客户端共享许可与样片署名，分别保存本机状态。Android 提供挑片、日历和成片发送，Windows 提供归类和接收，双方都能按需筛选。网站用公开示例演示操作。
 
 | 位置 | 职责与修改入口 |
 | --- | --- |
@@ -39,7 +39,10 @@ TagSprig 的 Android、Windows 客户端共享许可与样片署名，分别保�
 - `Library/` 负责枚举、路径归类、缩略图和本机状态。`PhotoIndex` 管理文件列表，`PhotoSource` 定义来源规则，`LibraryState` 维护访问和恢复记录。
 - `Gallery/EnhancedWindow`、`EnhancementStore` 和 `SemanticEngine` 提供可选的本机智能查找。已配对手机通过 `PhotoReceiver` 的命令 3 获取清单文件，仅在用户明确开启本次共享后可用。测试位于 `tests/Enhance/` 与 `tests/Sync/`。
 - `Sync/` 管理接收页面和局域网服务。两端协议变动要同步更新 `tests/Sync/`，复测首次配对、离线补传、校验与重复接收。
-- `Assets/` 存图标，`Samples/` 存公开样例。`tests/Library/` 和 `tests/State/` 直接编译对应源码，移动文件时检查两个测试工程的引用。
+- `Assets/` 存图标。`tests/Fixtures/` 存公开测试图片，打包时排除整个测试目录。新用户由添加文件夹开始，升级时沿用已保存的来源范围。`tests/Library/` 和 `tests/State/` 直接编译对应源码，移动文件时检查两个测试工程的引用。
+
+- 日历位于 `Calendar/`，照片与日记分开存储，提醒由桌面进程处理，验证见 `tests/Calendar/`。
+- 两端界面统一显示 tagsprig，保留程序集、应用 ID 和既有目录的大小写。Windows 控件复用 `Controls.xaml`、`Prompt.cs` 和 `Motion.cs`。Android 弹窗与面板复用 `ui/AlbumDialog` 和 `ui/AlbumSheet`，底栏由 `FluidBar` 绘制。动效遵循系统设置。变更控件后分别检查浅深色、键盘焦点和取消路径。
 
 ## 开发与清理
 
@@ -66,7 +69,7 @@ TagSprig 的 Android、Windows 客户端共享许可与样片署名，分别保�
 - 一次改动按功能归档，优先复用已有目录。新增约定要说明原因。长期架构变化更新本文件，操作和设备验证记录维护在[使用指南](docs/getting-started.md)，公开介绍维护在 [README](README.md)。
 - 保留原图，照片与日记留在本机。列表按需读取已授权内容，避免后台逐张分析全库。分享时仅给选中的照片临时读取权。
 - 界面优先展示照片。次要操作按需收进菜单。只提供浅色和深色两种外观。Android 通过 AlbumPalette.appearance 和 AlbumUi 读取外观。
-- 按影响范围选择检查。Android 运行 `.\gradlew.bat :app:assembleDebug :app:lintDebug`，仅连接测试设备时运行 `.\gradlew.bat :app:connectedDebugAndroidTest`。多设备时明确目标。桌面执行[构建与四组测试](docs/getting-started.md#从源码构建桌面版)。
+- 按影响范围选择检查。Android 运行 `.\gradlew.bat :app:assembleDebug :app:lintDebug`，仅连接测试设备时运行 `.\gradlew.bat :app:connectedDebugAndroidTest`。多设备时明确目标。桌面执行[构建与五组测试](docs/getting-started.md#从源码构建桌面版)。
 - 从正常入口验证界面。日历关注选中日、图文独立和提醒，回收用样例核对取消、恢复与哈希。分别记录模拟器、真机及待验证项。网页检查窄屏、图片、交互和视频链接。
 
 ## 提交与发布

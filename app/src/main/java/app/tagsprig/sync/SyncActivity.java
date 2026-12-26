@@ -1,5 +1,6 @@
 package app.tagsprig.sync;
 
+import app.tagsprig.ui.AlbumDialog;
 import android.app.*;
 import android.content.*;
 import android.net.Uri;
@@ -17,6 +18,7 @@ public final class SyncActivity extends Activity {
     private LinearLayout page;
     private SharedPreferences prefs;
     private volatile PhoneLink pairing;
+    private long receipt;
     private final SharedPreferences.OnSharedPreferenceChangeListener listener = (p,k) -> {
         if ("status".equals(k) || "pending".equals(k) || "last".equals(k)) render();
     };
@@ -39,6 +41,8 @@ public final class SyncActivity extends Activity {
             return insets;
         });
         setContentView(scroll);
+        Motion.enter(page,10);
+        receipt = prefs.getLong("last",0);
         render();
         prefs.registerOnSharedPreferenceChangeListener(listener);
     }
@@ -48,6 +52,7 @@ public final class SyncActivity extends Activity {
         item.setTextColor(title ? ui.ink : ui.muted);
         item.setLineSpacing(ui.dp(4),1);
         page.addView(item);
+        if (text.contains("待传")) Motion.enter(item, 4);
         ui.gap(page,12);
     }
 
@@ -63,9 +68,24 @@ public final class SyncActivity extends Activity {
         back.setTextColor(ui.accent);
         page.addView(back,-2,ui.dp(48));
         page.addView(ui.heading("电脑同步",34));
-        ui.gap(page,18);
-        ui.gap(page,4);
-        ui.gap(page,20);
+        ui.gap(page,12);
+        FrameLayout devices = new FrameLayout(this);
+        ImageView link = new ImageView(this);
+        link.setImageResource(app.tagsprig.R.drawable.calendar_link);
+        boolean connected = prefs.contains("pin");
+        link.setAlpha(connected ? 1f : .68f);
+        devices.addView(link,new FrameLayout.LayoutParams(ui.dp(154),ui.dp(48),Gravity.CENTER));
+        page.addView(devices,-1,ui.dp(62));
+        long lastAck = prefs.getLong("last",0);
+        if (connected && lastAck>receipt && Motion.enabled(this)) {
+            ImageView card = new ImageView(this);
+            card.setImageResource(app.tagsprig.R.drawable.calendar_print);
+            devices.addView(card,new FrameLayout.LayoutParams(ui.dp(32),ui.dp(32),Gravity.CENTER));
+            card.setTranslationX(-ui.dp(54));
+            card.animate().translationX(ui.dp(44)).alpha(0).setDuration(450).start();
+        }
+        receipt = lastAck;
+        ui.gap(page,12);
         if (!prefs.contains("pin")) {
             line("修好，存到电脑",true);
             line("在 Windows 版打开「手机同步」，选择接收位置并开始配对。两台设备请连接同一 Wi-Fi。",false);
@@ -92,7 +112,7 @@ public final class SyncActivity extends Activity {
             ui.styleInput(ip);
             ip.setText(prefs.getString("host",""));
             ip.setKeyListener(DigitsKeyListener.getInstance("0123456789.。．"));
-            new AlertDialog.Builder(this).setTitle("仅连接原配对电脑").setView(ip)
+            new AlbumDialog.Builder(this).setTitle("仅连接原配对电脑").setView(ip)
                 .setPositiveButton("更新",(d,w) -> {
                     String host = PhoneLink.normalize(ip.getText().toString());
                     try { PhoneLink.address(host); }
@@ -124,7 +144,7 @@ public final class SyncActivity extends Activity {
         else line(fromApp ? "只传所选应用新存入该目录的照片，跳过来源不明的图片。"
                 : "同步该目录直接新增或修改的照片，不区分应用，不含子目录。",false);
         line("支持 JPG、PNG、WebP、HEIC、AVIF，单张最多 128 MB。离线时请保留文件，恢复后会补传。",false);
-        button("解除配对",false,() -> new AlertDialog.Builder(this).setTitle("解除配对？")
+        button("解除配对",false,() -> new AlbumDialog.Builder(this).setTitle("解除配对？")
             .setMessage("停止传输并清除待传记录。已收文件保留。重新连接时，也需在电脑上解除配对。")
             .setPositiveButton("解除",(d,w) -> {
                 ExportSync.pause(this);
@@ -149,8 +169,8 @@ public final class SyncActivity extends Activity {
 
     private void chooseSource() {
         if (!PhotoSource.canRead(this)) {
-            new AlertDialog.Builder(this).setTitle("按来源识别需要相册权限")
-                    .setMessage("可直接选择专用文件夹，无需开放整个相册。也可以在系统设置中允许 TagSprig 读取所有照片，再按来源选择。")
+            new AlbumDialog.Builder(this).setTitle("按来源识别需要相册权限")
+                    .setMessage("可直接选择专用文件夹，无需开放整个相册。也可以在系统设置中允许 tagsprig 读取所有照片，再按来源选择。")
                     .setNegativeButton("设置",(d,w) -> startActivity(new Intent(
                             android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             Uri.parse("package:" + getPackageName()))))
@@ -196,7 +216,7 @@ public final class SyncActivity extends Activity {
     }
 
     private void confirmSource(PhotoSource source) {
-        new AlertDialog.Builder(this).setTitle("同步这个来源的新照片？")
+        new AlbumDialog.Builder(this).setTitle("同步这个来源的新照片？")
                 .setMessage(source.label(this) + "\n\n只传这个应用今后存入该目录的图片，包含它保存的所有新图。"
                         + "样片和旧图不传。接收电脑 " + prefs.getString("host","")
                         + (prefs.getInt("pending",0) > 0 ? "\n更换来源将清空待传记录。" : ""))
@@ -226,7 +246,7 @@ public final class SyncActivity extends Activity {
                 runOnUiThread(() -> {
                     if (pairing != link || isFinishing() || isDestroyed()) return;
                     pairing = null;
-                    new AlertDialog.Builder(this).setTitle("确认电脑上的号码")
+                    new AlbumDialog.Builder(this).setTitle("确认电脑上的号码")
                             .setMessage(number[0] + "\n请确认你刚才在自己的电脑上看到了相同号码，并已允许配对。")
                             .setNegativeButton("不匹配", (d,i) -> render())
                             .setPositiveButton("号码一致", (d,i) -> {
@@ -264,7 +284,7 @@ public final class SyncActivity extends Activity {
             catch (SecurityException denied) { toast("未取得读取授权"); return; }
             SyncJob.refresh(this); return;
         }
-        new AlertDialog.Builder(this).setTitle("开启自动同步？").setMessage("文件夹 /" + name +
+        new AlbumDialog.Builder(this).setTitle("开启自动同步？").setMessage("文件夹 /" + name +
                 "\n全部新增或修改的照片都将发送到 " + prefs.getString("host","") +
                 "，包括其他应用存到这里的照片。建议选择专用成片目录。已有照片不传，更换目录将清空原待传记录。")
             .setNegativeButton("取消",null).setPositiveButton("开启",(d,w) -> enable(tree)).show();

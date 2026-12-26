@@ -52,6 +52,7 @@ public final class AlbumSheet {
     }
 
     public void actionView(View item, Runnable callback) {
+        Motion.press(item);
         item.setOnClickListener(v -> { dialog.dismiss(); callback.run(); });
         add(item);
     }
@@ -67,6 +68,8 @@ public final class AlbumSheet {
             item.setCompoundDrawablesRelativeWithIntrinsicBounds(d, null, null, null);
             item.setCompoundDrawablePadding(ui.dp(12));
         }
+        if (text.startsWith("删除") || text.startsWith("移入最近回收") || text.startsWith("清除识别"))
+            item.setTextColor(ui.context.getColor(R.color.danger));
         actionView(item, callback);
     }
 
@@ -80,8 +83,9 @@ public final class AlbumSheet {
         window.setGravity(Gravity.BOTTOM);
         window.setBackgroundDrawableResource(android.R.color.transparent);
         window.setDimAmount(.22f);
-        window.setWindowAnimations(android.R.style.Animation_Dialog);
+        window.setWindowAnimations(0);
         dialog.show();
+        Motion.enter(page, 14);
         int width = Math.min(ui.dp(480), ui.context.getResources().getDisplayMetrics().widthPixels - ui.dp(24));
         window.setLayout(width, -2);
         android.view.WindowManager.LayoutParams params = window.getAttributes();

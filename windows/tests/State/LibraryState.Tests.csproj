@@ -6,6 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Library/LibraryState.cs" Link="LibraryState.cs" />
-    <None Include="../../Samples/冰川湖.jpg" Link="photo.jpg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Fixtures/冰川湖.jpg" Link="photo.jpg" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

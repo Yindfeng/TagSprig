@@ -1,8 +1,9 @@
 package app.tagsprig.calendar;
 
+import app.tagsprig.ui.AlbumDialog;
+import app.tagsprig.ui.Motion;
 import android.animation.ValueAnimator;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -104,7 +105,7 @@ public final class PhotoCalendar {
         reminder.setTextColor(ui.accent);
         reminder.setMinWidth(dp(48));
         reminder.setBackground(null);
-        reminder.setOnClickListener(v -> editReminder());
+        reminder.setOnClickListener(v -> { Motion.pulse(v,-16); editReminder(); });
         view.setVerticalScrollBarEnabled(false);
         LinearLayout page = ui.column();
         int edge = host.getResources().getConfiguration().screenWidthDp < 350 ? 6 : 14;
@@ -222,7 +223,7 @@ public final class PhotoCalendar {
         float target = week ? 0f : 1f;
         if (expansion == target) return;
         settle.setFloatValues(expansion, target);
-        settle.setDuration(100 + Math.round(140 * Math.abs(target - expansion)));
+        settle.setDuration(Motion.duration(host,100 + Math.round(140 * Math.abs(target - expansion))));
         settle.start();
     }
 
@@ -324,6 +325,7 @@ public final class PhotoCalendar {
         button.setOnClickListener(v -> {
             LocalDate date = compact ? selected.plusWeeks(step) : selected.plusMonths(step);
             if (date.getYear() < 1900 || date.getYear() > 2100) return;
+            Motion.enter(calendarWindow, 12*step);
             selected = compact ? date : YearMonth.from(date).equals(YearMonth.now()) ? LocalDate.now() : date.withDayOfMonth(1);
             refresh();
         });
@@ -465,6 +467,7 @@ public final class PhotoCalendar {
                     selected = day;
                     drawDay(old);
                     drawDay(day);
+                    Motion.pulse(cell,0);
                     updateCover();
                     setCompact(true);
                 });
@@ -600,7 +603,19 @@ public final class PhotoCalendar {
             return;
         }
         ImageView featured = photo(image);
-        cover.addView(featured, -1, -1);
+        FrameLayout.LayoutParams print = new FrameLayout.LayoutParams(-1,-1);
+        print.setMargins(dp(7),dp(8),dp(7),dp(12));
+        cover.addView(featured, print);
+        View tape = new View(host);
+        tape.setRotation(-4);
+        tape.setBackground(ui.bg(0xc9ead6ab,1));
+        cover.addView(tape, new FrameLayout.LayoutParams(dp(84),dp(14), Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+        Motion.enter(featured, -9);
+        if (Motion.enabled(host)) {
+            featured.setRotation(-2);
+            featured.animate().rotation(0).setDuration(370).start();
+        }
+        Motion.enter(tape, -16);
         ImageButton options = new ImageButton(host);
         options.setContentDescription("管理这一天的照片");
         options.setImageResource(R.drawable.ic_more);
@@ -618,9 +633,10 @@ public final class PhotoCalendar {
             full.setAdjustViewBounds(true);
             full.setBackground(ui.bg(ui.paper, 18));
             full.setClipToOutline(true);
-            AlertDialog dialog = new AlertDialog.Builder(host).setView(full).create();
+            AlbumDialog dialog = new AlbumDialog.Builder(host).setView(full).create();
             full.setOnClickListener(view -> dialog.dismiss());
             dialog.show();
+            full.post(() -> Motion.expand(featured, full));
         });
         IO.execute(() -> {
             if (ticket != coverVersion) return;
@@ -680,6 +696,7 @@ public final class PhotoCalendar {
                 memories.addView(strip);
                 memories.scrollTo(0, 0);
                 memories.setVisibility(View.VISIBLE);
+                Motion.enter(strip, 8);
             });
         });
     }
@@ -704,7 +721,7 @@ public final class PhotoCalendar {
                         addPreview(pictures, selected, current, entries.get(selected));
                     ScrollView scroll = ui.scroll();
                     scroll.addView(pictures);
-                    AlertDialog dialog = new AlertDialog.Builder(host).setView(scroll).create();
+                    AlbumDialog dialog = new AlbumDialog.Builder(host).setView(scroll).create();
                     pictures.setOnClickListener(v -> dialog.dismiss());
                     dialog.show();
                 });
@@ -776,6 +793,7 @@ public final class PhotoCalendar {
             Toast.makeText(host, "通知未开启，未设置提醒", Toast.LENGTH_SHORT).show();
         } else if (CalendarReminders.trigger(reminderDay, reminderTime) > System.currentTimeMillis()) {
             CalendarReminders.set(host, reminderDay, reminderTime);
+            Motion.pulse(reminder, 16);
             Toast.makeText(host, "已设为 " + reminderTime + " 提醒，系统省电时可能延迟", Toast.LENGTH_SHORT).show();
         } else Toast.makeText(host, "这个时间已经过去", Toast.LENGTH_SHORT).show();
         reminderDay = null;
@@ -855,7 +873,7 @@ public final class PhotoCalendar {
                     change(day, uri);
                 };
                 if (!replacing) apply.run();
-                else new AlertDialog.Builder(host).setTitle(DAY.format(day) + " 已贴照片")
+                else new AlbumDialog.Builder(host).setTitle(DAY.format(day) + " 已贴照片")
                         .setPositiveButton("替换", (dialog, which) -> apply.run())
                         .setNegativeButton("取消", null).show();
             });

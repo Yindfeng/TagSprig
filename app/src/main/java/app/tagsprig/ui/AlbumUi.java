@@ -70,6 +70,11 @@ public final class AlbumUi {
     public void styleInput(EditText field) {
         field.setVerticalScrollBarEnabled(false);
         field.setBackground(bg(paper, 12));
+        field.setOnFocusChangeListener((v,active) -> {
+            GradientDrawable box = bg(active ? pale : paper, 12);
+            if (active) box.setStroke(dp(1),accent);
+            v.setBackground(box);
+        });
         field.setPadding(dp(12), dp(8), dp(12), dp(8));
         field.setMinHeight(dp(TARGET));
         field.setHintTextColor(muted);
@@ -88,6 +93,7 @@ public final class AlbumUi {
             GradientDrawable shape = bg(color, RADIUS);
             if (focused) shape.setStroke(dp(1), accent);
             row.setBackground(shape);
+            if (focused) Motion.enter(row, 2);
         });
         row.addView(input, new LinearLayout.LayoutParams(0, -2, 1));
         ImageButton clear = new ImageButton(context);
@@ -102,6 +108,7 @@ public final class AlbumUi {
         input.addTextChangedListener(new android.text.TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (s.length() > 0 && clear.getVisibility() != View.VISIBLE) Motion.pulse(clear, -12);
                 clear.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
             }
             public void afterTextChanged(android.text.Editable s) {}
@@ -133,6 +140,7 @@ public final class AlbumUi {
         b.setMinimumHeight(dp(TARGET));
         b.setPadding(dp(10), 0, dp(10), 0);
         b.setStateListAnimator(null);
+        Motion.press(b);
         b.setIncludeFontPadding(false);
         fit(b,12,16);
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22000000),

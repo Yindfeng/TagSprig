@@ -27,6 +27,7 @@ internal sealed partial class CalendarPage
             Icon = host.Icon, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterOwner };
         window.SetResourceReference(BackgroundProperty, "Paper");
         window.SetResourceReference(ForegroundProperty, "Ink");
+        Prompt.Frame(window);
         return window;
     }
 
@@ -93,11 +94,24 @@ internal sealed partial class CalendarPage
         e.Handled = true;
         e.Effects = SinglePhoto(e.Data) != null && e.AllowedEffects.HasFlag(DragDropEffects.Copy)
             ? DragDropEffects.Copy : DragDropEffects.None;
+        if (sender is Button b && e.Effects == DragDropEffects.Copy && b.Opacity == 1)
+        {
+            b.Opacity = .72;
+            b.DragLeave += EndDrag;
+        }
+    }
+
+    private void EndDrag(object sender, DragEventArgs e)
+    {
+        if (sender is not Button b) return;
+        b.DragLeave -= EndDrag;
+        b.ClearValue(OpacityProperty);
     }
 
     private void DropPhoto(object sender, DragEventArgs e)
     {
         DragPhoto(sender,e);
+        EndDrag(sender,e);
         if (e.Effects == DragDropEffects.Copy && SinglePhoto(e.Data) is string path)
             AttachFile((sender as Button)?.Tag is DateOnly day ? day : selected, path);
     }
@@ -114,7 +128,7 @@ internal sealed partial class CalendarPage
         var photo = new Image { Source = large, Stretch = Stretch.Uniform };
         var window = Dialog(DateTitle.Text, 1050, 800, photo);
         photo.MouseDown += (_, _) => window.Close();
-        window.KeyDown += (_, args) => { if (args.Key == System.Windows.Input.Key.Escape) window.Close(); };
+        window.ContentRendered += (_,_) => Motion.From(Cover,photo);
         window.ShowDialog();
     }
 
@@ -175,7 +189,7 @@ internal sealed partial class CalendarPage
         {
             string text = input.Text;
             if (!remove && string.IsNullOrWhiteSpace(text)) { status.Text = "请先写下内容"; return; }
-            if (remove && MessageBox.Show(dialog, "删除这篇日记？照片和提醒将保留。", "日记",
+            if (remove && Prompt.Show(dialog, "删除这篇日记？照片和提醒将保留。", "日记",
                 MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
             debounce.Stop();
             busy = true;
@@ -209,6 +223,7 @@ internal sealed partial class CalendarPage
         if (original != "") actions.Children.Add(Action("删除", () => Commit(true)));
         actions.Children.Add(status);
         dialog.Loaded += (_, _) => { input.Focus(); input.CaretIndex = input.Text.Length; };
+        Motion.Turn(Book,-12);
         dialog.ShowDialog();
         if (!stopped && IsVisible && date == selected) LoadDay(date);
     }

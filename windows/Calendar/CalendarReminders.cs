@@ -79,6 +79,7 @@ internal sealed partial class CalendarPage
     private void SetAlarm(object sender, RoutedEventArgs e)
     {
         var date = selected;
+        Motion.Turn(Alarm,-11);
         bool set = alarms.TryGetValue(date, out var at);
         var now = DateTime.Now;
         if (!set) at = date == CalendarDate.Today ? TimeOnly.FromDateTime(now.AddMinutes(15).Date == now.Date

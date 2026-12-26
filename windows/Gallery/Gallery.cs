@@ -28,11 +28,29 @@ internal sealed partial class MainWindow
     private PhotoSource FolderKind(string dir) => Enum.TryParse<PhotoSource>(state.FolderTypes.GetValueOrDefault(dir), out var kind)
         ? kind : PhotoSource.Folder;
 
+    private static void CategoryOption(ContextMenu menu, PhotoSource kind, string name, Action<PhotoSource> select)
+    {
+        string shape = kind switch
+        {
+            PhotoSource.Screenshot => "M8,3 H4 Q2,3 2,5 V9 M16,3 H20 Q22,3 22,5 V9 M2,15 V19 Q2,21 4,21 H8 M16,21 H20 Q22,21 22,19 V15 M6,12 H18",
+            PhotoSource.Camera => "M4,6 H8 L10,3 H14 L16,6 H20 Q22,6 22,8 V18 Q22,20 20,20 H4 Q2,20 2,18 V8 Q2,6 4,6 Z M16,13 A4,4 0 1 0 8,13 A4,4 0 1 0 16,13",
+            PhotoSource.Game => "M7,5 H17 Q20,5 21,10 L23,17 Q22,22 18,18 L15,15 H9 L6,18 Q2,22 1,17 L3,10 Q4,5 7,5 M5,10 H10 M7.5,7.5 V12.5 M15,11 H16 M18,9 H19",
+            _ => "M2,6 Q2,4 4,4 H9 L12,7 H20 Q22,7 22,9 V18 Q22,20 20,20 H4 Q2,20 2,18 Z M12,10 V17 M8.5,13.5 H15.5"
+        };
+        var symbol = new System.Windows.Shapes.Path { Width=19, Height=19, Stretch=Stretch.Uniform,
+            StrokeThickness=1.55, Data=Geometry.Parse(shape), StrokeLineJoin=PenLineJoin.Round,
+            StrokeStartLineCap=PenLineCap.Round, StrokeEndLineCap=PenLineCap.Round };
+        symbol.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty,"Accent");
+        var option = new MenuItem { Header=name, Icon=symbol };
+        option.Click += (_,_) => select(kind);
+        menu.Items.Add(option);
+    }
+
     private static void ChooseCategory(Button target, Action<PhotoSource> select)
     {
         var menu = MenuFor(target);
         foreach (var (kind, name, _) in Collections)
-            Option(menu, "添加到" + name + "…", () => select(kind));
+            CategoryOption(menu,kind,name,select);
         menu.IsOpen = true;
     }
 
@@ -74,6 +92,7 @@ internal sealed partial class MainWindow
     private void SortMenu(object sender, RoutedEventArgs e)
     {
         var menu = MenuFor(SortButton);
+        menu.HorizontalOffset = -58;
         for (int i = 0; i < Sorts.Length; i++)
         {
             int selected = i;
@@ -85,6 +104,7 @@ internal sealed partial class MainWindow
     private void ToggleDensity(object sender, RoutedEventArgs e)
     {
         var menu = MenuFor(Density);
+        menu.HorizontalOffset = -114;
         for (int i = 0; i < Wall.Densities.Count; i++)
         {
             int chosen = i;
@@ -150,10 +170,14 @@ internal sealed partial class MainWindow
             }, token);
             if (token.IsCancellationRequested || closed || index != current || page != selected) return;
             Counter.Text = $"{found.Count:N0} 张";
-            bool empty = found.Count == 0 && !(page == Page.Photos && scope == "" && !allPhotos && allowed == null);
+            bool empty = found.Count == 0;
+            EmptyAdd.Visibility = empty && page == Page.Photos && allowed == null && index.Finished ?
+                Visibility.Visible : Visibility.Collapsed;
             Empty.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
             if (empty)
             {
+                EmptyBird.Pose = page == Page.Trash ? -2 : page == Page.Recent ? 2 : folder.Length == 0 ? 0 : 3;
+                EmptyBird.InvalidateVisual();
                 (EmptyTitle.Text, EmptyDetail.Text) = page switch
                 {
                     Page.Recent => ("还没有访问记录", "从照片页打开图片后，可以在这里找回最近的 100 张。"),
@@ -161,7 +185,7 @@ internal sealed partial class MainWindow
                     _ when allowed != null => ("没有符合条件的照片", examined < candidates.Count ?
                         "可继续识别下一批照片，或调整筛选条件。" : "可调整筛选条件或清除筛选。"),
                     _ when !index.Finished => ("正在查找照片", "照片会陆续显示。"),
-                    _ => ("暂时没有照片", "添加照片文件夹，或将文件夹拖到此窗口。")
+                    _ => ("还没有照片", "也可以把照片文件夹拖到这里")
                 };
             }
             if (!reset && (Gallery.ItemsSource != null || Wall.HasPhotos) && tiles.SequenceEqual(found)) return;
@@ -208,7 +232,7 @@ internal sealed partial class MainWindow
         }
         if (Wall.HasPhotos) Wall.SetPhotos([], [], false, true);
         double available = Body.ActualWidth;
-        if (overview)
+        if (overview && tiles.Count > 0)
         {
             int perGroup = Math.Max(3, (int)Math.Round(available / 201));
             double thumbHeight = Math.Max(88, Math.Round((available / perGroup - 12) * 0.64));

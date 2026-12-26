@@ -15,7 +15,7 @@ static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.Read
 
 var legacy = JsonSerializer.Deserialize<LibraryState>("{}")!;
 Check(!legacy.ReceivePhone && legacy.Inbox.Length == 0, "legacy installs do not enable the receiver");
-var previous = JsonSerializer.Deserialize<LibraryState>("""{"Theme":3,"Queue":["a.jpg"],"ReceivePhone":true,"Inbox":"test"}""")!;
+var previous = JsonSerializer.Deserialize<LibraryState>("""{"MotionMode":2,"Theme":3,"Queue":["a.jpg"],"ReceivePhone":true,"Inbox":"test"}""")!;
 Check(previous.DarkMode == null && previous.ReceivePhone && previous.Inbox == "test", "legacy settings keep phone pairing");
 var state = new LibraryState { ReceivePhone = true, Inbox = @"C:\Inbox", PhotoDensity = 4, DarkMode = true };
 for (int i = 0; i < 103; i++) state.Record($"img{i}.jpg");
@@ -32,6 +32,14 @@ var temp = Directory.CreateTempSubdirectory("TagSprigState-");
 try
 {
     var root = temp.FullName;
+    var fresh = LibraryState.Load(root);
+    Check(!fresh.AllDrives && fresh.Folders.Count == 0, "new libraries wait for a source");
+    var settings = Path.Combine(root, "library.json");
+    File.WriteAllText(settings, """{"DarkMode":true,"AllDrives":false,"Folders":["old"],"MotionMode":2}""");
+    var migrated = LibraryState.Load(root);
+    migrated.Save(root);
+    Check(migrated.DarkMode == true && !migrated.AllDrives && migrated.Folders.SequenceEqual(["old"])
+        && !File.ReadAllText(settings).Contains("MotionMode"), "upgrade retains sources and drops obsolete preference");
     var source = Path.Combine(root, "原图.jpg");
     var restoreFolder = Path.Combine(root, "还原");
     File.Copy(Path.Combine(AppContext.BaseDirectory, "photo.jpg"), source);

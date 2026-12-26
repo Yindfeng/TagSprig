@@ -1,7 +1,7 @@
 package app.tagsprig;
 
+import app.tagsprig.ui.AlbumDialog;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
@@ -211,8 +211,8 @@ public final class EnhanceActivity extends Activity {
 
     private void fromComputer() {
         if (!getSharedPreferences("phone-link", MODE_PRIVATE).contains("pin")) {
-            new AlertDialog.Builder(this).setTitle("尚未配对电脑")
-                    .setMessage("在 Windows 版 TagSprig 的「手机同步」中开始配对，再回到这里导入增强包。")
+            new AlbumDialog.Builder(this).setTitle("尚未配对电脑")
+                    .setMessage("在 Windows 版 tagsprig 的「手机同步」中开始配对，再回到这里导入增强包。")
                     .setNegativeButton("取消", null)
                     .setPositiveButton("去配对", (d,w) -> startActivity(new Intent(this, SyncActivity.class))).show();
             return;
@@ -225,7 +225,7 @@ public final class EnhanceActivity extends Activity {
         TextView info = note("Chinese-CLIP 已安装。仅在主动查找时处理可访问的照片。");
         info.setPadding(ui.dp(18), ui.dp(14), ui.dp(18), ui.dp(14));
         sheet.add(info);
-        sheet.action("移除增强包", 0, () -> new AlertDialog.Builder(this).setTitle("移除增强包？")
+        sheet.action("移除增强包", 0, () -> new AlbumDialog.Builder(this).setTitle("移除增强包？")
                 .setMessage("清除本次搜索结果并释放模型空间。保留原图、筛选组和内置识别。")
                 .setNegativeButton("取消", null)
                 .setPositiveButton("移除", (d,w) -> session.remove()).show());
@@ -308,6 +308,7 @@ public final class EnhanceActivity extends Activity {
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(1000);
         page.addView(progress, -1, ui.dp(8));
+        app.tagsprig.ui.Motion.enter(progress, 4);
         ui.gap(page, 12);
         if (session.task != Task.REMOVE) {
             cancel = ui.button(session.task == Task.INSTALL ? "取消" : "停止", false, session::cancel);
@@ -320,7 +321,7 @@ public final class EnhanceActivity extends Activity {
         if (status == null) return;
         status.setText(session.stopping ? "正在停止…" : session.message);
         progress.setIndeterminate(session.total == 0);
-        if (session.total > 0) progress.setProgress((int)(session.done * 1000L / session.total));
+        if (session.total > 0) progress.setProgress((int)(session.done * 1000L / session.total), app.tagsprig.ui.Motion.enabled(this));
         if (cancel != null) cancel.setEnabled(!session.stopping);
     }
 

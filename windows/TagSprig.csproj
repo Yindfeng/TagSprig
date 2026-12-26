@@ -7,7 +7,9 @@
     <Nullable>enable</Nullable>
     <ApplicationIcon>Assets\bird.ico</ApplicationIcon>
     <DefaultItemExcludes>$(DefaultItemExcludes);build/**;tests/**</DefaultItemExcludes>
-    <Version>1.0</Version>
+    <Product>tagsprig</Product>
+    <Title>tagsprig</Title>
+    <Version>1.1</Version>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.22.0" />
@@ -18,10 +20,8 @@
     <Resource Include="..\app\src\main\res\drawable-nodpi\paper_grain.png" Link="Assets\paper_grain.png" />
     <Content Include="Models\mobilenetv2-7.onnx" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Models\MobileNet.txt" Link="Notices\MobileNet.txt" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="Samples\*.jpg" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\LICENSE;..\THIRD_PARTY.md" Link="Notices\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\licenses\Apache-2.0.txt" Link="Notices\Apache-2.0.txt" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\docs\media\credits.md" Link="Samples\credits.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="IncludeRuntimeNotices" AfterTargets="Publish" Condition="'$(SelfContained)' == 'true'">
     <ItemGroup>

@@ -1,5 +1,6 @@
 package app.tagsprig;
 
+import app.tagsprig.ui.AlbumDialog;
 import android.app.*;
 import android.text.*;
 import android.view.*;
@@ -63,9 +64,9 @@ final class SmartEditor {
         ScrollView wrap = ui.scroll();
         wrap.addView(form);
         render();
-        AlertDialog dialog = new AlertDialog.Builder(host).setTitle(rule.name.isEmpty() ? "新建筛选组" : "编辑筛选组")
+        AlbumDialog dialog = new AlbumDialog.Builder(host).setTitle(rule.name.isEmpty() ? "新建筛选组" : "编辑筛选组")
                 .setView(wrap).setNegativeButton("取消",null).setPositiveButton("保存",null).show();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+        dialog.getButton(AlbumDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String title = name.getText().toString().trim();
             if (title.isEmpty()) { name.setError("请填写名称"); return; }
             for (SmartRule old : SmartRule.load(host)) if (!rule.id.equals(old.id) && old.name.equals(title)) {
@@ -117,12 +118,12 @@ final class SmartEditor {
         String[] keys = {"年份","月份","近天","日期","类型","截图","文件夹","文字","关键字","内容"};
         String[] captions = {"指定年份","指定年月","最近 N 天","日期范围","媒体类型","截图来源","文件夹",
                 "是否识别到文字","图片文字包含","画面内容"};
-        new AlertDialog.Builder(host).setTitle("添加条件").setItems(captions,(d,i) -> choose(keys[i],null)).show().getListView().setVerticalScrollBarEnabled(false);
+        new AlbumDialog.Builder(host).setTitle("添加条件").setItems(captions,(d,i) -> choose(keys[i],null)).show();
     }
 
     private void pick(String title, Collection<String> options, Consumer<String> accept) {
         String[] choices = options.toArray(new String[0]);
-        new AlertDialog.Builder(host).setTitle(title).setItems(choices,(d,i) -> accept.accept(choices[i])).show().getListView().setVerticalScrollBarEnabled(false);
+        new AlbumDialog.Builder(host).setTitle(title).setItems(choices,(d,i) -> accept.accept(choices[i])).show();
     }
 
     private void choose(String key,String old) {
@@ -161,12 +162,11 @@ final class SmartEditor {
         if (old!=null) value.setText(old.substring(old.indexOf(':')+1));
         if ("年份".equals(key) || "近天".equals(key)) value.setInputType(InputType.TYPE_CLASS_NUMBER);
         String label = "近天".equals(key) ? "最近 N 天" : "关键字".equals(key) ? "图片文字包含" : key;
-        AlertDialog dialog = new AlertDialog.Builder(host).setTitle(label)
+        AlbumDialog dialog = new AlbumDialog.Builder(host).setTitle(label)
                 .setNegativeButton("取消",null).setPositiveButton("确定",null).create();
-        dialog.setView(hint == null ? ui.searchBox(value, label, ui.paper) : value,
-                ui.dp(18), ui.dp(14), ui.dp(18), ui.dp(6));
+        dialog.setView(hint == null ? ui.searchBox(value, label, ui.paper) : value);
         dialog.show();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+        dialog.getButton(AlbumDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             try {
                 String part = SmartRule.validate(key,value.getText().toString());
                 apply.accept(part.substring(part.indexOf(':')+1));

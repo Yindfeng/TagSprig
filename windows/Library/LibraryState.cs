@@ -24,19 +24,20 @@ internal sealed class LibraryState
 
     internal static readonly string Data = Path.Combine(Environment.GetFolderPath(
         Environment.SpecialFolder.LocalApplicationData), "TagSprig", "Windows");
-    internal static readonly string Samples = Path.Combine(AppContext.BaseDirectory, "Samples");
-    private static readonly string StatePath = Path.Combine(Data, "library.json");
-
-    internal static LibraryState Load() =>
-        File.Exists(StatePath) ? JsonSerializer.Deserialize<LibraryState>(File.ReadAllText(StatePath))
-            ?? throw new InvalidDataException("无法读取相册设置。") : new();
-
-    internal void Save()
+    internal static LibraryState Load(string root)
     {
-        Directory.CreateDirectory(Data);
-        string temp = StatePath + ".tmp";
+        string path = Path.Combine(root, "library.json");
+        return File.Exists(path) ? JsonSerializer.Deserialize<LibraryState>(File.ReadAllText(path))
+            ?? throw new InvalidDataException("无法读取相册设置。") : new LibraryState { AllDrives = false };
+    }
+
+    internal void Save(string root)
+    {
+        Directory.CreateDirectory(root);
+        string path = Path.Combine(root, "library.json");
+        string temp = path + ".tmp";
         File.WriteAllText(temp, JsonSerializer.Serialize(this));
-        File.Move(temp, StatePath, true);
+        File.Move(temp, path, true);
     }
 
     internal void Record(string path)
