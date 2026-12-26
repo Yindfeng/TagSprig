@@ -19,6 +19,8 @@ internal sealed class LibraryState
     public List<string> Folders { get; set; } = [];
     public Dictionary<string, string> FolderTypes { get; set; } = [];
     public Dictionary<string, string> SourceEdits { get; set; } = [];
+    public List<SmartAlbum> Albums { get; set; } = [];
+    public bool AlbumsCollapsed { get; set; }
     public List<string> Recent { get; set; } = [];
     public List<Recycled> Trash { get; set; } = [];
 

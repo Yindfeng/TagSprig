@@ -66,24 +66,8 @@ internal sealed partial class MainWindow
         {
             if (page == Page.Photos && filterStop == null)
                 Option(menu, "查找相似照片", () => ShowSearch(path));
-            if (index.Items.TryGetValue(path, out var entry))
-            {
-                var move = new MenuItem { Header = "更改照片分类", Padding = new Thickness(9,7,10,7) };
-                foreach (var (kind, name, _) in Collections.Where(c => c.Source != PhotoSource.Folder))
-                {
-                    var choice = new MenuItem { Header = name, IsChecked = entry.Source == kind };
-                    choice.Click += (_, _) =>
-                    {
-                        state.SourceEdits[path] = kind.ToString();
-                        if (index.Items.TryGetValue(path, out var original))
-                            index.Items[path] = original with { Source = kind };
-                        Save(); RefreshGallery(false);
-            Motion.Turn(Sections.Children[(int)Page.Trash] as Button ?? AddButton, 4);
-                    };
-                    move.Items.Add(choice);
-                }
-                menu.Items.Add(move);
-            }
+            if (album is { } current)
+                Option(menu, "从此相册排除", () => ExcludePhoto(current, path));
             Option(menu, "在文件夹中显示", () =>
             {
                 try { Process.Start("explorer.exe", "/select,\"" + path + "\""); }

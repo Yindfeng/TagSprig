@@ -47,10 +47,21 @@
               </Border>
               <StackPanel x:Name="Sections"/>
             </Grid>
-            <DockPanel Margin="12,29,2,6">
-              <Button DockPanel.Dock="Right" ToolTip="管理照片来源" Padding="7,5" Click="SourceMenu"><TextBlock Style="{StaticResource Icon}" Text="&#xE712;"/></Button>
-            <TextBlock Text="照片分类" Style="{StaticResource Caption}"/>
+            <DockPanel Margin="0,22,0,4">
+              <Button x:Name="CreateAlbum" DockPanel.Dock="Right" Click="NewAlbum" ToolTip="新建智能相册"
+                      AutomationProperties.Name="新建智能相册" Foreground="{DynamicResource Accent}" Padding="9,7">
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="14"/>
+              </Button>
+              <Button x:Name="AlbumHeader" Click="FoldAlbums" HorizontalContentAlignment="Left" Padding="12,7"
+                      AutomationProperties.Name="智能相册">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="智能相册" Style="{StaticResource Caption}"/>
+                  <TextBlock x:Name="FoldIcon" Style="{StaticResource Icon}" Margin="8,0,0,0" FontSize="10"
+                             Foreground="{DynamicResource Muted}"/>
+                </StackPanel>
+              </Button>
             </DockPanel>
+            <StackPanel x:Name="AlbumList"/>
             <StackPanel x:Name="Sources"/>
           </StackPanel>
         </ScrollViewer>
@@ -89,7 +100,6 @@
             <Button x:Name="EnhanceButton" Click="OpenSearch" Content="智能查找" Padding="10,7" ToolTip="描述画面或用照片查找相似内容 · 可选增强模型"/>
             <Button x:Name="FilterButton" Click="ToggleFilters" Content="筛选" Padding="12,7" Foreground="{DynamicResource Accent}"/>
             <Button x:Name="SortButton" Padding="10,7" Click="SortMenu" ToolTip="排序方式"/>
-            <Button x:Name="AllPhotos" Content="全部照片" Click="ViewAll" Padding="10,7" Visibility="Collapsed"/>
             <Button x:Name="Density" Click="ToggleDensity" Padding="9,7" ToolTip="缩略图密度 · 双指缩放或 Ctrl + 滚轮" AutomationProperties.Name="缩略图密度"><TextBlock Style="{StaticResource Icon}" Text="&#xE80A;"/></Button>
           </StackPanel>
           <StackPanel>
@@ -102,6 +112,13 @@
               </TextBlock.Style>
             </TextBlock>
           </StackPanel>
+        </DockPanel>
+        <DockPanel x:Name="AlbumTools" Margin="0,8,0,0" Visibility="Collapsed">
+          <Button x:Name="AlbumMore" DockPanel.Dock="Right" Click="ManageAlbum" Padding="10,7" ToolTip="管理智能相册"
+                  AutomationProperties.Name="管理智能相册"><TextBlock Style="{StaticResource Icon}" Text="&#xE712;"/></Button>
+          <Button x:Name="AnalyzeAlbum" DockPanel.Dock="Right" Click="RecognizeAlbum" Visibility="Collapsed"
+                  Foreground="{DynamicResource Accent}" Margin="6,0" Padding="10,7"/>
+          <TextBlock x:Name="AlbumStatus" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>
         </DockPanel>
         <StackPanel x:Name="FilterPanel" Margin="0,14,0,0" Visibility="Collapsed">
           <StackPanel.Resources>
@@ -126,6 +143,7 @@
               <StackPanel x:Name="SubjectChoices" DockPanel.Dock="Left" Orientation="Horizontal">
                 <Button Content="全部" Tag="{x:Static local:Subject.Any}" Click="ChooseSubject"/>
                 <Button Content="人像" Tag="{x:Static local:Subject.Portrait}" Click="ChooseSubject"/>
+                <Button Content="动物" Tag="{x:Static local:Subject.Animal}" Click="ChooseSubject"/>
                 <Button Content="风景" Tag="{x:Static local:Subject.Landscape}" Click="ChooseSubject"/>
                 <Button Content="美食" Tag="{x:Static local:Subject.Food}" Click="ChooseSubject"/>
               </StackPanel>
@@ -164,11 +182,7 @@
           <ListBox.ItemTemplate>
             <DataTemplate>
               <StackPanel>
-              <DockPanel Margin="6,0,6,14" Visibility="{Binding HeaderVisibility}">
-                <Button DockPanel.Dock="Right" Padding="9,5" Click="OpenCollection" Foreground="{DynamicResource Accent}" Content="{Binding Link}"/>
-                <TextBlock VerticalAlignment="Center" FontSize="21" FontFamily="{StaticResource TitleFace}" Foreground="{DynamicResource Ink}" Text="{Binding Heading}"/>
-              </DockPanel>
-              <ItemsControl ItemsSource="{Binding Tiles}" Visibility="{Binding TileVisibility}">
+              <ItemsControl ItemsSource="{Binding Tiles}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate><UniformGrid Columns="{Binding Columns}" Rows="1"/></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
@@ -181,13 +195,13 @@
                           <Border CornerRadius="8" Background="{DynamicResource Tint}" Height="{Binding Height}">
                             <Border CornerRadius="8" Loaded="TileLoaded" DataContextChanged="TileChanged"/>
                           </Border>
-                          <DockPanel Margin="2,10,32,0" Visibility="{Binding CaptionVisibility}">
+                          <DockPanel Margin="2,10,32,0">
                             <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Ink}" FontSize="15" TextTrimming="CharacterEllipsis"/>
                           </DockPanel>
-                          <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="2,4,0,0" Visibility="{Binding CaptionVisibility}"/>
+                          <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="2,4,0,0"/>
                         </StackPanel>
                       </Button>
-                      <Button VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,0,16" Padding="5" Click="PhotoMenu" ToolTip="照片操作" Visibility="{Binding CaptionVisibility}">
+                      <Button VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,0,16" Padding="5" Click="PhotoMenu" ToolTip="照片操作">
                         <TextBlock Style="{StaticResource Icon}" Text="&#xE712;" Foreground="{DynamicResource Muted}"/>
                       </Button>
                     </Grid>

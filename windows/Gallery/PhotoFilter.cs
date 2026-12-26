@@ -20,12 +20,14 @@ internal sealed record PhotoFilter(int Days, string Format, int Shape, int Size,
         (DirectoryText == "" || (Path.GetDirectoryName(photo.Path) ?? "")
             .Contains(DirectoryText,StringComparison.OrdinalIgnoreCase));
 
-    internal bool SizeMatches(long bytes) => Size switch
+    internal bool SizeMatches(long bytes) => SizeMatches(Size,bytes);
+    internal static bool SizeMatches(int size, long bytes) => size switch
     {
         1 => bytes < 1048576, 2 => bytes is >= 1048576 and < 5242880, 3 => bytes >= 5242880, _ => true
     };
 
-    internal bool ShapeMatches(int w, int h) => Shape switch
+    internal bool ShapeMatches(int w, int h) => ShapeMatches(Shape,w,h);
+    internal static bool ShapeMatches(int shape, int w, int h) => shape switch
     {
         1 => w > h, 2 => w < h, 3 => w == h, _ => true
     };

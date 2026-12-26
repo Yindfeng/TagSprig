@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace TagSprig;
 
-internal sealed record Entry(Photo Photo, PhotoSource Source);
+internal sealed record Entry(Photo Photo, PhotoSource Source, long Bytes);
 
 internal sealed class PhotoIndex
 {
@@ -73,11 +73,14 @@ internal sealed class PhotoIndex
                         long size = info.Length;
                         if (size == 0) continue;
                         var source = edits?.GetValueOrDefault(path) ?? PhotoSource.Unknown;
-                        if (source == PhotoSource.Unknown) source = assigned;
+                        if (source == PhotoSource.Unknown && assigned != PhotoSource.Folder) source = assigned;
                         if (source == PhotoSource.Unknown) source = PhotoOrigins.Classify(path, size);
+                        // A manually connected folder admits ordinary photos too. Use the name/path
+                        // classifier first; user overrides and historical assignments still take priority.
+                        if (source == PhotoSource.Unknown && assigned == PhotoSource.Folder) source = assigned;
                         if (source == PhotoSource.Unknown) continue;
                         // Only enumerate file metadata. Thumbnails are decoded by visible gallery tiles.
-                        Items[path] = new Entry(new Photo(path, info.LastWriteTime), source);
+                        Items[path] = new Entry(new Photo(path, info.LastWriteTime), source, size);
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
                 }
