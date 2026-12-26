@@ -76,10 +76,12 @@ public final class AlbumUi {
         return states;
     }
 
-    public void styleInput(EditText field) {
+    public void styleInput(EditText field) { styleInput(field, paper); }
+
+    public void styleInput(EditText field, int fill) {
         field.setVerticalScrollBarEnabled(false);
         field.setDefaultFocusHighlightEnabled(false);
-        field.setBackground(inputFill(paper));
+        field.setBackground(inputFill(fill));
         field.setPadding(dp(12), dp(8), dp(12), dp(8));
         field.setMinHeight(dp(TARGET));
         field.setHintTextColor(muted);

@@ -48,8 +48,6 @@ final class PhotoFilter {
         input.setSingleLine();
         input.setHint("相册名称");
         input.setTextSize(16);
-        input.setOnFocusChangeListener((v, focused) ->
-                v.setBackground(ui.bg(focused ? ui.pale : ui.paper, AlbumUi.RADIUS)));
         input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(32)});
         Dialog dialog = new Dialog(host);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);

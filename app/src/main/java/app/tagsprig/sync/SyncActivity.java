@@ -90,8 +90,7 @@ public final class SyncActivity extends Activity {
             line("修好，存到电脑",true);
             line("在 Windows 版打开「手机同步」，选择接收位置并开始配对。两台设备请连接同一 Wi-Fi。",false);
             EditText host = new EditText(this);
-            ui.styleInput(host);
-            host.setBackground(ui.bg(ui.surface,14));
+            ui.styleInput(host, ui.surface);
             host.setKeyListener(DigitsKeyListener.getInstance("0123456789.。．"));
             host.setSingleLine();
             host.setHint("电脑显示的地址，如 192.168.1.20");

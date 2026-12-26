@@ -31,11 +31,18 @@ public class AlbumPaletteTest {
                 TypedValue accent = new TypedValue();
                 assertTrue(themed.getTheme().resolveAttribute(android.R.attr.colorAccent, accent, true));
                 assertEquals(ui.accent, accent.data);
-                TypedValue dialog = new TypedValue();
-                assertTrue(themed.getTheme().resolveAttribute(android.R.attr.alertDialogTheme, dialog, true));
-                ContextThemeWrapper popup = new ContextThemeWrapper(themed, dialog.resourceId);
-                assertTrue(popup.getTheme().resolveAttribute(android.R.attr.colorAccent, accent, true));
-                assertEquals(ui.accent, accent.data);
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+                    android.widget.EditText input = new android.widget.EditText(themed);
+                    ui.styleInput(input, ui.surface);
+                    assertFalse(input.getDefaultFocusHighlightEnabled());
+                    android.graphics.drawable.Drawable state = input.getBackground();
+                    state.setState(new int[]{android.R.attr.state_enabled,android.R.attr.state_focused});
+                    assertEquals(ui.pale, ((android.graphics.drawable.GradientDrawable)
+                            state.getCurrent()).getColor().getDefaultColor());
+                    state.setState(new int[]{android.R.attr.state_enabled});
+                    assertEquals(ui.surface, ((android.graphics.drawable.GradientDrawable)
+                            state.getCurrent()).getColor().getDefaultColor());
+                });
             }
         } finally {
             SharedPreferences.Editor restore = prefs.edit().putString("palette", previous);
