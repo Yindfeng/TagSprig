@@ -135,7 +135,6 @@ public final class PhotoCalendar {
             week.addView(name, new LinearLayout.LayoutParams(0, dp(37), 1));
         }
         ui.gap(page, 8);
-        ui.rule(page, 4);
         page.addView(week);
         dates = ui.column();
         calendarWindow = new FrameLayout(host);
@@ -150,7 +149,6 @@ public final class PhotoCalendar {
         handle.addView(toggle, new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER));
         handle.setOnClickListener(v -> toggle.performClick());
         page.addView(handle, -1, dp(48));
-        ui.rule(page, 4);
         ui.gap(page, 14);
 
         dateTitle = ui.heading("", 20);
@@ -173,11 +171,10 @@ public final class PhotoCalendar {
         excerpt = ui.text("", 16, false);
         excerpt.setMaxLines(2);
         excerpt.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        excerpt.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_journal, 0, 0, 0);
-        excerpt.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(ui.accent));
+
         excerpt.setCompoundDrawablePadding(dp(12));
         LinearLayout journal = link(excerpt);
-        journal.setPadding(dp(16), dp(14), dp(12), dp(14));
+        journal.setPadding(dp(16), dp(10), dp(12), dp(10));
         journal.setMinimumHeight(dp(56));
         journal.setBackground(ui.bg(ui.surface, AlbumUi.RADIUS));
         journal.setOnClickListener(v -> {
@@ -577,12 +574,14 @@ public final class PhotoCalendar {
                 CalendarDay.distance(day, LocalDate.now())));
         String text = entries.getOrDefault(day, "");
         excerpt.setText(text == null ? "日记暂时无法读取" : text.isEmpty() ? "写日记" : text);
+        excerpt.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                text != null && text.isEmpty() ? R.drawable.calendar_journal : 0, 0, 0, 0);
         excerpt.setTextColor(entries.containsKey(day) ? ui.ink : ui.accent);
         Bitmap image = photos.get(day);
         int height = host.getResources().getConfiguration().screenHeightDp;
         // Keep the journal within reach on compact phones and large display scales.
         int photoHeight = Math.max(128, Math.min(Math.min(360, height / 3), height - 550));
-        detailHeight = dp(image != null ? photoHeight : 60);
+        detailHeight = dp(image != null ? photoHeight : 66);
         selectedRow = (firstColumn(YearMonth.from(day)) + day.getDayOfMonth() - 1) / 7;
         renderExpansion(expansion);
         cover.setOnLongClickListener(null);
@@ -593,8 +592,7 @@ public final class PhotoCalendar {
             add.setTextColor(ui.accent);
             add.setGravity(Gravity.CENTER_VERTICAL);
             add.setPadding(dp(16),0,dp(16),0);
-            add.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.tab_photos,0,0,0);
-            androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(add, android.content.res.ColorStateList.valueOf(ui.accent));
+            add.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.calendar_print,0,0,0);
             add.setCompoundDrawablePadding(dp(12));
             cover.addView(add,-1,-1);
             cover.setOnClickListener(v -> pick(day));
@@ -655,7 +653,11 @@ public final class PhotoCalendar {
                 if (ticket != coverVersion || host.isDestroyed()) return;
                 LinearLayout strip = row();
                 strip.setPadding(dp(6), dp(10), 0, 0);
-                strip.addView(ui.text("往年今天", 15, true));
+                TextView title = ui.text("往年今天", 15, true);
+                title.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.calendar_memory,0,0,0);
+                title.setCompoundDrawablePadding(dp(6));
+                title.setGravity(Gravity.CENTER_VERTICAL);
+                strip.addView(title);
                 for (LocalDate past : earlier) {
                     ui.gap(strip, 12);
                     LinearLayout link = row();
@@ -663,9 +665,8 @@ public final class PhotoCalendar {
                     link.setPadding(dp(4), dp(4), dp(13), dp(4));
                     ImageView thumb = photo(thumbs.get(past));
                     if (thumbs.get(past) == null) {
-                        thumb.setImageResource(R.drawable.ic_journal);
-                        thumb.setScaleType(ImageView.ScaleType.CENTER);
-                        thumb.setColorFilter(ui.accent);
+                        thumb.setImageResource(R.drawable.calendar_journal);
+                        thumb.setScaleType(ImageView.ScaleType.FIT_CENTER);
                     }
                     thumb.setBackground(ui.bg(ui.pale, 14));
                     thumb.setClipToOutline(true);
@@ -738,8 +739,8 @@ public final class PhotoCalendar {
         reminder.setVisibility(enabled ? View.VISIBLE : View.GONE);
         reminder.setText(time == null ? "" : time);
         reminder.setContentDescription(time == null ? "设置拍摄提醒" : "拍摄提醒 " + time + "，修改或取消");
-        android.graphics.drawable.Drawable bell = host.getDrawable(R.drawable.ic_bell).mutate();
-        bell.setTint(ui.accent);
+        android.graphics.drawable.Drawable bell = host.getDrawable(R.drawable.calendar_bell);
+        reminder.setBackground(time == null ? null : ui.bg(ui.pale, 16));
         reminder.setCompoundDrawablesWithIntrinsicBounds(bell, null, null, null);
         reminder.setCompoundDrawablePadding(time == null ? 0 : dp(5));
         reminder.setPadding(dp(10), 0, dp(10), 0);

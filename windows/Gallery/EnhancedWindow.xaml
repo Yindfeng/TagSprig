@@ -22,7 +22,6 @@
                 Foreground="{DynamicResource Accent}"/>
         <TextBlock x:Name="TitleLabel" FontFamily="{StaticResource TitleFace}" FontSize="28"/>
       </DockPanel>
-      <Border DockPanel.Dock="Top" Background="{DynamicResource Line}" Height="1"/>
       <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
         <ProgressBar x:Name="ProgressBar" Height="3" BorderThickness="0" Background="{DynamicResource Tint}"
                      Foreground="{DynamicResource Accent}" Visibility="Collapsed"/>
@@ -38,7 +37,7 @@
             <TextBlock Text="基础识别" FontSize="19" FontFamily="{StaticResource TitleFace}"/>
             <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
                        Text="「筛选」支持人像、风景、美食和图片文字。文字识别需要系统安装相应语言的 OCR 组件。"/>
-            <Border Background="{DynamicResource Line}" Height="1" Margin="0,20"/>
+            <Grid Height="24"/>
             <TextBlock Text="智能查找" FontSize="19" FontFamily="{StaticResource TitleFace}"/>
             <TextBlock x:Name="ModelDetails" Style="{StaticResource Hint}" Margin="0,7,0,0"/>
             <TextBlock Text="用文字描述画面，或选一张照片找相似内容。照片和查询都留在本机。" TextWrapping="Wrap" Margin="0,10,0,0"/>
@@ -64,14 +63,8 @@
             <DockPanel Margin="0,10,0,0" x:Name="QueryControls">
               <Button Content="以图搜图" DockPanel.Dock="Right" Click="ChooseImage" Margin="6,0,0,0"/>
               <Button Content="查找" DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="FindText" Margin="8,0,0,0"/>
-              <Grid>
-                <TextBox x:Name="Description" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}"
-                         Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" Padding="9,6"
-                         VerticalContentAlignment="Center" MaxLength="128" KeyDown="SubmitDescription"
-                         TextChanged="DescriptionChanged" AutomationProperties.Name="画面描述"/>
-                <TextBlock x:Name="Placeholder" Style="{StaticResource Caption}" Margin="12,0,2,0" IsHitTestVisible="False"
-                           Text="描述画面，比如「海边的日落」" TextTrimming="CharacterEllipsis"/>
-              </Grid>
+              <TextBox x:Name="Description" Style="{StaticResource QueryField}" MaxLength="128"
+                       KeyDown="SubmitDescription" AutomationProperties.Name="画面描述"/>
             </DockPanel>
             <DockPanel Margin="0,8,0,8">
               <Button x:Name="MoreMatches" DockPanel.Dock="Right" Click="ToggleMatches" Style="{StaticResource Chip}" Visibility="Collapsed"/>

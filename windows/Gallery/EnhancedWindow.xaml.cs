@@ -202,10 +202,6 @@ internal sealed partial class EnhancedWindow : Window
         RefreshControls();
     }
 
-    private void DescriptionChanged(object sender, TextChangedEventArgs e)
-    {
-        Placeholder.Visibility = Description.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-    }
     private void SubmitDescription(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Enter) return;

@@ -98,7 +98,7 @@ final class SmartEditor {
             remove.setContentDescription("移除条件 " + text);
             row.addView(remove,ui.dp(AlbumUi.TARGET),ui.dp(AlbumUi.TARGET));
             rows.addView(row);
-            ui.rule(rows,0);
+            ui.gap(rows,6);
         }
         if ((rule.needs() & SmartRule.VISUAL)!=0) {
             rows.addView(ui.button("图像标签阈值  " + rule.threshold + "%  ›",false,() ->
@@ -147,27 +147,31 @@ final class SmartEditor {
                 Set<String> dirs = new TreeSet<>(extraFolders);
                 for (Photo p : photos) dirs.add(p.folder);
                 if (!dirs.isEmpty()) { pick("选择文件夹",dirs,apply); return; }
-                hint = "如 Pictures/Screenshots/"; break;
+                hint = null; break;
             case "近天": hint = "如 30，包含今天"; break;
             case "年份": hint = "如 2024"; break;
             case "月份": hint = "如 2024-03"; break;
             case "日期": hint = "2023-01-01~2025-12-31"; break;
-            default: hint = "输入需要匹配的字词";
+            default: hint = null;
         }
         EditText value = new EditText(host);
         ui.styleInput(value);
         value.setSingleLine();
-        value.setHint(hint);
+        if (hint != null) value.setHint(hint);
         if (old!=null) value.setText(old.substring(old.indexOf(':')+1));
         if ("年份".equals(key) || "近天".equals(key)) value.setInputType(InputType.TYPE_CLASS_NUMBER);
-        AlertDialog dialog = new AlertDialog.Builder(host).setTitle("近天".equals(key) ? "最近 N 天" : key)
-                .setView(value).setNegativeButton("取消",null).setPositiveButton("确定",null).show();
+        String label = "近天".equals(key) ? "最近 N 天" : "关键字".equals(key) ? "图片文字包含" : key;
+        AlertDialog dialog = new AlertDialog.Builder(host).setTitle(label)
+                .setNegativeButton("取消",null).setPositiveButton("确定",null).create();
+        dialog.setView(hint == null ? ui.searchBox(value, label, ui.paper) : value,
+                ui.dp(18), ui.dp(14), ui.dp(18), ui.dp(6));
+        dialog.show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             try {
                 String part = SmartRule.validate(key,value.getText().toString());
                 apply.accept(part.substring(part.indexOf(':')+1));
                 dialog.dismiss();
-            } catch (RuntimeException e) { value.setError("请按示例填写有效内容"); }
+            } catch (RuntimeException e) { value.setError(hint == null ? "请填写有效内容" : "请按示例填写有效内容"); }
         });
     }
 }

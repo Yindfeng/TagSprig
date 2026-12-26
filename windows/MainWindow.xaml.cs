@@ -16,7 +16,7 @@ namespace TagSprig;
 
 internal sealed partial class MainWindow : Window
 {
-    private enum Page { Photos, Sync, Recent, Trash }
+    private enum Page { Photos, Calendar, Sync, Recent, Trash }
     private Page page;
     private readonly bool samples;
     private readonly LibraryState state;
@@ -45,6 +45,13 @@ internal sealed partial class MainWindow : Window
             BrandIcon.Source = new System.Windows.Media.Imaging.IconBitmapDecoder(icon,
                 System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,
                 System.Windows.Media.Imaging.BitmapCacheOption.OnLoad).Frames.MaxBy(f => f.PixelWidth);
+        Journal.Connect(this, data, () =>
+        {
+            var hidden = state.Trash.Select(t => t.Original).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var current = index;
+            return Task.Run(() => current.Items.Values.Select(e => e.Photo)
+                .Where(p => !hidden.Contains(p.Path)).OrderByDescending(p => p.Date).Select(p => p.Path).ToArray());
+        });
         Wall.Attach(WallScroll,state.PhotoDensity);
         Wall.Open = i => OpenPath(tiles[i].Path);
         Wall.Menu = i => TileMenu(Wall, true, tiles[i]);
@@ -65,6 +72,7 @@ internal sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             closed = true;
+            Journal.Stop();
             StopReceiver();
             pulse.Stop();
             index?.Stop.Cancel();
@@ -119,6 +127,7 @@ internal sealed partial class MainWindow : Window
     private Button NavButton(string text, string glyph, bool selected, Action click)
     {
         Button b = ActionButton(text, click, glyph);
+        System.Windows.Automation.AutomationProperties.SetName(b, text);
         b.FontSize = 14;
         b.Height = 42;
         b.Margin = new Thickness(0, 1, 0, 1);
@@ -141,8 +150,8 @@ internal sealed partial class MainWindow : Window
     {
         Sections.Children.Clear();
         Sources.Children.Clear();
-        string[] names = ["照片", "手机同步", "最近访问", "最近回收"];
-        string[] icons = ["\uEB9F", "\uE8EA", "\uE823", "\uE74D"];
+        string[] names = ["照片", "日历", "手机同步", "最近访问", "最近回收"];
+        string[] icons = ["\uEB9F", "\uE787", "\uE8EA", "\uE823", "\uE74D"];
         foreach (Page p in Enum.GetValues<Page>())
             Sections.Children.Add(NavButton(names[(int)p], icons[(int)p],
                 page == p && (p != Page.Photos || folder == ""), () => Navigate(p)));
@@ -178,6 +187,8 @@ internal sealed partial class MainWindow : Window
         }
     }
 
+    internal void OpenCalendar() => Navigate(Page.Calendar);
+
     private void Navigate(Page next, string dir = "")
     {
         if (page != next || folder != dir || next != Page.Photos)
@@ -195,7 +206,12 @@ internal sealed partial class MainWindow : Window
         bool grid = page is Page.Photos or Page.Recent or Page.Trash;
         LayoutTools.Visibility = page == Page.Photos ? Visibility.Visible : Visibility.Collapsed;
         Gallery.Visibility = grid ? Visibility.Visible : Visibility.Collapsed;
-        PanelScroll.Visibility = grid ? Visibility.Collapsed : Visibility.Visible;
+        bool calendar = page == Page.Calendar;
+        PanelScroll.Visibility = page == Page.Sync ? Visibility.Visible : Visibility.Collapsed;
+        PageHeading.Visibility = calendar ? Visibility.Collapsed : Visibility.Visible;
+        AddButton.Visibility = calendar ? Visibility.Collapsed : Visibility.Visible;
+        Journal.Visibility = calendar ? Visibility.Visible : Visibility.Collapsed;
+        if (calendar) Journal.Open();
         Empty.Visibility = Visibility.Collapsed;
         Counter.Text = "";
         Heading.Text = page switch
@@ -331,6 +347,7 @@ internal sealed partial class MainWindow : Window
 
     private void Shortcut(object sender, KeyEventArgs e)
     {
+        if (page == Page.Calendar) { Journal.HandleKey(e); return; }
         if (e.Key == Key.F5) { StartScan(); Navigate(Page.Photos, folder); }
     }
 

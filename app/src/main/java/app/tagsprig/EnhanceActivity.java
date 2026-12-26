@@ -87,7 +87,7 @@ public final class EnhanceActivity extends Activity {
         manage.setTextColor(ui.accent);
         bar.addView(manage, ui.dp(56), ui.dp(AlbumUi.TARGET));
         root.addView(bar);
-        ui.rule(root, 0);
+        ui.gap(root, 4);
         body = ui.column();
         root.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
@@ -198,7 +198,7 @@ public final class EnhanceActivity extends Activity {
         ui.gap(page, 10);
         page.addView(note("试试「傍晚的海边」。增强包可选，基础分类和文字识别已内置。"));
         ui.gap(page, 24);
-        ui.rule(page, 0);
+        ui.gap(page, 6);
         ui.gap(page, 20);
         page.addView(ui.text("Chinese-CLIP  ·  约 " + size(), 16, false));
         ui.gap(page, 8);
@@ -237,10 +237,7 @@ public final class EnhanceActivity extends Activity {
             page.addView(ui.heading("描述你想找的画面", 22));
             ui.gap(page, 16);
             input = new EditText(this);
-            ui.styleInput(input);
-            input.setBackground(ui.bg(ui.surface, AlbumUi.RADIUS));
             input.setSingleLine();
-            input.setHint("例如，傍晚的海边");
             input.setText(session.description);
             input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(120)});
             input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
@@ -249,7 +246,7 @@ public final class EnhanceActivity extends Activity {
                 startSearch();
                 return true;
             });
-            page.addView(input);
+            page.addView(ui.searchBox(input, "画面描述", ui.surface));
             ui.gap(page, 12);
             action(page, "查找", true, this::startSearch);
             action(page, "以图搜图", false, this::pick);

@@ -21,15 +21,13 @@
       <ImageBrush ImageSource="Assets/paper_grain.png" TileMode="Tile"
                   Viewport="0,0,224,224" ViewportUnits="Absolute"/>
     </Grid.Background>
-    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
-      <DockPanel Margin="15,0,15,17">
+    <DockPanel Margin="15,0,15,17">
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="77" Margin="10,0">
           <Image Width="39" Height="39" x:Name="BrandIcon" RenderOptions.BitmapScalingMode="HighQuality"/>
           <TextBlock Text="TagSprig" Margin="11,0,0,0" VerticalAlignment="Center" FontFamily="{StaticResource TitleFace}" FontSize="24"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Bottom">
-          <Border Height="1" Background="{DynamicResource Line}" Margin="8,10"/>
-          <Button x:Name="ScanStatus" Click="StatusMenu" HorizontalContentAlignment="Stretch" Padding="9,7" ToolTip="暂停或重新读取照片列表">
+          <Button x:Name="ScanStatus" Margin="0,20,0,0" Click="StatusMenu" HorizontalContentAlignment="Stretch" Padding="9,7" ToolTip="暂停或重新读取照片列表">
             <StackPanel>
               <DockPanel>
                 <TextBlock x:Name="StatusIcon" Style="{StaticResource Icon}" Foreground="{DynamicResource Muted}" Text="&#xE895;" Margin="0,0,8,0"/>
@@ -43,16 +41,14 @@
           <StackPanel>
             <TextBlock Text="资料库" Margin="12,17,0,9" Style="{StaticResource Caption}"/>
             <StackPanel x:Name="Sections"/>
-            <Border Height="1" Background="{DynamicResource Line}" Margin="10,17,10,12"/>
-            <DockPanel Margin="12,0,2,6">
+            <DockPanel Margin="12,29,2,6">
               <Button DockPanel.Dock="Right" ToolTip="管理照片来源" Padding="7,5" Click="SourceMenu"><TextBlock Style="{StaticResource Icon}" Text="&#xE712;"/></Button>
             <TextBlock Text="照片分类" Style="{StaticResource Caption}"/>
             </DockPanel>
             <StackPanel x:Name="Sources"/>
           </StackPanel>
         </ScrollViewer>
-      </DockPanel>
-    </Border>
+    </DockPanel>
     <Grid Grid.Column="1">
       <Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
       <DockPanel Margin="31,0,10,0">
@@ -69,6 +65,10 @@
             <Path Fill="{DynamicResource Ink}" Data="M17,9 A8,8 0 0 0 17,25 Z"/>
           </Grid>
         </Button>
+        <Button DockPanel.Dock="Right" ToolTip="更多" AutomationProperties.Name="更多" Click="MoreMenu" Padding="8"
+                WindowChrome.IsHitTestVisibleInChrome="True" VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource Icon}" Text="&#xE712;"/>
+        </Button>
         <Button x:Name="AddButton" DockPanel.Dock="Right" Click="AddFolder" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"
                 WindowChrome.IsHitTestVisibleInChrome="True">
           <StackPanel Orientation="Horizontal">
@@ -76,9 +76,10 @@
             <TextBlock Text="添加文件夹"/>
           </StackPanel>
         </Button>
-        <Grid/>
+        <Button x:Name="ReminderBar" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Center"
+                WindowChrome.IsHitTestVisibleInChrome="True" Background="{DynamicResource Tint}" ToolTip="查看提醒日期"/>
       </DockPanel>
-      <StackPanel Grid.Row="1" Margin="31,4,31,18">
+      <StackPanel x:Name="PageHeading" Grid.Row="1" Margin="31,4,31,18">
         <DockPanel>
           <StackPanel x:Name="LayoutTools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
             <Button x:Name="EnhanceButton" Click="OpenSearch" Content="智能查找" Padding="10,7" ToolTip="描述画面或用照片查找相似内容 · 可选增强模型"/>
@@ -100,15 +101,7 @@
         </DockPanel>
         <StackPanel x:Name="FilterPanel" Margin="0,14,0,0" Visibility="Collapsed">
           <StackPanel.Resources>
-            <Style TargetType="TextBox">
-              <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-              <Setter Property="Background" Value="{DynamicResource Surface}"/>
-              <Setter Property="CaretBrush" Value="{DynamicResource Ink}"/>
-              <Setter Property="Padding" Value="8,6"/>
-              <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
-              <Setter Property="VerticalContentAlignment" Value="Center"/>
-              <Setter Property="VerticalScrollBarVisibility" Value="Hidden"/>
-            </Style>
+            <Style TargetType="TextBox" BasedOn="{StaticResource QueryField}"/>
             <Style TargetType="Button" BasedOn="{StaticResource Action}">
               <Setter Property="Padding" Value="10,7"/>
               <Setter Property="Margin" Value="0,0,4,0"/>
@@ -149,9 +142,10 @@
             </StackPanel>
           </DockPanel>
         </StackPanel>
-        <Border Height="1" Background="{DynamicResource Line}" Margin="0,15,0,0"/>
+
       </StackPanel>
       <Grid Grid.Row="2" x:Name="Body" Margin="25,0,25,0" SizeChanged="ResizeGallery">
+        <local:CalendarPage x:Name="Journal" Visibility="Collapsed"/>
         <ListBox x:Name="Gallery" Foreground="{DynamicResource Ink}" BorderThickness="0" Background="Transparent" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                  ScrollViewer.VerticalScrollBarVisibility="Hidden" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.VirtualizationMode="Recycling"
                  ScrollViewer.CanContentScroll="True" VirtualizingPanel.CacheLength="1">

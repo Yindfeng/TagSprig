@@ -41,22 +41,63 @@ final class PhotoFilter {
     }
 
     void create(Activity host, Runnable refresh) {
+        AlbumUi ui = new AlbumUi(host);
         EditText input = new EditText(host);
+        ui.styleInput(input);
         input.setSingleLine();
         input.setHint("相册名称");
+        input.setTextSize(16);
+        input.setOnFocusChangeListener((v, focused) ->
+                v.setBackground(ui.bg(focused ? ui.pale : ui.paper, AlbumUi.RADIUS)));
         input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(32)});
-        new AlertDialog.Builder(host).setTitle("新建相册").setView(input).setNegativeButton("取消", null)
-                .setPositiveButton("创建", (d,i) -> {
-                    String name = input.getText().toString().trim();
-                    if (name.isEmpty() || name.equals("全部") || names().contains(name)) {
-                        Toast.makeText(host, "名称为空或已存在", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    Set<String> custom = new HashSet<>(read("names"));
-                    custom.add(name);
-                    albums.edit().putStringSet("names", custom).apply();
-                    refresh.run();
-                }).show();
+        Dialog dialog = new Dialog(host);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout panel = ui.column();
+        panel.setPadding(ui.dp(22), ui.dp(22), ui.dp(22), ui.dp(18));
+        panel.setBackground(ui.bg(ui.surface, 24));
+        panel.addView(ui.heading("新建相册", 22));
+        ui.gap(panel, 18);
+        panel.addView(input, -1, -2);
+        TextView error = ui.text("", 14, false);
+        error.setTextColor(host.getColor(R.color.danger));
+        error.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        error.setVisibility(View.GONE);
+        panel.addView(error);
+        ui.gap(panel, 18);
+        LinearLayout buttons = new LinearLayout(host);
+        buttons.addView(ui.button("取消", false, dialog::dismiss), new LinearLayout.LayoutParams(0, -2, 1));
+        ui.gap(buttons, 12);
+        Button create = ui.button("创建", true, () -> {
+            String name = input.getText().toString().trim();
+            if (name.isEmpty() || name.equals("全部") || names().contains(name)) {
+                error.setText(name.isEmpty() ? "请填写相册名称" : "此名称已使用，请换一个");
+                error.setVisibility(View.VISIBLE);
+                input.requestFocus();
+                return;
+            }
+            Set<String> custom = new HashSet<>(read("names"));
+            custom.add(name);
+            albums.edit().putStringSet("names", custom).apply();
+            dialog.dismiss();
+            refresh.run();
+        });
+        buttons.addView(create, new LinearLayout.LayoutParams(0, -2, 1));
+        panel.addView(buttons);
+        input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        input.setOnEditorActionListener((v, action, event) -> {
+            if (action != android.view.inputmethod.EditorInfo.IME_ACTION_DONE) return false;
+            create.performClick();
+            return true;
+        });
+        ScrollView scroll = ui.scroll();
+        scroll.addView(panel);
+        dialog.setContentView(scroll);
+        Window window = dialog.getWindow();
+        window.setBackgroundDrawableResource(android.R.color.transparent);
+        window.setDimAmount(.26f);
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        dialog.show();
+        window.setLayout(Math.min(ui.dp(392), host.getResources().getDisplayMetrics().widthPixels - ui.dp(40)), -2);
     }
 
     void assign(Activity host, Photo photo, Runnable refresh) {

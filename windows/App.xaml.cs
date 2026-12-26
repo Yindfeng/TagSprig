@@ -7,6 +7,15 @@ namespace TagSprig;
 
 public partial class App : Application
 {
+    private void ClearQuery(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { TemplatedParent: System.Windows.Controls.TextBox input })
+        {
+            input.Clear();
+            input.Focus();
+        }
+    }
+
     private Mutex? singleInstance;
 
     protected override void OnStartup(StartupEventArgs e)

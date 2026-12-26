@@ -104,7 +104,7 @@ internal sealed partial class MainWindow
 
     private async void RefreshGallery(bool reset = true)
     {
-        if (page == Page.Sync || index == null) return;
+        if (page is Page.Sync or Page.Calendar || index == null) return;
         refreshStop?.Cancel();
         using var stop = refreshStop = new CancellationTokenSource();
         var token = stop.Token;
@@ -193,7 +193,7 @@ internal sealed partial class MainWindow
 
     private void DrawRows(bool reset = false)
     {
-        if (Body.ActualWidth <= 0 || page == Page.Sync) return;
+        if (Body.ActualWidth <= 0 || page is Page.Sync or Page.Calendar) return;
         bool overview = page == Page.Photos && folder == "" && !allPhotos && applied == null;
         bool wall = page == Page.Photos && !overview;
         AllPhotos.Visibility = overview ? Visibility.Visible : Visibility.Collapsed;

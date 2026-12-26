@@ -80,7 +80,7 @@ public final class SmartActivity extends Activity implements GalleryLibrary.List
         pause.setVisibility(View.GONE);
         statusBar.addView(pause,-2,ui.dp(AlbumUi.TARGET));
         root.addView(statusBar);
-        ui.rule(root,0);
+        ui.gap(root,4);
         content = ui.column();
         root.addView(content,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
@@ -205,7 +205,7 @@ public final class SmartActivity extends Activity implements GalleryLibrary.List
             card.addView(note(rule.summary()));
             card.setOnClickListener(v -> { selected=rule.id; render(); });
             list.addView(card);
-            ui.rule(list,0);
+            ui.gap(list,6);
         }
         if (!rules.isEmpty()) ui.gap(list,16);
         if (ai) {

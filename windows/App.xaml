@@ -54,5 +54,30 @@
       <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
+    <Style x:Key="QueryField" TargetType="TextBox">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="CaretBrush" Value="{DynamicResource Ink}"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="Field" Background="{DynamicResource Surface}" CornerRadius="11" BorderThickness="1" BorderBrush="Transparent">
+              <DockPanel>
+                <TextBlock Style="{StaticResource Icon}" Foreground="{DynamicResource Muted}" Text="&#xE721;" Margin="12,0,4,0"/>
+                <Button x:Name="Clear" DockPanel.Dock="Right" Click="ClearQuery" ToolTip="清除输入"
+                        AutomationProperties.Name="清除输入" Style="{StaticResource Action}" Padding="9,6">
+                  <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="&#xE711;"/>
+                </Button>
+                <ScrollViewer x:Name="PART_ContentHost" Margin="6,7,8,7" VerticalScrollBarVisibility="Hidden"/>
+              </DockPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="Text" Value=""><Setter TargetName="Clear" Property="Visibility" Value="Collapsed"/></Trigger>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
   </Application.Resources>
 </Application>

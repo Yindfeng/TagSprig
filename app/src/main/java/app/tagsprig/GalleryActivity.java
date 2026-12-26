@@ -660,7 +660,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
         item.addView(next,dp(15),dp(15));
         item.setOnClickListener(v -> action.run());
         albumList.addView(item);
-        ui.rule(albumList,0);
+        ui.gap(albumList, 3);
     }
 
     private void buildAlbums() {
@@ -792,6 +792,7 @@ public class GalleryActivity extends Activity implements GalleryLibrary.Listener
             } catch (org.json.JSONException badData) { toast("无法读取旧版选图记录"); }
         });
         menu.action("底栏设置", R.drawable.ic_more, this::chooseTabs);
+        menu.action("关于应用", 0, () -> new AboutApp(this).show());
         if (section == GallerySection.PHOTOS) {
             menu.group();
             menu.action(PhotoFolder.current(this) == null ? "连接照片文件夹" : "管理照片文件夹", 0, this::folderOptions);

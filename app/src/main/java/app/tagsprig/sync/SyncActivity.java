@@ -64,7 +64,7 @@ public final class SyncActivity extends Activity {
         page.addView(back,-2,ui.dp(48));
         page.addView(ui.heading("电脑同步",34));
         ui.gap(page,18);
-        ui.rule(page,0);
+        ui.gap(page,4);
         ui.gap(page,20);
         if (!prefs.contains("pin")) {
             line("修好，存到电脑",true);
@@ -89,6 +89,7 @@ public final class SyncActivity extends Activity {
         line("已配对   " + prefs.getString("host",""),true);
         button("更新电脑地址",false,() -> {
             EditText ip = new EditText(this);
+            ui.styleInput(ip);
             ip.setText(prefs.getString("host",""));
             ip.setKeyListener(DigitsKeyListener.getInstance("0123456789.。．"));
             new AlertDialog.Builder(this).setTitle("仅连接原配对电脑").setView(ip)

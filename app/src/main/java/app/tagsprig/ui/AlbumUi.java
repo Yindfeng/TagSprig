@@ -75,6 +75,41 @@ public final class AlbumUi {
         field.setHintTextColor(muted);
         field.setTextColor(ink);
     }
+    public LinearLayout searchBox(EditText input, String label, int color) {
+        LinearLayout row = new LinearLayout(context);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackground(bg(color, RADIUS));
+        styleInput(input);
+        input.setBackground(null);
+        input.setContentDescription(label);
+        input.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_search, 0, 0, 0);
+        input.setCompoundDrawablePadding(dp(10));
+        input.setOnFocusChangeListener((v, focused) -> {
+            GradientDrawable shape = bg(color, RADIUS);
+            if (focused) shape.setStroke(dp(1), accent);
+            row.setBackground(shape);
+        });
+        row.addView(input, new LinearLayout.LayoutParams(0, -2, 1));
+        ImageButton clear = new ImageButton(context);
+        clear.setContentDescription("清除" + label);
+        clear.setImageResource(R.drawable.ic_clear_query);
+        clear.setBackground(null);
+        clear.setOnClickListener(v -> {
+            input.getText().clear();
+            input.requestFocus();
+        });
+        clear.setVisibility(input.length() == 0 ? View.GONE : View.VISIBLE);
+        input.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                clear.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
+            }
+            public void afterTextChanged(android.text.Editable s) {}
+        });
+        row.addView(clear, dp(TARGET), dp(TARGET));
+        return row;
+    }
+
     public LinearLayout column() {
         LinearLayout l = new LinearLayout(context);
         l.setOrientation(LinearLayout.VERTICAL);

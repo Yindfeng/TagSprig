@@ -48,13 +48,6 @@ public final class AlbumSheet {
     }
 
     public void add(View view) {
-        if (group.getChildCount() > 0) {
-            View divider = new View(ui.context);
-            divider.setBackgroundColor(ui.context.getColor(R.color.divider));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, 1);
-            lp.setMarginStart(ui.dp(18));
-            group.addView(divider, lp);
-        }
         group.addView(view, -1, -2);
     }
 
