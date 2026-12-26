@@ -79,9 +79,10 @@ const prints=['sunset','cherry','day','portrait','meadow'].map(key=>{
   const image=new Image();image.loading='lazy';image.src=sample(key).src;image.alt='';
   $('.finish').append(image);return image;
 });
-let from,frame,stickyHeight;
+const track=S.track(box,1,.17);
+let from,frame;
 function measure(){
-  stickyHeight=box.firstElementChild.clientHeight;
+  track.resize();
   const screen=$('.screen');
   const a=screen.getBoundingClientRect();
   desktop.style.transform='none';
@@ -92,7 +93,7 @@ function measure(){
 const clamp=n=>Math.max(0,Math.min(1,n));
 function render(){
   frame=0;
-  const progress=-box.getBoundingClientRect().top/stickyHeight;
+  const progress=track.progress();
   const k=clamp((progress-.16)*1.25),s=S.motion?k*k*(3-2*k):+(k>.5);
   const intro=clamp(-progress*1.7);
   section.inert=s>.32||progress>1.65;pc.inert=s<.68;

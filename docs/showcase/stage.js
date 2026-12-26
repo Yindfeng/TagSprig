@@ -2,6 +2,7 @@
 'use strict';
 const {t,icon}=S, $=q=>document.querySelector(q);
 const space=$('#space'),phone=$('#browsePhone'),pick=$('#pickZone'),hero=$('#hero'),explore=$('.explore');
+const track=S.track($('#voyage'),2,.18);
 const chosen=ids=>ids.split(' ').map(id=>photos.find(p=>p.id===id));
 const main=chosen('day forest sunset street macro portrait cherry coffee2 meadow');
 const library=[...main,...photos.filter(p=>!main.includes(p))];
@@ -183,6 +184,7 @@ const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>(x=clamp(x),x*x*(3-2*x)),mix=(a
 function aim(i){hover=i;refresh()}
 function refresh(){if(!request&&!document.hidden)request=requestAnimationFrame(render)}
 function measure(){
+  track.resize();
   const root=$('#voyage .sticky'),model=$('#browsePhone .device');
   w=root.clientWidth;h=root.clientHeight;focal=Math.max(890,w*.96);
   space.style.setProperty('--lens',focal+'px');
@@ -197,7 +199,7 @@ function measure(){
 }
 function render(now){
   request=0;
-  const progress=-$('#voyage').getBoundingClientRect().top/h;
+  const progress=track.progress();
   if(progress>3.25){phone.inert=pick.inert=space.inert=explore.inert=true;return}
   const p=S.motion?ease((progress-.03)/.88):+(progress>=.5);
   const q=S.motion?ease((progress-1.12)/.8):+(progress>1.5);

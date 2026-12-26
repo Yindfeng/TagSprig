@@ -3,7 +3,7 @@
 #sync,#windows{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:66px 3vw 20px}
 #pairing h2{font-size:clamp(34px,3.4vw,76px)}
 #sync .kicker,#windows .kicker{margin-bottom:8px}
-#sync .setup{display:flex;align-items:center;justify-content:space-evenly;gap:min(10vw,180px);perspective:1200px;transform-style:preserve-3d;margin:3vh auto 5vh;width:min(85vw,1280px);height:max(35svh,290px)}
+#sync .setup{display:flex;align-items:center;justify-content:space-evenly;gap:min(10vw,180px);perspective:1200px;transform-style:preserve-3d;margin:3vh auto max(5vh,58px);width:min(85vw,1280px);height:max(35svh,290px)}
 #sync .phone{width:clamp(144px,16svh,270px);min-width:0;transform:rotateY(24deg) rotateZ(-4deg);flex-shrink:0}
 #sync .phone .glass{display:grid;grid-template-rows:auto 1fr auto;border-width:3px;padding-bottom:9%;font-size:5.3cqw}
 #sync .phone img{width:100%;height:100%;min-height:0;object-fit:cover;padding:7% 4%}
@@ -25,10 +25,10 @@
 #windows{perspective:1400px}
 #desktop{width:min(94vw,1380px);height:clamp(490px,69svh,950px);margin-top:3vh;text-align:left;box-shadow:0 24px 68px #223d2c2b;transform-origin:center}
 @media(max-width:760px){
-#sync .setup{gap:7vw;width:96vw;height:clamp(184px,36svh,290px);margin-block:8px 12px}
-#sync .screen{width:64vw;border-radius:10px}
+#sync .setup{gap:min(7vw,48px);width:min(96vw,560px);height:clamp(204px,36svh,290px);margin-block:8px clamp(12px,calc(78px - 8svh),38px)}
+#sync .screen{width:min(64vw,clamp(250px,45svh,340px));border-radius:10px}
 #sync .wall{border-width:4px;gap:2%}
-#sync .phone{width:min(24vw,15svh);padding:1px}
+#sync .phone{width:min(24vw,max(86px,15svh));padding:1px}
 #sync .phone .glass{border-width:2px}
 #sync-controls{max-width:360px;gap:6px}
 #sync-controls :is(button,select){font-size:13px;padding:8px 12px;min-height:39px}

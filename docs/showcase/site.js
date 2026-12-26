@@ -27,6 +27,36 @@ const S=window.S={
  title:p=>S.t(...p.title),
  image:(p,cls='')=>`<img class="${cls}" src="${p.src}" alt="${S.title(p)}" draggable="false" loading="lazy">`,
 };
+// On a short screen, let the visitor scroll through the entire panel before
+// the next camera move. Each transition brings the following panel back to top.
+const tracks = new Map();
+S.track = (root, transitions, tail) => {
+  const panel = root.querySelector('.sticky');
+  let height, overflow;
+  const track = {
+    resize() {
+      height = panel.offsetHeight;
+      overflow = Math.max(0, height - document.documentElement.clientHeight);
+      track.step = height + overflow;
+      root.style.height = overflow ? (transitions + 1 + tail) * height + transitions * overflow + 'px' : '';
+      if (!overflow) panel.style.top = '';
+    },
+    progress() {
+      const distance = -root.getBoundingClientRect().top;
+      if (!overflow) return distance / height;
+      const scene = Math.max(0, Math.min(transitions, Math.floor(distance / track.step)));
+      const local = distance - scene * track.step;
+      const phase = Math.max(0, (local - overflow) / height);
+      const offset = local < overflow ? Math.max(0, local) : overflow * (1 - Math.min(1, phase));
+      panel.style.top = -offset + 'px';
+      return distance < 0 ? distance / height : scene + phase;
+    }
+  };
+  track.resize();
+  tracks.set(root.id, track);
+  window.addEventListener('resize', track.resize);
+  return track;
+};
 const {t}=S;
 const labels={
  home:['首页','Home','ホーム'],gallery:['照片浏览','Photo library','写真一覧'],pick:['挑片','Culling','写真選び'],albums:['智能相册','Smart albums','スマートアルバム'],search:['智能查找','Find a photo','スマート検索'],journal:['照片日历','Photo journal','写真日記'],sync:['设备同步','Sync','デバイス同期'],windows:['Windows','Windows','Windows'],download:['获取应用','Get the app','アプリを入手']
@@ -182,8 +212,8 @@ function translate(lang){
 }
 const topOf=id=>document.getElementById(id).getBoundingClientRect().top+scrollY;
 function anchors(){
-  const vh=$('.sticky').offsetHeight;
-  return {home:0,gallery:vh,pick:2*vh,albums:topOf('albums'),search:topOf('search'),journal:topOf('journal'),sync:topOf('pairing'),windows:topOf('pairing')+$('#pairing').offsetHeight-$('#pairing .sticky').offsetHeight,download:topOf('download')};
+  const vh=tracks.get('voyage').step;
+  return {home:0,gallery:vh,pick:2*vh,albums:topOf('albums'),search:topOf('search'),journal:topOf('journal'),sync:topOf('pairing'),windows:topOf('pairing')+tracks.get('pairing').step,download:topOf('download')};
 }
 function locate(){
   const map=anchors(),id=Object.keys(map).reverse().find(k=>map[k]<=scrollY+innerHeight*.32)||'home';
