@@ -115,7 +115,7 @@ internal sealed partial class MainWindow
 
     private async void RunFilter(PhotoFilter query, bool next)
     {
-        if (page != Page.Photos || filterStop != null) return;
+        if (page != Page.Photos || filterStop != null || (album != null && albumPaths == null)) return;
         using var request = filterStop = new CancellationTokenSource();
         var token = request.Token;
         BusyFilter(true);
@@ -131,7 +131,7 @@ internal sealed partial class MainWindow
                 var hidden = state.Trash.Select(t => t.Original).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 var source = index;
                 var scope = folder;
-                var category = Category(scope);
+                var subset = albumPaths;
                 int sorting = order;
                 files = await Task.Run(() =>
                 {
@@ -140,7 +140,8 @@ internal sealed partial class MainWindow
                     {
                         token.ThrowIfCancellationRequested();
                         return !hidden.Contains(entry.Photo.Path) && query.Includes(entry.Photo,today) &&
-                            (scope == "" || (category.HasValue ? entry.Source == category : PhotoIndex.Under(entry.Photo.Path,scope)));
+                            (scope == "" || PhotoIndex.Under(entry.Photo.Path,scope)) &&
+                            (subset == null || subset.Contains(entry.Photo.Path));
                     }).Select(entry => entry.Photo);
                     var sorted = sorting switch
                     {

@@ -13,7 +13,7 @@ using Windows.Storage.Streams;
 
 namespace TagSprig;
 
-internal enum Subject { Any, Portrait, Landscape, Food }
+internal enum Subject { Any, Portrait, Landscape, Food, Animal }
 
 // One set of engines per explicit filter run. Never write words or face data to disk.
 internal sealed class PhotoVision : IDisposable
@@ -25,12 +25,12 @@ internal sealed class PhotoVision : IDisposable
 
     internal async Task Prepare(Subject subject, string keyword)
     {
-        if (subject == Subject.Portrait)
+        if (subject == Subject.Portrait && detector == null)
         {
             if (!FaceDetector.IsSupported) throw new NotSupportedException("此电脑不支持 Windows 人脸检测。");
             detector = await FaceDetector.CreateAsync();
         }
-        if (subject is Subject.Food or Subject.Landscape)
+        if (session == null && subject is Subject.Food or Subject.Landscape or Subject.Animal)
         {
             model = LearningModel.LoadFromFilePath(Path.Combine(AppContext.BaseDirectory, "Models", "mobilenetv2-7.onnx"));
             session = new LearningModelSession(model, new LearningModelDevice(LearningModelDeviceKind.Cpu));
@@ -70,18 +70,27 @@ internal sealed class PhotoVision : IDisposable
     {
         if (subject == Subject.Portrait)
         {
-            using var bgra = Bitmap(source);
-            using var gray = SoftwareBitmap.Convert(bgra, BitmapPixelFormat.Gray8);
-            if ((await detector!.DetectFacesAsync(gray)).Count == 0) return false;
+            if (!await HasFace(source)) return false;
         }
         else if (subject != Subject.Any && Classify(source) != subject) return false;
-        if (keyword.Length == 0) return true;
-        using var image = Bitmap(source);
-        var result = await reader!.RecognizeAsync(image);
-        return Normalize(result.Text).Contains(Normalize(keyword), StringComparison.Ordinal);
+        return keyword.Length == 0 || (await ReadText(source)).Contains(Normalize(keyword), StringComparison.Ordinal);
     }
 
-    private Subject Classify(BitmapSource source)
+    internal async Task<bool> HasFace(BitmapSource source)
+    {
+        using var bgra = Bitmap(source);
+        using var gray = SoftwareBitmap.Convert(bgra, BitmapPixelFormat.Gray8);
+        return (await detector!.DetectFacesAsync(gray)).Count > 0;
+    }
+
+    internal async Task<string> ReadText(BitmapSource source)
+    {
+        using var image = Bitmap(source);
+        var result = await reader!.RecognizeAsync(image);
+        return Normalize(result.Text);
+    }
+
+    internal Subject Classify(BitmapSource source)
     {
         // MobileNetV2: RGB, normalized channels, 224px center crop after resizing the short side to 256.
         const int side = 224, plane = side * side;
@@ -107,17 +116,19 @@ internal sealed class PhotoVision : IDisposable
         using var output = (TensorFloat)session!.Evaluate(binding,"").Outputs[model.OutputFeatures[0].Name];
         var logits = output.GetAsVectorView();
         float best = logits.Max();
-        double total = 0, landscape = 0, food = 0;
+        double total = 0, landscape = 0, food = 0, animal = 0;
         for (int i=0; i<logits.Count; ++i)
         {
             double weight = Math.Exp(logits[i] - best);
             total += weight;
             // ImageNet-1K food (excluding menus and drinks) and natural scene synsets.
+            if (i <= 397) animal += weight;
             if (i is >= 924 and <= 969 or 504 or 567) food += weight;
             if (i is 970 or 972 or 973 or 975 or 976 or 977 or 978 or 979 or 980) landscape += weight;
         }
         if (landscape / total >= .23) return Subject.Landscape;
         if (food / total >= .25) return Subject.Food;
+        if (animal / total >= .45) return Subject.Animal;
         return Subject.Any;
     }
 

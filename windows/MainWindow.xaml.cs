@@ -22,7 +22,7 @@ internal sealed partial class MainWindow : Window
     private readonly DispatcherTimer pulse = new() { Interval = TimeSpan.FromMilliseconds(1250) };
     private PhotoIndex index = null!;
     private string folder = "";
-    private bool allPhotos;
+    private SmartAlbum? album;
     private int order;
     private readonly string data;
     private bool closed;
@@ -79,6 +79,8 @@ internal sealed partial class MainWindow : Window
             Journal.Stop();
             StopReceiver();
             pulse.Stop();
+            StopWatching();
+            albumStop?.Cancel();
             index?.Stop.Cancel();
             refreshStop?.Cancel();
             filterStop?.Cancel();
@@ -156,7 +158,7 @@ internal sealed partial class MainWindow : Window
         Sources.Children.Clear();
         string[] names = ["照片", "日历", "手机同步", "最近访问", "最近回收"];
         string[] icons = ["\uEB9F", "\uE787", "\uE8EA", "\uE823", "\uE74D"];
-        int row = page == Page.Photos && folder != "" ? -1 : (int)page;
+        int row = page == Page.Photos && (folder != "" || album != null) ? -1 : (int)page;
         Marker.Visibility = row >= 0 ? Visibility.Visible : Visibility.Hidden;
         double from = SelectionShift.Y;
         SelectionShift.Y = Math.Max(0,row)*44;
@@ -175,16 +177,7 @@ internal sealed partial class MainWindow : Window
             Sections.Children.Add(tab);
         }
         activeRow = row;
-        foreach (var (kind, name, glyph) in Collections)
-        {
-            if (kind == PhotoSource.Folder && !state.Folders.Any(d => FolderKind(d) == kind)) continue;
-            var button = NavButton(name, glyph, page == Page.Photos && folder == Scope(kind),
-                () => Navigate(Page.Photos, Scope(kind)));
-            var actions = new ContextMenu();
-            Option(actions, "为「" + name + "」添加文件夹…", () => PickFolder(kind));
-            button.ContextMenu = actions;
-            Sources.Children.Add(button);
-        }
+        AlbumSidebar();
         if (state.Folders.Count > 0)
             Sources.Children.Add(new TextBlock { Text = "我的文件夹", Style = (Style)FindResource("Caption"), Margin = new Thickness(12,15,0,6) });
         foreach (var dir in state.Folders)
@@ -193,12 +186,10 @@ internal sealed partial class MainWindow : Window
                 () => Navigate(Page.Photos, dir));
             link.ToolTip = dir;
             var menu = new ContextMenu();
-            foreach (var (kind, name, _) in Collections)
-                Option(menu, "归入" + name, () => Include([dir], kind), FolderKind(dir) == kind);
-            Option(menu, "取消手动添加", () =>
+            Option(menu, "移除文件夹", () =>
             {
                 state.Folders.Remove(dir);
-                state.FolderTypes.Remove(dir);
+                // Historical source choices stay available if the directory is reconnected.
                 Save(); StartScan(); Navigate(Page.Photos);
             });
             link.ContextMenu = menu;
@@ -208,14 +199,22 @@ internal sealed partial class MainWindow : Window
 
     internal void OpenCalendar() => Navigate(Page.Calendar);
 
-    private void Navigate(Page next, string dir = "")
+    private void Navigate(Page next, string dir = "", SmartAlbum? smart = null)
     {
-        if (page != next || folder != dir || next != Page.Photos)
+        if (page != next || folder != dir || album != smart || next != Page.Photos)
         {
             EndFilter();
             FilterPanel.Visibility = Visibility.Collapsed;
         }
-        allPhotos = false;
+        albumStop?.Cancel();
+        albumStop = null;
+        AlbumMore.IsEnabled = true;
+        album = smart;
+        albumPaths = null;
+        pendingAlbum = [];
+        AlbumTools.Visibility = album == null ? Visibility.Collapsed : Visibility.Visible;
+        AnalyzeAlbum.Visibility = Visibility.Collapsed;
+        AlbumStatus.Text = "";
         WallScroll.Visibility = Visibility.Collapsed;
         if (Wall.HasPhotos) Wall.SetPhotos([], [], false, true);
         page = next;
@@ -237,8 +236,7 @@ internal sealed partial class MainWindow : Window
         Heading.Text = page switch
         {
             Page.Sync => "手机同步", Page.Recent => "最近访问", Page.Trash => "最近回收",
-            _ => dir == "" ? "照片" : Category(dir) is { } kind ?
-                CollectionName(kind) : new DirectoryInfo(dir).Name
+            _ => album?.Name ?? (dir == "" ? "照片" : new DirectoryInfo(dir).Name)
         };
         if (page == Page.Sync) ShowReceiver();
         if (grid)
@@ -253,12 +251,11 @@ internal sealed partial class MainWindow : Window
     private void StartScan()
     {
         index?.Stop.Cancel();
+        WatchFolders();
         index = new PhotoIndex(data);
         var current = index;
         var configured = state.Folders.ToDictionary(p => p, FolderKind, StringComparer.OrdinalIgnoreCase);
-        var edits = new Dictionary<string, PhotoSource>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (path, value) in state.SourceEdits)
-            if (Enum.TryParse<PhotoSource>(value, out var source)) edits[path] = source;
+        var edits = ManualSources();
         var sourceSettings = new LibraryState { Folders = [..state.Folders], AllDrives = state.AllDrives };
         _ = Task.Run(async () =>
         {
@@ -293,23 +290,14 @@ internal sealed partial class MainWindow : Window
             RefreshGallery(false);
     }
 
-    private void SourceMenu(object sender, RoutedEventArgs e)
+    private void StatusMenu(object sender, RoutedEventArgs e)
     {
         var menu = MenuFor((Button)sender);
-        Option(menu, "自动查找截图、相机照片和游戏拍照", () =>
+        Option(menu, "自动发现本机照片", () =>
         {
             state.AllDrives = !state.AllDrives;
             Save(); StartScan(); Navigate(Page.Photos);
         }, state.AllDrives);
-        foreach (var (kind, name, _) in Collections)
-            CategoryOption(menu, kind, name, PickFolder);
-        Option(menu, "重新扫描", () => { StartScan(); Navigate(Page.Photos); });
-        menu.IsOpen = true;
-    }
-
-    private void StatusMenu(object sender, RoutedEventArgs e)
-    {
-        var menu = MenuFor((Button)sender);
         if (!index.Finished) Option(menu, index.Paused ? "继续扫描" : "暂停扫描", () => { index.Paused = !index.Paused; Report(); });
         Option(menu, "重新扫描", () => StartScan());
         menu.IsOpen = true;
@@ -317,29 +305,23 @@ internal sealed partial class MainWindow : Window
 
     private void AddFolder(object sender, RoutedEventArgs e)
     {
-        ChooseCategory((Button)sender, PickFolder);
-    }
-
-    private void PickFolder(PhotoSource kind)
-    {
-        var dlg = new OpenFolderDialog { Title = "选择要归入「" + CollectionName(kind) + "」的文件夹", Multiselect = true };
-        if (dlg.ShowDialog(this) == true) Include(dlg.FolderNames, kind);
+        var dlg = new OpenFolderDialog { Title = "添加照片文件夹", Multiselect = true };
+        if (dlg.ShowDialog(this) == true && dlg.FolderNames.Length > 0) Include(dlg.FolderNames);
     }
 
     private void FolderDrop(object sender, DragEventArgs e)
     {
         if (e.Data.GetData(DataFormats.FileDrop) is not string[] dropped) return;
         var dirs = dropped.Where(Directory.Exists).ToArray();
-        if (dirs.Length != 0) ChooseCategory(AddButton, kind => Include(dirs, kind));
+        if (dirs.Length != 0) Include(dirs);
         else Warn("请拖入包含照片的文件夹。");
     }
 
-    private void Include(string[] paths, PhotoSource kind)
+    private void Include(string[] paths)
     {
         foreach (string path in paths)
         {
             if (!state.Folders.Contains(path, StringComparer.OrdinalIgnoreCase)) state.Folders.Add(path);
-            state.FolderTypes[path] = kind.ToString();
         }
         Save(); StartScan(); Navigate(Page.Photos, paths[0]);
     }
@@ -385,7 +367,7 @@ internal sealed partial class MainWindow : Window
     private void Shortcut(object sender, KeyEventArgs e)
     {
         if (page == Page.Calendar) { Journal.HandleKey(e); return; }
-        if (e.Key == Key.F5) { StartScan(); Navigate(Page.Photos, folder); }
+        if (e.Key == Key.F5) { StartScan(); Navigate(Page.Photos, folder, album); }
     }
 
     private void Exit(object sender, RoutedEventArgs e) => Close();

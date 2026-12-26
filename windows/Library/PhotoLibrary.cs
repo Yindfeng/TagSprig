@@ -77,9 +77,30 @@ internal static class PhotoLibrary
         };
     }
 
-    private static bool Unreadable(Exception error) => error is
+    internal static bool Unreadable(Exception error) => error is
         IOException or UnauthorizedAccessException or NotSupportedException or FormatException or
         ArgumentException or InvalidOperationException or COMException or OverflowException;
+
+    // Read WIC headers only for user-selected date/shape conditions. Some formats have
+    // no EXIF timestamp. In that case use the same local file date as the photo wall.
+    internal static (DateOnly Day, int Width, int Height) Inspect(Photo photo)
+    {
+        using var file = new FileStream(photo.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        var frame = BitmapDecoder.Create(file, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0];
+        int width = frame.PixelWidth, height = frame.PixelHeight;
+        DateTime date = photo.Date;
+        try
+        {
+            if (frame.Metadata is BitmapMetadata metadata)
+            {
+                string key = metadata.Format == "tiff" ? "/ifd/{ushort=274}" : "/app1/ifd/{ushort=274}";
+                if (metadata.GetQuery(key) is ushort orientation and >= 5 and <= 8) (width,height) = (height,width);
+                if (DateTime.TryParse(metadata.DateTaken, out var taken)) date = taken;
+            }
+        }
+        catch (Exception e) when (Unreadable(e)) { }
+        return (DateOnly.FromDateTime(date), width, height);
+    }
 
     public static BitmapSource LoadPreview(string path, int maxEdge = 1600)
     {

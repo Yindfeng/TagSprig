@@ -13,66 +13,13 @@ namespace TagSprig;
 
 internal sealed partial class MainWindow
 {
-    private static readonly (PhotoSource Source, string Name, string Icon)[] Collections =
-    [
-        (PhotoSource.Screenshot, "屏幕截图", "\uE8B9"),
-        (PhotoSource.Camera, "相机照片", "\uE722"),
-        (PhotoSource.Game, "游戏拍照", "\uE7FC"),
-        (PhotoSource.Folder, "自选相册", "\uE838")
-    ];
-
-    private static string Scope(PhotoSource source) => "@" + source;
-    private static PhotoSource? Category(string scope) => scope.StartsWith('@') &&
-        Enum.TryParse<PhotoSource>(scope[1..], out var source) ? source : null;
-    private static string CollectionName(PhotoSource kind) => Collections.First(c => c.Source == kind).Name;
     private PhotoSource FolderKind(string dir) => Enum.TryParse<PhotoSource>(state.FolderTypes.GetValueOrDefault(dir), out var kind)
         ? kind : PhotoSource.Folder;
 
-    private static void CategoryOption(ContextMenu menu, PhotoSource kind, string name, Action<PhotoSource> select)
-    {
-        string shape = kind switch
-        {
-            PhotoSource.Screenshot => "M8,3 H4 Q2,3 2,5 V9 M16,3 H20 Q22,3 22,5 V9 M2,15 V19 Q2,21 4,21 H8 M16,21 H20 Q22,21 22,19 V15 M6,12 H18",
-            PhotoSource.Camera => "M4,6 H8 L10,3 H14 L16,6 H20 Q22,6 22,8 V18 Q22,20 20,20 H4 Q2,20 2,18 V8 Q2,6 4,6 Z M16,13 A4,4 0 1 0 8,13 A4,4 0 1 0 16,13",
-            PhotoSource.Game => "M7,5 H17 Q20,5 21,10 L23,17 Q22,22 18,18 L15,15 H9 L6,18 Q2,22 1,17 L3,10 Q4,5 7,5 M5,10 H10 M7.5,7.5 V12.5 M15,11 H16 M18,9 H19",
-            _ => "M2,6 Q2,4 4,4 H9 L12,7 H20 Q22,7 22,9 V18 Q22,20 20,20 H4 Q2,20 2,18 Z M12,10 V17 M8.5,13.5 H15.5"
-        };
-        var symbol = new System.Windows.Shapes.Path { Width=19, Height=19, Stretch=Stretch.Uniform,
-            StrokeThickness=1.55, Data=Geometry.Parse(shape), StrokeLineJoin=PenLineJoin.Round,
-            StrokeStartLineCap=PenLineCap.Round, StrokeEndLineCap=PenLineCap.Round };
-        symbol.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty,"Accent");
-        var option = new MenuItem { Header=name, Icon=symbol };
-        option.Click += (_,_) => select(kind);
-        menu.Items.Add(option);
-    }
-
-    private static void ChooseCategory(Button target, Action<PhotoSource> select)
-    {
-        var menu = MenuFor(target);
-        foreach (var (kind, name, _) in Collections)
-            CategoryOption(menu,kind,name,select);
-        menu.IsOpen = true;
-    }
-
     private sealed record Tile(string Path, string Title, string Detail, double Height, Recycled? Recovery = null,
-        PhotoSource Source = PhotoSource.Unknown, bool Preview = false, DateTime Taken = default)
-    {
-        public Visibility CaptionVisibility => Preview ? Visibility.Collapsed : Visibility.Visible;
-    }
-    private sealed record Row(Tile[] Tiles, int Columns, PhotoSource Source = PhotoSource.Unknown, int Count = 0)
-    {
-        public Visibility HeaderVisibility => Source == PhotoSource.Unknown ? Visibility.Collapsed : Visibility.Visible;
-        public Visibility TileVisibility => Tiles.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
-        public string Heading => Source == PhotoSource.Unknown ? "" : CollectionName(Source);
-        public string Link => Count == 0 ? "＋  添加文件夹" : $"查看全部 {Count:N0} 张   ›";
-    }
+        DateTime Taken = default);
+    private sealed record Row(Tile[] Tiles, int Columns);
 
-    private void OpenCollection(object sender, RoutedEventArgs e)
-    {
-        if (((Button)sender).DataContext is not Row row) return;
-        if (row.Count == 0) PickFolder(row.Source);
-        else Navigate(Page.Photos, Scope(row.Source));
-    }
     private List<Tile> tiles = [];
     private readonly SemaphoreSlim thumbnailWorkers = new(3);
     private CancellationTokenSource? refreshStop;
@@ -113,15 +60,6 @@ internal sealed partial class MainWindow
         menu.IsOpen = true;
     }
 
-    private void ViewAll(object sender, RoutedEventArgs e)
-    {
-        allPhotos = true;
-        Heading.Text = "全部照片";
-        DrawRows(true);
-        Empty.Visibility = tiles.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        if (tiles.Count == 0) RefreshGallery();
-    }
-
     private async void RefreshGallery(bool reset = true)
     {
         if (page is Page.Sync or Page.Calendar || index == null) return;
@@ -134,7 +72,10 @@ internal sealed partial class MainWindow
             var current = index;
             var selected = page;
             var scope = folder;
-            var category = Category(scope);
+            var active = album;
+            var pending = new List<Entry>();
+            var included = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            int unreadableHeaders = 0;
             var hidden = state.Trash.ToArray();
             var recent = state.Recent.ToArray();
             var sort = order;
@@ -150,9 +91,22 @@ internal sealed partial class MainWindow
                 if (selected == Page.Recent)
                     return recent.Where(path => !exclude.Contains(path) && File.Exists(path))
                         .Select(path => new Tile(path, Path.GetFileNameWithoutExtension(path), Path.GetFileName(path), 0)).ToList();
-                var entries = current.Items.Values.Where(e => !exclude.Contains(e.Photo.Path)
-                    && (allowed == null || allowed.Contains(e.Photo.Path))
-                    && (scope == "" || (category.HasValue ? e.Source == category : PhotoIndex.Under(e.Photo.Path, scope))));
+                var query = active == null ? null : new AlbumQuery(active);
+                var entries = current.Items.Values.Where(e =>
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (exclude.Contains(e.Photo.Path) || (scope != "" && !PhotoIndex.Under(e.Photo.Path, scope))) return false;
+                    if (query != null)
+                    {
+                        bool? match;
+                        try { match = query.Evaluate(e); }
+                        catch (Exception error) when (PhotoLibrary.Unreadable(error)) { unreadableHeaders++; return false; }
+                        if (!match.HasValue) pending.Add(e);
+                        if (match != true) return false;
+                        included.Add(e.Photo.Path);
+                    }
+                    return allowed == null || allowed.Contains(e.Photo.Path);
+                });
                 var sorted = sort switch
                 {
                     2 => entries.OrderBy(e => e.Photo.Name, StringComparer.CurrentCultureIgnoreCase),
@@ -165,13 +119,19 @@ internal sealed partial class MainWindow
                     token.ThrowIfCancellationRequested();
                     Photo p = entry.Photo;
                     return new Tile(p.Path, Path.GetFileNameWithoutExtension(p.Name),
-                        p.Date.ToString("yyyy.MM.dd") + "    ·    " + p.Kind, 0, Source: entry.Source, Taken: p.Date);
+                        p.Date.ToString("yyyy.MM.dd") + "    ·    " + p.Kind, 0, Taken: p.Date);
                 }).ToList();
             }, token);
-            if (token.IsCancellationRequested || closed || index != current || page != selected) return;
+            if (token.IsCancellationRequested || closed || index != current || page != selected || active != album) return;
             Counter.Text = $"{found.Count:N0} 张";
+            if (album != null)
+            {
+                albumPaths = included;
+                pendingAlbum = pending;
+                UpdateAlbumStatus(unreadableHeaders);
+            }
             bool empty = found.Count == 0;
-            EmptyAdd.Visibility = empty && page == Page.Photos && allowed == null && index.Finished ?
+            EmptyAdd.Visibility = empty && page == Page.Photos && album == null && allowed == null && index.Finished ?
                 Visibility.Visible : Visibility.Collapsed;
             Empty.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
             if (empty)
@@ -185,6 +145,8 @@ internal sealed partial class MainWindow
                     _ when allowed != null => ("没有符合条件的照片", examined < candidates.Count ?
                         "可继续识别下一批照片，或调整筛选条件。" : "可调整筛选条件或清除筛选。"),
                     _ when !index.Finished => ("正在查找照片", "照片会陆续显示。"),
+                    _ when active != null && pending.Count > 0 => ("等待识别", "点上方的「开始识别」，仅在本机处理。"),
+                    _ when active != null => ("暂无匹配的照片", "新照片符合规则时会自动加入。"),
                     _ => ("还没有照片", "也可以把照片文件夹拖到这里")
                 };
             }
@@ -212,15 +174,13 @@ internal sealed partial class MainWindow
 
     private void ResizeGallery(object sender, SizeChangedEventArgs e)
     {
-        if (IsLoaded && e.WidthChanged && Gallery.Visibility == Visibility.Visible) DrawRows();
+        if (IsLoaded && e.WidthChanged && Gallery.Visibility == Visibility.Visible && page != Page.Photos) DrawRows();
     }
 
     private void DrawRows(bool reset = false)
     {
         if (Body.ActualWidth <= 0 || page is Page.Sync or Page.Calendar) return;
-        bool overview = page == Page.Photos && folder == "" && !allPhotos && applied == null;
-        bool wall = page == Page.Photos && !overview;
-        AllPhotos.Visibility = overview ? Visibility.Visible : Visibility.Collapsed;
+        bool wall = page == Page.Photos;
         Density.Visibility = wall ? Visibility.Visible : Visibility.Collapsed;
         WallScroll.Visibility = wall ? Visibility.Visible : Visibility.Collapsed;
         Gallery.Visibility = wall ? Visibility.Collapsed : Visibility.Visible;
@@ -232,21 +192,6 @@ internal sealed partial class MainWindow
         }
         if (Wall.HasPhotos) Wall.SetPhotos([], [], false, true);
         double available = Body.ActualWidth;
-        if (overview && tiles.Count > 0)
-        {
-            int perGroup = Math.Max(3, (int)Math.Round(available / 201));
-            double thumbHeight = Math.Max(88, Math.Round((available / perGroup - 12) * 0.64));
-            var groups = new List<Row>();
-            foreach (var (kind, _, _) in Collections)
-            {
-                var matches = tiles.Where(t => t.Source == kind).ToList();
-                if (matches.Count == 0 && kind == PhotoSource.Folder) continue;
-                var preview = matches.Take(perGroup).Select(t => t with { Height = thumbHeight, Preview = true }).ToArray();
-                groups.Add(new Row(preview, perGroup, kind, matches.Count));
-            }
-            Gallery.ItemsSource = groups;
-            return;
-        }
         int columns = Math.Max(2, (int)Math.Round(available / 312));
         double height = Math.Max(96, Math.Round((available / columns - 12) * 0.65));
         Gallery.ItemsSource = tiles.Select(t => t with { Height = height }).Chunk(columns).Select(t => new Row(t, columns)).ToList();

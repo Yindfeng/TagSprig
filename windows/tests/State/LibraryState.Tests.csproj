@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../Library/SmartAlbum.cs" Link="SmartAlbum.cs" />
     <Compile Include="../../Library/LibraryState.cs" Link="LibraryState.cs" />
     <None Include="../Fixtures/冰川湖.jpg" Link="photo.jpg" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
