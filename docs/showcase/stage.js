@@ -267,5 +267,6 @@ window.addEventListener('sprigtheme',refresh);
 window.addEventListener('spriglang',setup);
 document.addEventListener('visibilitychange',refresh);
 window.addEventListener('scroll',refresh,{passive:true});
+window.addEventListener('resize',refresh);
 window.addEventListener('pageshow',refresh);
 })();

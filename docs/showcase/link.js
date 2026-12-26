@@ -112,5 +112,8 @@ function render(){
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(render)}
 setup();window.addEventListener('scroll',schedule,{passive:true});
-new ResizeObserver(measure).observe(box);window.addEventListener('spriglang',setup);
+// Observe the panel, not its parent whose scroll distance measure() changes.
+new ResizeObserver(measure).observe(box.firstElementChild);
+window.addEventListener('resize',schedule);
+window.addEventListener('spriglang',setup);
 })();
